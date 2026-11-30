@@ -24,6 +24,7 @@ class PermissionsRationaleActivity : AppCompatActivity() {
         val body = TextView(this).apply {
             text = "\nWrite exercise and distance: your finished workouts and runs are saved to Health Connect, so they show in Google Fit.\n\n" +
                 "Read exercise and distance: runs you record in Google Fit or another app are copied into Iron Protocol.\n\n" +
+                "Read weight and body fat: weigh-ins from your scale app are added to your body scans.\n\n" +
                 "Iron Protocol never sends your Health Connect data anywhere. It stays on this phone.\n\n" +
                 "Two optional features use Google Gemini and only run when you tap them. Reading a scale screenshot sends that image to Google. " +
                 "The monthly AI review sends that month's numbers (sessions, lifts, runs, readiness and body measurements) to Google. " +

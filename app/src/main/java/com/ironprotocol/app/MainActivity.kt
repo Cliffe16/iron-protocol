@@ -28,8 +28,11 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.BodyFatRecord
 import androidx.health.connect.client.records.DistanceRecord
 import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.Record
+import androidx.health.connect.client.records.WeightRecord
 import androidx.health.connect.client.records.metadata.Metadata
 import androidx.health.connect.client.request.AggregateRequest
 import androidx.health.connect.client.request.ReadRecordsRequest
@@ -46,6 +49,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import kotlin.reflect.KClass
 
 class MainActivity : AppCompatActivity() {
 
@@ -74,13 +78,19 @@ class MainActivity : AppCompatActivity() {
         HealthPermission.getReadPermission(DistanceRecord::class),
         HealthPermission.getWritePermission(DistanceRecord::class)
     )
+    // Asked for together with the above; runs and workouts work without them
+    private val bodyPermissions = setOf(
+        HealthPermission.getReadPermission(WeightRecord::class),
+        HealthPermission.getReadPermission(BodyFatRecord::class)
+    )
+    private val allPermissions = hcPermissions + bodyPermissions
 
     private val requestHcPermissions = registerForActivityResult(
         PermissionController.createRequestPermissionResultContract()
     ) { granted ->
-        val ok = granted.containsAll(hcPermissions)
-        emitStatusToWeb(if (ok) "connected" else "permissions_needed")
-        if (ok) pullRunsToWeb(daysBack = 30, silent = false)
+        emitStatusToWeb(if (granted.containsAll(allPermissions)) "connected" else "permissions_needed")
+        if (granted.containsAll(hcPermissions)) pullRunsToWeb(daysBack = 30, silent = false)
+        if (granted.containsAll(bodyPermissions)) pullBodyToWeb(daysBack = 30, silent = false)
     }
 
     private val openFileLauncher = registerForActivityResult(
@@ -262,13 +272,14 @@ class MainActivity : AppCompatActivity() {
             try {
                 val granted = client.permissionController.getGrantedPermissions()
                 val ok = granted.containsAll(hcPermissions)
-                emitStatusToWeb(if (ok) "connected" else "permissions_needed")
+                emitStatusToWeb(if (granted.containsAll(allPermissions)) "connected" else "permissions_needed")
                 // Returning from a file picker or the lock screen shouldn't re-read 30 days each
                 // time; the Sync Runs button is never throttled
                 val now = System.currentTimeMillis()
                 if (ok && autoSync && now - lastAutoSyncMs > 5 * 60_000L) {
                     lastAutoSyncMs = now
                     pullRunsToWeb(daysBack = 30, silent = true)
+                    pullBodyToWeb(daysBack = 30, silent = true)
                 }
             } catch (e: Exception) {
                 emitStatusToWeb("error:${e.message ?: "unknown"}")
@@ -347,6 +358,65 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /** Every page of records in the range (Health Connect returns up to 1,000 per page). */
+    private suspend fun <T : Record> readAll(
+        client: HealthConnectClient, type: KClass<T>, start: Instant, end: Instant
+    ): List<T> {
+        val out = mutableListOf<T>()
+        var token: String? = null
+        do {
+            val resp = client.readRecords(
+                ReadRecordsRequest(recordType = type, timeRangeFilter = TimeRangeFilter.between(start, end), pageToken = token)
+            )
+            out += resp.records
+            token = resp.pageToken
+        } while (token != null)
+        return out
+    }
+
+    /** Weigh-ins: the last weight (and body fat, if the scale app shares it) of each day. */
+    private fun pullBodyToWeb(daysBack: Long, silent: Boolean) {
+        val client = getHcClient() ?: return
+        lifecycleScope.launch {
+            try {
+                val granted = client.permissionController.getGrantedPermissions()
+                if (!granted.containsAll(bodyPermissions)) return@launch
+                val end = Instant.now()
+                val start = end.minus(Duration.ofDays(daysBack))
+                val zone = ZoneId.systemDefault()
+                val fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+                val weights = withContext(Dispatchers.IO) { readAll(client, WeightRecord::class, start, end) }
+                val fats = withContext(Dispatchers.IO) { readAll(client, BodyFatRecord::class, start, end) }
+
+                // date -> (time of reading, value); later readings that day win
+                val kg = sortedMapOf<String, Pair<Long, Double>>()
+                for (w in weights) {
+                    if (w.metadata.dataOrigin.packageName == packageName) continue
+                    val day = w.time.atZone(zone).toLocalDate().format(fmt)
+                    val at = w.time.toEpochMilli()
+                    if (at >= (kg[day]?.first ?: Long.MIN_VALUE)) kg[day] = at to w.weight.inKilograms
+                }
+                val fat = mutableMapOf<String, Pair<Long, Double>>()
+                for (f in fats) {
+                    if (f.metadata.dataOrigin.packageName == packageName) continue
+                    val day = f.time.atZone(zone).toLocalDate().format(fmt)
+                    val at = f.time.toEpochMilli()
+                    if (at >= (fat[day]?.first ?: Long.MIN_VALUE)) fat[day] = at to f.percentage.value
+                }
+
+                val arr = JSONArray()
+                for ((day, w) in kg) {
+                    val o = JSONObject().put("date", day).put("kg", Math.round(w.second * 10.0) / 10.0)
+                    fat[day]?.let { o.put("fat", Math.round(it.second * 10.0) / 10.0) }
+                    arr.put(o)
+                }
+                callWeb("window.onHealthBodySynced", JSONObject().put("days", arr).put("silent", silent).toString())
+            } catch (e: Exception) {
+                if (!silent) emitStatusToWeb("error:${e.message ?: "weigh-in sync failed"}")
+            }
+        }
+    }
+
     private fun emitStatusToWeb(status: String) {
         callWeb("window.onHealthStatus", JSONObject().put("status", status).toString())
     }
@@ -373,13 +443,14 @@ class MainActivity : AppCompatActivity() {
                 return
             }
             runOnUiThread {
-                requestHcPermissions.launch(hcPermissions)
+                requestHcPermissions.launch(allPermissions)
             }
         }
 
         @JavascriptInterface
         fun syncRuns(daysBack: Int) {
             pullRunsToWeb(daysBack.toLong().coerceIn(1, 30), silent = false)
+            pullBodyToWeb(daysBack.toLong().coerceIn(1, 30), silent = false)
         }
 
         @JavascriptInterface

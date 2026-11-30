@@ -407,6 +407,83 @@
     .tab .badge { position: absolute; top: 4px; left: calc(50% + 8px); width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
     .list-btn small { display: block; font-size: 12.5px; color: var(--faint); font-weight: 500; }
     .list-btn small.due { color: var(--warn); }
+
+    /* GROUPED LISTS (Settings) */
+    .grp-label { font-size: 13px; font-weight: 600; color: var(--faint); margin: 22px 4px 8px; }
+    .grp-label:first-of-type { margin-top: 4px; }
+    .grp { background: var(--s1); border: 1px solid var(--edge); border-radius: 16px; overflow: hidden; }
+    .grp > :not([hidden]) ~ :not([hidden]) { border-top: 1px solid var(--line); }
+    .row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 12px 10px 14px; text-align: left; transition: background-color 0.15s; }
+    button.row:active, label.row:active, summary.row:active { background: rgba(255, 255, 255, 0.05); }
+    .ico { width: 32px; height: 32px; border-radius: 9px; display: grid; place-items: center; background: var(--s2); color: var(--muted); flex-shrink: 0; }
+    .ico svg { width: 18px; height: 18px; }
+    .ico.acc { background: var(--accent-soft); color: var(--accent); }
+    .ico.warn { background: rgba(251, 191, 36, 0.1); color: var(--warn); }
+    .ico.bad { background: rgba(248, 113, 113, 0.1); color: var(--bad); }
+    .row-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .row-main b { font-weight: 600; font-size: 15.5px; }
+    .row-main small { font-size: 13px; color: var(--faint); display: flex; align-items: center; gap: 6px; }
+    .row-main small.ok::before, .row-main small.warn::before, .row-main small.bad::before { content: ""; width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .row-main small.ok::before { background: var(--ok); }
+    .row-main small.warn { color: var(--warn); }
+    .row-main small.warn::before { background: var(--warn); }
+    .row-main small.bad { color: var(--bad); }
+    .row-main small.bad::before { background: var(--bad); }
+    .row.warn b { color: var(--warn); }
+    .row.bad b { color: var(--bad); }
+    .chev { width: 18px; height: 18px; color: var(--faint); flex-shrink: 0; }
+    .icon-btn { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; color: var(--muted); flex-shrink: 0; transition: background-color 0.15s, color 0.15s; }
+    .icon-btn:active { background: var(--s2); }
+    .icon-btn svg { width: 20px; height: 20px; }
+    .icon-btn.busy svg { animation: spin 0.9s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .mini-btn { font-size: 13px; font-weight: 700; color: var(--accent); padding: 6px 10px; margin: -4px 0; border-radius: 8px; background: var(--accent-soft); flex-shrink: 0; }
+    .switch { appearance: none; -webkit-appearance: none; width: 50px; height: 30px; border-radius: 99px; background: var(--s3); position: relative; flex-shrink: 0; cursor: pointer; transition: background-color 0.2s; margin: 0; }
+    .switch::before { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4); transition: transform 0.2s; }
+    .switch:checked { background: var(--accent); }
+    .switch:checked::before { transform: translateX(20px); background: var(--accent-ink); }
+    details.row-det > summary { list-style: none; cursor: pointer; }
+    details.row-det > summary::-webkit-details-marker { display: none; }
+    details.row-det[open] .chev { transform: rotate(90deg); }
+    .det-body { padding: 4px 14px 14px; display: grid; gap: 10px; }
+    .det-body .key-form { gap: 10px; }
+    .grp-note { font-size: 12.5px; color: var(--faint); margin: 8px 4px 0; }
+    .time-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; font-size: 15px; }
+    .time-row + .time-row { border-top: 1px solid var(--line); }
+    .time-row small { display: block; font-size: 12.5px; color: var(--faint); }
+    .time-row input { background: var(--s2); color: var(--ink); border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 15px; font-variant-numeric: tabular-nums; }
+
+    /* BODY */
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: -6px -6px 6px 0; }
+    .card-head h2 { margin: 0; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0; }
+    .metrics.two { grid-template-columns: 1fr 1fr; }
+    .metric { background: var(--s2); border-radius: 12px; padding: 10px 12px 9px; min-width: 0; }
+    .metric dt { font-size: 12px; color: var(--faint); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .metric dd { margin: 2px 0 0; font-size: 21px; font-weight: 750; letter-spacing: -0.02em; line-height: 1.15; white-space: nowrap; }
+    .metric dd small { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-left: 2px; letter-spacing: 0; }
+    .metric .foot { display: flex; align-items: center; gap: 6px; min-height: 18px; margin-top: 3px; font-size: 11.5px; color: var(--faint); }
+    .chip { display: inline-flex; align-items: center; gap: 2px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .chip svg { width: 9px; height: 9px; }
+    .range { margin: 14px 0 2px; background: var(--s2); padding: 2px; border-radius: 10px; }
+    .range button { min-height: 34px; padding: 5px 0; font-size: 13px; border-radius: 8px; }
+    .range button[aria-selected="true"] { background: var(--s3); }
+    .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .stat-row div { display: flex; flex-direction: column; gap: 1px; }
+    .stat-row span { font-size: 12px; color: var(--faint); font-weight: 600; }
+    .stat-row b { font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .lift-spark { align-items: center; }
+    .lift-spark > span:first-child { flex: 1; min-width: 0; }
+    .spark { width: 56px; height: 18px; flex-shrink: 0; }
+    .scan-row { display: flex; align-items: center; gap: 10px; min-height: 48px; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+    .scan-row:last-child { border: 0; }
+    .scan-row .when { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; }
+    .scan-row .when svg { width: 15px; height: 15px; color: var(--faint); flex-shrink: 0; }
+    .scan-row .vals { color: var(--muted); font-size: 13.5px; text-align: right; }
+    .scan-row .vals b { color: var(--ink); font-weight: 650; }
+    .empty { text-align: center; padding: 20px 8px 8px; }
+    .empty p { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
   </style>
 </head>
 <body>
@@ -429,8 +506,7 @@
   <div id="hist-report" hidden></div>
   <div id="hist-days">
   <div class="card">
-    <h2>Last 28 days</h2>
-    <p class="sub">Tap a day to see what you logged.</p>
+    <h2 style="margin-bottom:12px">Last 28 days</h2>
     <div class="hm-head" id="hm-head" aria-hidden="true"></div>
     <div class="heatmap" id="heatmap"></div>
     <div class="legend">
@@ -537,45 +613,75 @@
 
 <section id="view-settings" class="view" aria-label="Settings">
   <h1 class="page-title">Settings</h1>
-  <div class="card" id="hc-card" hidden>
-    <h2>Health Connect / Google Fit</h2>
-    <p class="sub" id="hc-status">Checking Health Connect…</p>
-    <div class="row2">
-      <button class="btn" id="hc-connect-btn" onclick="hcConnect()">Connect</button>
-      <button class="btn sec" id="hc-sync-btn" onclick="hcSyncRuns()">Sync Runs</button>
+
+  <h2 class="grp-label" id="sync-label" hidden>Sync &amp; alerts</h2>
+  <div class="grp" id="sync-grp" hidden>
+    <div class="row" id="hc-card" hidden>
+      <span class="ico acc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></span>
+      <button class="row-main" id="hc-connect-btn" onclick="hcConnect()" style="text-align:left"><b>Health Connect</b><small id="hc-status">Checking…</small></button>
+      <button class="icon-btn" id="hc-sync-btn" onclick="hcSyncRuns()" aria-label="Sync runs and weigh-ins now"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4"/></svg></button>
     </div>
-  </div>
-  <div class="card">
-    <h2>Notifications</h2>
-    <p class="sub" id="rem-intro">Adds your morning and evening sessions, weigh-ins and the monthly report to your phone’s calendar.</p>
-    <div id="notif-box" hidden>
-      <p class="sub" id="notif-status" style="margin:12px 0 0" aria-live="polite"></p>
-      <button class="btn" style="margin-top:12px" id="notif-btn" onclick="toggleNotifications()">Turn On Notifications</button>
-      <button class="link" id="notif-settings-btn" hidden onclick="IronHealth.openNotificationSettings()">Open notification settings</button>
-      <button class="link" id="exact-btn" hidden onclick="IronHealth.openExactAlarmSettings()">Allow on-time rest alerts</button>
-    </div>
-    <button class="btn" style="margin-top:12px" id="rem-ics-btn" onclick="exportReminders()">Add to Calendar</button>
-  </div>
-  <div class="card">
-    <h2>Screenshot reader</h2>
-    <p class="sub">Reads your scale screenshots with Google Gemini and fills in the body-scan form. Needs internet only while reading. Each screenshot you read is sent to Google.</p>
-    <div class="key-form">
-      <label>Gemini API key<input type="password" id="gem-key" autocomplete="off" spellcheck="false" placeholder="Paste your key…"></label>
-      <label>Model<input type="text" id="gem-model" autocomplete="off" spellcheck="false"></label>
-      <p class="sub" id="gem-status" style="margin:0"></p>
-      <div class="row2">
-        <button class="btn sec" onclick="removeGeminiKey()">Remove Key</button>
-        <button class="btn" onclick="saveGeminiSettings()">Save</button>
+    <div class="row" id="notif-box" hidden>
+      <span class="ico acc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/></svg></span>
+      <div class="row-main">
+        <label for="notif-toggle"><b>Notifications</b></label>
+        <small id="notif-status" aria-live="polite"></small>
       </div>
+      <button class="mini-btn" id="notif-settings-btn" hidden onclick="IronHealth.openNotificationSettings()">Allow</button>
+      <button class="mini-btn" id="exact-btn" hidden onclick="IronHealth.openExactAlarmSettings()">Fix</button>
+      <input type="checkbox" role="switch" class="switch" id="notif-toggle" onchange="toggleNotifications()">
     </div>
+    <details class="row-det" id="rem-times" hidden>
+      <summary class="row">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
+        <span class="row-main"><b>Reminder times</b><small id="rem-summary"></small></span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </summary>
+      <div class="det-body" id="rem-list"></div>
+    </details>
   </div>
-  <div class="card" style="padding:2px 16px">
-    <button class="list-btn" onclick="exportBackup()"><span style="color:inherit">Export backup<small id="backup-age">Never backed up</small></span><span aria-hidden="true">↓</span></button>
-    <label class="list-btn">Import backup <span aria-hidden="true">↑</span>
+
+  <h2 class="grp-label">AI</h2>
+  <div class="grp">
+    <details class="row-det" id="gem-det">
+      <summary class="row">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></svg></span>
+        <span class="row-main"><b>API key</b><small id="gem-status"></small></span>
+        <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </summary>
+      <div class="det-body key-form">
+        <label>API key<input type="password" id="gem-key" autocomplete="off" spellcheck="false" placeholder="Paste a new key…"></label>
+        <label>Model<input type="text" id="gem-model" autocomplete="off" spellcheck="false"></label>
+        <div class="row2">
+          <button class="btn sec" onclick="removeGeminiKey()">Remove</button>
+          <button class="btn" onclick="saveGeminiSettings()">Save</button>
+        </div>
+      </div>
+    </details>
+  </div>
+  <p class="grp-note">Screenshots you read and monthly reviews are sent to Google.</p>
+
+  <h2 class="grp-label">Data</h2>
+  <div class="grp">
+    <button class="row" onclick="exportBackup()">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></span>
+      <span class="row-main"><b>Export backup</b><small id="backup-age">Never</small></span>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+    </button>
+    <label class="row" style="cursor:pointer">
+      <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4M7 9l5-5 5 5M5 20h14"/></svg></span>
+      <span class="row-main"><b>Import backup</b></span>
+      <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       <input type="file" id="import-file" accept=".json,application/json" hidden onchange="importBackup(event)">
     </label>
-    <button class="list-btn warn" onclick="resetOffsetState()">Reset schedule offset</button>
-    <button class="list-btn bad" onclick="clearAllData()">Delete all logs</button>
+    <button class="row warn" onclick="resetOffsetState()">
+      <span class="ico warn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></span>
+      <span class="row-main"><b>Reset schedule offset</b></span>
+    </button>
+    <button class="row bad" onclick="clearAllData()">
+      <span class="ico bad"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></span>
+      <span class="row-main"><b>Delete all logs</b></span>
+    </button>
   </div>
 </section>
 
@@ -655,7 +761,8 @@
     geminiKey: 'geminiKey_v1',
     geminiModel: 'geminiModel_v1',
     reviews: 'aiReviews_v1',
-    notifications: 'notifications_v1'
+    notifications: 'notifications_v1',
+    scanDismissed: 'scanDismissed_v1'
   };
 
   function safeRead(key, fallback) {
@@ -1295,7 +1402,7 @@
   function runRowHtml(run) {
     if (!runFormOpen) {
       return `<li><button class="ex-row ${run ? 'done' : ''}" onclick="openRun()">
-        <span class="ex-txt"><span class="ex-name">${run ? `${fmtNum(run.km)} km run` : 'Run'}</span><span class="ex-sub num">${run ? `${fmtClock(run.secs)} · ${fmtPace(runPaceSecs(run))}` : `${RUN_DEFAULT_KM} km · tap to log distance and time`}</span></span>
+        <span class="ex-txt"><span class="ex-name">${run ? `${fmtNum(run.km)} km run` : 'Run'}</span><span class="ex-sub num">${run ? `${fmtClock(run.secs)} · ${fmtPace(runPaceSecs(run))}` : `${RUN_DEFAULT_KM} km`}</span></span>
         <span class="chk">${CHECK_SVG}</span>
       </button></li>`;
     }
@@ -1483,7 +1590,7 @@
         <span class="chk">${CHECK_SVG}</span>
       </button></li>`}${weighInDue() ? `
       <li><button class="ex-row" onclick="openWeighIn()">
-        <span class="ex-txt"><span class="ex-name">${getReminders().weigh.freq === 'weekly' ? 'Weekly' : 'Monthly'} body scan</span><span class="ex-sub">Tap to log your scale numbers</span></span>
+        <span class="ex-txt"><span class="ex-name">${getReminders().weigh.freq === 'weekly' ? 'Weekly' : 'Monthly'} body scan</span><span class="ex-sub up">Due</span></span>
         <span class="chk"></span>
       </button></li>` : ''}</ul>
 
@@ -1650,7 +1757,6 @@
       <div class="ss-top"><button class="link" style="justify-self:start" onclick="endSession()">✕ Close</button><span>Before you start</span><button class="link" onclick="saveReadiness(false, true)">Skip</button></div>
       <div style="padding:20px 0 8px">
         <h2 class="ss-ex">How do you feel today?</h2>
-        <div class="ss-cue">Three taps. It goes into your monthly report.</div>
       </div>
       <div style="flex:1">
         ${READINESS_QUESTIONS.map(q => `
@@ -1661,8 +1767,8 @@
             </div>
           </div>`).join('')}
         ${low ? (session.runOnly
-          ? '<p class="notice calm" style="margin-top:18px"><b>Take it easier today?</b> Keep the run at an easy, chatty pace (around 6:30–7:00 /km), or shorten it.</p>'
-          : '<p class="notice calm" style="margin-top:18px"><b>Take it easier today?</b> Lighter-week weights (one plate step down) keep the session useful without digging a deeper hole.</p>') : ''}
+          ? '<p class="notice calm" style="margin-top:18px"><b>Go easy.</b> Chatty pace, 6:30–7:00 /km.</p>'
+          : '<p class="notice calm" style="margin-top:18px"><b>Go easy.</b> One plate step down still counts.</p>') : ''}
       </div>
       ${low
         ? `<button class="btn sec" style="margin-bottom:10px" onclick="saveReadiness(false)">${session.runOnly ? 'Run as Planned' : 'Train as Planned'}</button>
@@ -1899,7 +2005,7 @@
     return `
       <div class="eyebrow">${labels[ex.id]} · Warm-up ${step.warmup + 1} of ${step.warmTotal}</div>
       <h2 class="ss-ex">${escapeHtml(ex.name)}</h2>
-      <div class="ss-cue">Easy reps to get ready. Not logged.</div>
+      <div class="ss-cue">Not logged</div>
       <div class="ss-center">
         <div class="ss-cap">Reps</div>
         <div class="ss-big num">${step.reps}</div>
@@ -2045,7 +2151,7 @@
         <h2 class="ss-ex">Session complete</h2>
         <div class="ss-cue num">${mins} min (planned ${planned}) · ${results.length} exercise${results.length === 1 ? '' : 's'} logged</div>
         ${newPRs ? `<div class="ss-cue" style="color:var(--gold);font-weight:700">${newPRs} new personal record${newPRs === 1 ? '' : 's'}</div>` : ''}
-        ${stepUps ? `<div class="ss-cue"><span class="d-up">↑</span> ${stepUps} ready for a heavier weight next time</div>` : ''}
+        ${stepUps ? `<div class="ss-cue"><span class="d-up">↑</span> ${stepUps} heavier next time</div>` : ''}
       </div>
       <div style="flex:1">${results.map(ex => {
         const r = session.results[ex.id];
@@ -2573,9 +2679,9 @@
   ];
 
   function compositionChart(scans) {
-    const base = scans[0];
     const series = COMP_SERIES.map(c => {
-      const b = c.value(base);
+      const first = scans.find(x => c.value(x) != null);
+      const b = first ? c.value(first) : null;
       const pts = b == null ? [] : scans.map(s => {
         const v = c.value(s);
         return v == null ? null : { date: s.date, y: v - b };
@@ -2626,7 +2732,6 @@
     }).join('');
 
     return `
-      <div class="legend comp-legend">${series.map(c => `<span><i style="background:${c.color}"></i>${c.label}</span>`).join('')}</div>
       <div class="comp-read num" id="comp-read" aria-live="polite"></div>
       <svg class="chart" viewBox="0 0 ${W} ${H}" role="group" aria-label="Change in weight, fat and muscle since ${formatDisplayDate(dates[0])}, in kilograms">
         ${grid}${xLabels}
@@ -2640,7 +2745,7 @@
     const read = document.getElementById('comp-read');
     if (!c || !read) return;
     const s = c.scans[i];
-    read.innerHTML = `<span>${formatDisplayDate(s.date)}</span>` + c.series.map(se => {
+    read.innerHTML = `<span>${shortDate(s.date)}</span>` + c.series.map(se => {
       const p = se.pts.find(pt => pt.date === s.date);
       return p ? `<span class="rd"><i style="background:${se.color}"></i>${se.label} ${se.show(s)} <b class="${deltaClass(p.y)}">${signed(p.y, ' kg')}</b></span>` : '';
     }).join('');
@@ -2653,39 +2758,104 @@
     }));
   }
 
+  let bodyRange = 0; // days shown in the chart; 0 = all
+
+  const ARROW_UP = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.5 9 8H1z" fill="currentColor"/></svg>';
+  const ARROW_DOWN = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M5 8.5 1 2h8z" fill="currentColor"/></svg>';
+  // Change as an arrow and a number: green up, red down, nothing when unchanged
+  function deltaChip(v, unit = '') {
+    if (v == null || Math.abs(v) < 0.05) return '';
+    const up = v > 0;
+    return `<span class="chip ${up ? 'd-up' : 'd-down'}">${up ? ARROW_UP : ARROW_DOWN}<span class="sr">${up ? 'up' : 'down'} </span>${fmtNum(Math.abs(v))}${unit}</span>`;
+  }
+
+  // Latest value of a measure and its change from the reading before
+  function latestOf(scans, key) {
+    const has = scans.filter(x => x[key] != null);
+    const a = has[has.length - 1];
+    const b = has[has.length - 2];
+    return a ? { scan: a, v: a[key], diff: b ? a[key] - b[key] : null } : null;
+  }
+
+  function metricTile(label, m, unit, newest) {
+    if (!m) return '';
+    const shown = unit === 'kcal' ? Math.round(m.v).toLocaleString() : fmtNum(m.v);
+    const u = unit === '%' ? '%' : unit;
+    const old = newest && m.scan.date !== newest ? shortDate(m.scan.date) : '';
+    return `<div class="metric"><dt>${label}</dt><dd class="num">${shown}${u ? `<small>${u}</small>` : ''}</dd><div class="foot">${deltaChip(m.diff)}${old ? `<span>${old}</span>` : ''}</div></div>`;
+  }
+
+  function setBodyRange(days) {
+    bodyRange = days;
+    renderBody();
+  }
+
   function renderBody() {
     const el = document.getElementById('hist-body');
     const scans = getScans();
     const last = scans[scans.length - 1];
-    const prev = scans[scans.length - 2];
-    const unitOf = (m) => (BODY_METRICS[m].unit === '%' ? '%' : ` ${BODY_METRICS[m].unit}`);
+    const form = scanFormOpen ? scanFormHtml() : '';
 
-    // Headline: latest scan, with each measure's change since the scan before it
-    const stats = last ? Object.keys(BODY_METRICS).filter(k => last[k] != null).map(k => {
-      const diff = prev && prev[k] != null ? last[k] - prev[k] : 0;
-      return `<div><dt>${BODY_METRICS[k].label}</dt><dd>${fmtNum(last[k])}${unitOf(k)}${deltaClass(diff) ? `<small class="${deltaClass(diff)}">${signed(diff)}</small>` : ''}</dd></div>`;
-    }).join('') : '';
-
-    const chart = scans.length > 1 ? compositionChart(scans) : '';
-    let below = 'Log a body scan once a month, before eating.';
-    if (chart) {
-      const months = (dateMs(last.date) - dateMs(scans[0].date)) / (30.44 * 86400000);
-      below = `${compositionText(scans[0], last)}`
-        + (months >= 1 ? ` · weight about ${signedHtml((last.weight - scans[0].weight) / months, ' kg')} a month` : '')
-        + '<br>Fat is fat mass (weight × body fat %), so all three lines are in kg.';
-    } else if (last) {
-      below = 'Log another body scan to see how your weight splits into muscle and fat over time.';
+    if (!last) {
+      el.innerHTML = form || `
+        <div class="card empty">
+          <p>Weigh in to start tracking weight, fat and muscle.</p>
+          <button class="btn" onclick="toggleScanForm(true)">Log Body Scan</button>
+        </div>`;
+      return;
     }
 
+    const tiles = [['Weight', 'weight', 'kg'], ['Body fat', 'fat', '%'], ['Muscle', 'muscle', 'kg']]
+      .map(([label, key, unit]) => metricTile(label, latestOf(scans, key), unit, last.date)).join('');
+
+    // Chart range: 1M / 3M / All, offered once there's more than a month of data
+    const spanDays = (dateMs(last.date) - dateMs(scans[0].date)) / 86400000;
+    let shown = scans;
+    if (bodyRange) {
+      const from = dateMs(last.date) - bodyRange * 86400000;
+      const inRange = scans.filter(x => dateMs(x.date) >= from);
+      if (inRange.length > 1) shown = inRange;
+    }
+    const chart = shown.length > 1 ? compositionChart(shown) : '';
+    const ranges = spanDays > 35 ? `<div class="seg seg3 range" role="tablist" aria-label="Chart range">${[[31, '1M'], [92, '3M'], [0, 'All']]
+      .map(([d, l]) => `<button role="tab" aria-selected="${bodyRange === d}" onclick="setBodyRange(${d})">${l}</button>`).join('')}</div>` : '';
+
+    // Under the chart: where the change went, in three numbers
+    let stats = '';
+    if (chart) {
+      const first = shown[0];
+      const end = shown[shown.length - 1];
+      const fatPts = shown.filter(x => x.fat != null);
+      const c = fatPts.length > 1 ? compositionChange(fatPts[0], fatPts[fatPts.length - 1]) : null;
+      const months = (dateMs(end.date) - dateMs(first.date)) / (30.44 * 86400000);
+      const cell = (label, v) => `<div><span>${label}</span><b class="${deltaClass(v)}">${signed(v, ' kg')}</b></div>`;
+      stats = `<div class="stat-row">${c ? cell('Lean', c.lean) + cell('Fat', c.fat) : cell('Weight', end.weight - first.weight)}${months >= 1 ? cell('Per month', (end.weight - first.weight) / months) : ''}</div>`;
+    }
+
+    // The rest of the scale's numbers, from the latest scan that has them
+    const extras = SCAN_FIELDS.filter(f => !BODY_METRICS[f.key]);
+    const extraTiles = extras.map(f => metricTile(f.label, latestOf(scans, f.key), f.unit, null)).join('');
+    const extrasFrom = [...scans].reverse().find(x => extras.some(f => x[f.key] != null));
+
     el.innerHTML = `
+      ${form}
       <div class="card">
-        <div class="eyebrow">Body trends${last ? ` · ${shortDate(last.date)}` : ''}</div>
-        ${stats ? `<dl class="facts num" style="grid-template-columns:repeat(3, 1fr);margin:12px 0 0">${stats}</dl>` : ''}
-        ${chart ? `<h3 class="chart-title">Change since ${shortDate(scans[0].date)}</h3>${chart}` : ''}
-        <p class="sub num" style="margin:10px 0 0">${below}</p>
+        <div class="card-head">
+          <span class="eyebrow">${formatDisplayDate(last.date)}</span>
+          <button class="icon-btn" onclick="toggleScanForm(true)" aria-label="Log body scan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+        <dl class="metrics">${tiles}</dl>
+        ${ranges}
+        ${chart}
+        ${stats}
       </div>
-      ${scanSectionHtml()}`;
-    if (chart) pickComp(scans.length - 1);
+      ${extrasFrom ? `
+      <div class="card">
+        <div class="eyebrow" style="margin-bottom:10px">Composition · ${shortDate(extrasFrom.date)}</div>
+        <dl class="metrics two">${extraTiles}</dl>
+      </div>` : ''}
+      ${scanListHtml(scans)}`;
+    if (chart) pickComp(shown.length - 1);
   }
 
   // --- BODY SCANS (numbers copied from the smart-scale app) ---
@@ -2732,59 +2902,39 @@
     return `${signedHtml(c.total, ' kg')} since ${shortDate(a.date)}: ${signedHtml(c.lean, ' kg')} lean, ${signedHtml(c.fat, ' kg')} fat`;
   }
 
-  function scanSectionHtml() {
+  function scanFormHtml() {
     const scans = getScans();
     const last = scans[scans.length - 1];
-    const prev = scans[scans.length - 2];
-
-    if (scanFormOpen) {
-      const today = getDateKey();
-      return `
-        <div class="card">
-          <h2>New body scan</h2>
-          <p class="sub">Copy the numbers from your scale app. Only weight is required.</p>
-          <div class="scan-grid">
-            <label>Date<input type="date" id="scan-date" value="${today}" max="${today}"></label>
-            ${SCAN_FIELDS.map(f => `<label>${f.label}${f.unit ? ` (${f.unit})` : ''}<input type="number" inputmode="decimal" step="${f.step}" min="0" id="scan-${f.key}" placeholder="${last && last[f.key] != null ? `${last[f.key]}…` : ''}" autocomplete="off"></label>`).join('')}
-            <label class="full">Screenshot (kept on this device)<input type="file" id="scan-img" accept="image/*" onchange="pickScanImage(this)"></label>
-            <button class="btn sec full" id="scan-read-btn" onclick="readScanScreenshot()">Read Screenshot</button>
-            <p class="read-status" id="scan-read-status" aria-live="polite">${getGeminiKey() ? 'Pick a screenshot and the numbers fill in by themselves.' : 'Add a Gemini key in Settings to fill these in from a screenshot.'}</p>
-          </div>
-          <div class="row2" style="margin-top:14px">
-            <button class="btn sec" onclick="toggleScanForm(false)">Cancel</button>
-            <button class="btn" onclick="saveScan()">Save Scan</button>
-          </div>
-        </div>`;
-    }
-
-    if (!last) {
-      return `
-        <div class="card">
-          <h2>Body scan</h2>
-          <p class="sub">Log your smart-scale numbers once a month to see whether you're gaining muscle or fat.</p>
-          <button class="btn sec" onclick="toggleScanForm(true)">Log Body Scan</button>
-        </div>`;
-    }
-
+    const today = getDateKey();
     return `
       <div class="card">
-        <div class="eyebrow">More from your ${shortDate(last.date)} scan</div>
-        <dl class="facts num" style="margin:12px 0 14px">
-          ${SCAN_FIELDS.filter(f => !BODY_METRICS[f.key] && last[f.key] != null).map(f => {
-            const diff = prev && prev[f.key] != null ? last[f.key] - prev[f.key] : 0;
-            return `<div><dt>${f.label}</dt><dd>${scanValue(f, last[f.key])}${Math.abs(diff) >= 0.05 ? `<small class="${deltaClass(diff)}">${signed(diff)}</small>` : ''}</dd></div>`;
-          }).join('')}
-        </dl>
-        <button class="btn sec" onclick="toggleScanForm(true)">Log Body Scan</button>
-      </div>
-      <div class="card">
-        <h2>Scans</h2>
-        ${[...scans].reverse().map(s => `
-          <div class="log-item">
-            <span>${formatDisplayDate(s.date)}${s.hasImg ? ` <button class="link" style="padding:0 4px" onclick="viewScanImage('${s.date}')">Screenshot</button>` : ''}</span>
-            <span class="num">${fmtNum(s.weight)} kg${s.fat != null ? ` · ${fmtNum(s.fat)}%` : ''}<button class="x-btn" onclick="removeScan('${s.date}')" aria-label="Remove scan from ${formatDisplayDate(s.date)}">✕</button></span>
-          </div>`).join('')}
+        <h2>New body scan</h2>
+        <p class="sub">Only weight is required.</p>
+        <div class="scan-grid">
+          <label>Date<input type="date" id="scan-date" value="${today}" max="${today}"></label>
+          ${SCAN_FIELDS.map(f => `<label>${f.label}${f.unit ? ` (${f.unit})` : ''}<input type="number" inputmode="decimal" step="${f.step}" min="0" id="scan-${f.key}" placeholder="${last && last[f.key] != null ? `${last[f.key]}…` : ''}" autocomplete="off"></label>`).join('')}
+          <label class="full">Screenshot<input type="file" id="scan-img" accept="image/*" onchange="pickScanImage(this)"></label>
+          <button class="btn sec full" id="scan-read-btn" onclick="readScanScreenshot()">Read Screenshot</button>
+          <p class="read-status" id="scan-read-status" aria-live="polite">${getGeminiKey() ? '' : 'Add a Gemini key in Settings to read screenshots.'}</p>
+        </div>
+        <div class="row2" style="margin-top:14px">
+          <button class="btn sec" onclick="toggleScanForm(false)">Cancel</button>
+          <button class="btn" onclick="saveScan()">Save Scan</button>
+        </div>
       </div>`;
+  }
+
+  const SYNC_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Synced from Health Connect"><path d="M20 11a8 8 0 0 0-14.6-4.5M4 4v4h4M4 13a8 8 0 0 0 14.6 4.5M20 20v-4h-4"/></svg>';
+  const IMG_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/></svg>';
+
+  function scanListHtml(scans) {
+    const rows = [...scans].reverse().map(x => `
+      <div class="scan-row">
+        <span class="when">${shortDate(x.date)}${x.source === 'hc' ? SYNC_ICON : ''}${x.hasImg ? `<button class="icon-btn" style="width:36px;height:36px" onclick="viewScanImage('${x.date}')" aria-label="Screenshot from ${formatDisplayDate(x.date)}">${IMG_ICON}</button>` : ''}</span>
+        <span class="vals num"><b>${fmtNum(x.weight)}</b> kg${x.fat != null ? ` · ${fmtNum(x.fat)}%` : ''}</span>
+        <button class="x-btn" onclick="removeScan('${x.date}')" aria-label="Remove scan from ${formatDisplayDate(x.date)}">✕</button>
+      </div>`).join('');
+    return `<div class="card"><h2 style="margin-bottom:6px">Log</h2>${rows}</div>`;
   }
 
   // Phones can withdraw access to a picked file after the first read (photo pickers,
@@ -2849,6 +2999,11 @@
 
   async function removeScan(date) {
     if (!(await askDialog(`Remove the ${formatDisplayDate(date)} body scan?`, { ok: 'Remove Scan', danger: true }))) return;
+    const removed = getScans().find(s => s.date === date);
+    if (removed && removed.source === 'hc') {
+      const dismissed = safeRead(KEYS.scanDismissed, []) || [];
+      if (!dismissed.includes(date)) localStorage.setItem(KEYS.scanDismissed, JSON.stringify(dismissed.concat(date)));
+    }
     saveScans(getScans().filter(s => s.date !== date));
     saveBodyweight(getBodyweight().filter(e => e.date !== date));
     try { await deleteScanImage(date); } catch (_) {}
@@ -2919,7 +3074,9 @@
     const key = getGeminiKey();
     document.getElementById('gem-key').value = '';
     document.getElementById('gem-model').value = getGeminiModel();
-    document.getElementById('gem-status').textContent = key ? `Key saved on this device (ends in ${key.slice(-4)}).` : 'No key saved.';
+    const st = document.getElementById('gem-status');
+    st.textContent = key ? `•••• ${key.slice(-4)}` : 'Not set';
+    st.className = key ? 'ok' : '';
   }
 
   function saveGeminiSettings() {
@@ -2929,6 +3086,7 @@
     if (model && model !== GEMINI_DEFAULT_MODEL) localStorage.setItem(KEYS.geminiModel, model);
     else localStorage.removeItem(KEYS.geminiModel);
     fillGeminiSettings();
+    document.getElementById('gem-det').open = false;
   }
 
   async function removeGeminiKey() {
@@ -3109,7 +3267,8 @@ If the app shows pounds, convert them to kg.`;
       month, firstKey, lastKey,
       label: first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }),
       planned: 0, trained: 0, complete: 0, walks: 0, elapsed: 0, hits: 0, deloadFrom: null,
-      sessions: 0, minutes: 0, plannedMinutes: 0, readiness: []
+      sessions: 0, minutes: 0, plannedMinutes: 0, readiness: [], days: [],
+      daysInMonth: last.getDate()
     };
 
     // Day-by-day counts up to today; planned lift days follow the weekday plan
@@ -3134,6 +3293,13 @@ If the app shows pounds, convert them to kg.`;
         });
       }
       if (rec && rec.readiness) st.readiness.push(rec.readiness);
+      const lifts = items.filter(it => it.mode !== 'stretch').length;
+      st.days.push({
+        k, lift: plan.type === 'lift',
+        frac: items.length ? Math.min(1, items.length / (rec.expected || items.length)) : 0,
+        pr: items.some(it => it.pr), lifted: lifts > 0,
+        run: !!(rec && rec.run), walk: !!(rec && rec.walk)
+      });
       const week = Math.floor(Math.round((dateMs(k) - startMs) / 86400000) / 7);
       if (!st.deloadFrom && week >= 0 && week % DELOAD_EVERY === DELOAD_EVERY - 1) st.deloadFrom = k;
     }
@@ -3148,7 +3314,7 @@ If the app shows pounds, convert them to kg.`;
       const before = s.points.filter(p => p.date < firstKey).pop();
       const from = (before || inMonth[0]).y;
       const to = inMonth[inMonth.length - 1].y;
-      return { name: s.name, unit: s.unit, from, to, delta: to - from };
+      return { name: s.name, unit: s.unit, from, to, delta: to - from, pts: (before ? [before] : []).concat(inMonth).map(p => p.y) };
     }).filter(Boolean).sort((a, b) => b.delta - a.delta || a.name.localeCompare(b.name));
 
     const bw = getBodyweight();
@@ -3161,6 +3327,50 @@ If the app shows pounds, convert them to kg.`;
   }
 
   const average = (arr) => (arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length * 10) / 10 : null);
+
+  // One bar per day: height = share of the day's exercises done. Gold = a record that day.
+  // A dot above = run, a dot below = walk. Days still to come are left blank.
+  function monthBars(st) {
+    const n = st.daysInMonth;
+    const W = 320, H = 92, T = 10, base = 64;
+    const step = W / n;
+    const bw = Math.max(3, step - 3);
+    const byDay = {};
+    st.days.forEach(d => { byDay[Number(d.k.slice(8))] = d; });
+    let marks = '';
+    for (let i = 1; i <= n; i++) {
+      const d = byDay[i];
+      const x = (i - 1) * step + (step - bw) / 2;
+      const cx = x + bw / 2;
+      if (!d) { marks += `<rect x="${x}" y="${base - 2}" width="${bw}" height="2" rx="1" fill="var(--s2)"/>`; continue; }
+      const h = d.frac ? Math.max(5, d.frac * (base - T - 8)) : 3;
+      const fill = d.pr ? 'var(--gold)' : d.frac >= 1 ? 'var(--accent)' : d.frac ? 'rgba(198,242,78,0.45)' : (d.lift ? 'var(--s3)' : 'var(--s2)');
+      const what = [d.frac >= 1 ? 'all done' : d.frac ? `${Math.round(d.frac * 100)}% done` : (d.lift ? 'missed' : 'rest'), d.pr && 'record', d.run && 'run', d.walk && 'walk'].filter(Boolean).join(', ');
+      marks += `<rect x="${x}" y="${base - h}" width="${bw}" height="${h}" rx="${Math.min(2, bw / 2)}" fill="${fill}"><title>${shortDate(d.k)}: ${what}</title></rect>`;
+      if (d.run) marks += `<circle cx="${cx}" cy="${base - h - 5}" r="2.2" fill="var(--ink)"/>`;
+      if (d.walk) marks += `<circle cx="${cx}" cy="${base + 6}" r="1.6" fill="var(--accent)"/>`;
+    }
+    const labels = [1, 8, 15, 22, n].map(i => `<text class="axis" x="${(i - 0.5) * step}" y="${H - 4}" text-anchor="middle">${i}</text>`).join('');
+    const counts = `${st.trained} lift day${st.trained === 1 ? '' : 's'}, ${st.runs.length} run${st.runs.length === 1 ? '' : 's'}, ${st.walks} walk${st.walks === 1 ? '' : 's'}`;
+    return `
+      <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Each day of ${st.label}: ${counts}">${marks}${labels}</svg>
+      <div class="legend" style="margin-top:6px">
+        <span><i style="background:var(--accent)"></i>Done</span>
+        <span><i style="background:rgba(198,242,78,0.45)"></i>Partly</span>
+        <span><i style="background:var(--gold)"></i>Record</span>
+        <span><i style="background:var(--ink);border-radius:50%;width:6px;height:6px"></i>Run</span>
+        <span><i class="lg-walk"></i>Walk</span>
+      </div>`;
+  }
+
+  // A lift's weight across the month, as a tiny line coloured by direction
+  function sparkline(pts, delta) {
+    if (!pts || pts.length < 2) return '<span class="spark"></span>';
+    const W = 56, H = 18, lo = Math.min(...pts), hi = Math.max(...pts), span = hi - lo || 1;
+    const d = pts.map((v, i) => `${i ? 'L' : 'M'}${(i / (pts.length - 1) * (W - 4) + 2).toFixed(1)},${(H - 2 - (v - lo) / span * (H - 4)).toFixed(1)}`).join('');
+    const color = delta > 0 ? 'var(--ok)' : delta < 0 ? 'var(--bad)' : 'var(--faint)';
+    return `<svg class="spark" viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${d}" fill="none" stroke="${color}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  }
 
   function renderReport() {
     if (!reportMonth) reportMonth = defaultReportMonth();
@@ -3198,6 +3408,7 @@ If the app shows pounds, convert them to kg.`;
     }
 
     // Body composition: the month's last scan against the one before the month began
+    const monthScans = st.scanEnd ? getScans().filter(x => (st.scanStart && x.date === st.scanStart.date) || (x.date >= st.firstKey && x.date <= st.lastKey)) : [];
     if (st.scanEnd) {
       const from = st.scanStart && st.scanStart.date !== st.scanEnd.date ? st.scanStart : null;
       const rows = SCAN_FIELDS.filter(f => f.key !== 'weight' && st.scanEnd[f.key] != null).map(f => {
@@ -3212,6 +3423,7 @@ If the app shows pounds, convert them to kg.`;
         <div class="card">
           <h2>Body composition</h2>
           <p class="sub num" style="margin:0 0 4px">${from ? compositionText(from, st.scanEnd) : `Scan on ${shortDate(st.scanEnd.date)}`}</p>
+          ${monthScans.length > 1 ? compositionChart(monthScans) : ''}
           ${rows}
         </div>`;
     }
@@ -3229,12 +3441,15 @@ If the app shows pounds, convert them to kg.`;
         <h2>AI review</h2>
         ${review
           ? `<div class="review">${formatReview(review.text)}</div><p class="sub" style="margin:10px 0 0">Written ${formatDisplayDate(review.at.slice(0, 10))} by Gemini</p>`
-          : `<p class="sub">${key ? 'Gemini reads this month’s numbers (no photos) and writes a short review with changes for next month.' : 'Add a Gemini key in Settings to get a short review of this month.'}</p>`}
+          : `<p class="sub">${key ? 'A short review of this month, by Gemini.' : 'Add a Gemini key in Settings for a monthly review.'}</p>`}
         <p class="read-status" id="review-status" aria-live="polite"></p>
         ${key ? `<button class="btn sec" id="review-btn" onclick="runReview()">${review ? 'Refresh Review' : 'Get AI Review'}</button>` : ''}
       </div>`;
 
     el.innerHTML = `${nav}
+      <div class="card">
+        ${monthBars(st)}
+      </div>
       <div class="card">
         <dl class="facts num" style="margin:0">
           <div><dt>Lift days</dt><dd>${st.trained} / ${st.planned}</dd></div>
@@ -3256,9 +3471,10 @@ If the app shows pounds, convert them to kg.`;
       <div class="card">
         <h2>Lifts</h2>
         ${st.lifts.length
-          ? st.lifts.map(l => `<div class="log-item"><span>${escapeHtml(l.name)}</span><span class="num">${l.from === l.to ? `${fmtNum(l.to)} ${l.unit}` : `<span class="${deltaClass(l.delta)}">${fmtNum(l.from)} → ${fmtNum(l.to)} ${l.unit}${arrow(l.delta)}</span>`}</span></div>`).join('')
+          ? st.lifts.map(l => `<div class="log-item lift-spark"><span>${escapeHtml(l.name)}</span>${sparkline(l.pts, l.delta)}<span class="num">${l.from === l.to ? `${fmtNum(l.to)} ${l.unit}` : `<span class="${deltaClass(l.delta)}">${fmtNum(l.from)} → ${fmtNum(l.to)} ${l.unit}${arrow(l.delta)}</span>`}</span></div>`).join('')
           : '<p class="sub" style="margin:0">No lifts logged this month.</p>'}
       </div>`;
+    if (monthScans.length > 1) pickComp(monthScans.length - 1);
   }
 
   // --- AI MONTHLY REVIEW (Gemini) ---
@@ -3346,14 +3562,37 @@ DATA:
     }
   }
 
-  // --- CALENDAR REMINDERS ---
-  // Delivered as an .ics file so the phone's own calendar raises the alerts, even with the app closed
+  // --- REMINDERS (phone notifications; times can be changed in Settings) ---
   const REMINDER_DEFAULTS = {
     am: { on: true, time: '07:00' },
     pm: { on: true, time: '18:00' },
     weigh: { on: true, time: '07:30', freq: 'monthly' },
     report: { on: true, time: '19:00' }
   };
+
+  const REMINDER_LABELS = {
+    am: ['Morning session', 'Every day'],
+    pm: ['Evening session', 'Lifting days'],
+    weigh: ['Weigh-in', '1st of the month'],
+    report: ['Monthly report', '1st of the month']
+  };
+
+  function renderReminderTimes() {
+    const r = getReminders();
+    document.getElementById('rem-summary').textContent = Object.keys(REMINDER_LABELS).map(k => r[k].time).join(' · ');
+    document.getElementById('rem-list').innerHTML = Object.entries(REMINDER_LABELS).map(([k, [label, when]]) => `
+      <div class="time-row"><span>${label}<small>${k === 'weigh' && r.weigh.freq === 'weekly' ? 'Mondays' : when}</small></span>
+        <input type="time" value="${r[k].time}" aria-label="${label} time" onchange="setReminderTime('${k}', this.value)"></div>`).join('');
+  }
+
+  function setReminderTime(kind, time) {
+    if (!/^\d\d:\d\d$/.test(time)) return;
+    const saved = safeRead(KEYS.reminders, {}) || {};
+    saved[kind] = { ...(saved[kind] || {}), time };
+    localStorage.setItem(KEYS.reminders, JSON.stringify(saved));
+    syncNativeReminders();
+    renderReminderTimes();
+  }
 
   function getReminders() {
     const saved = safeRead(KEYS.reminders, {}) || {};
@@ -3362,95 +3601,6 @@ DATA:
     return r;
   }
 
-
-  const icsEscape = (s) => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
-
-  // RFC 5545: lines over 75 octets continue on the next line after a single space
-  function icsFold(line) {
-    const out = [];
-    while (line.length > 70) {
-      out.push(line.slice(0, 70));
-      line = ' ' + line.slice(70);
-    }
-    out.push(line);
-    return out;
-  }
-
-  function nextDateMatching(byDays) {
-    const d = new Date();
-    do { d.setDate(d.getDate() + 1); } while (!byDays.includes(d.getDay()));
-    return d;
-  }
-
-  // Floating local time, so the alert follows the phone's own time zone
-  function icsEvent(uid, start, time, mins, rrule, title, desc) {
-    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-    return [
-      'BEGIN:VEVENT',
-      `UID:${uid}@iron-protocol`,
-      `DTSTAMP:${stamp}`,
-      `DTSTART:${getDateKey(start).replace(/-/g, '')}T${time.replace(':', '')}00`,
-      `DURATION:PT${mins}M`,
-      `RRULE:${rrule}`,
-      `SUMMARY:${icsEscape(title)}`,
-      `DESCRIPTION:${icsEscape(desc)}`,
-      'BEGIN:VALARM',
-      'ACTION:DISPLAY',
-      `DESCRIPTION:${icsEscape(title)}`,
-      'TRIGGER:PT0M',
-      'END:VALARM',
-      'END:VEVENT'
-    ];
-  }
-
-  function exportReminders() {
-    const r = getReminders();
-    const BYDAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
-    // Evening sessions follow the week as it stands now, including any recovery-day shift
-    const offset = parseInt(localStorage.getItem(KEYS.offset) || '0', 10) || 0;
-    const pmDays = [0, 1, 2, 3, 4, 5, 6].filter(d => rawSchedule[days[((d - offset) % 7 + 7) % 7]].pm.exercises.length);
-    const firstOfNext = new Date();
-    firstOfNext.setMonth(firstOfNext.getMonth() + 1, 1);
-
-    const events = [];
-    if (r.am.on) {
-      events.push(...icsEvent('morning', nextDateMatching([0, 1, 2, 3, 4, 5, 6]), r.am.time, 20, 'FREQ=DAILY',
-        'Morning workout', "Open Iron Protocol for today's morning session. Rest days: mobility and your 5 km walk."));
-    }
-    if (r.pm.on && pmDays.length) {
-      events.push(...icsEvent('evening', nextDateMatching(pmDays), r.pm.time, 45, `FREQ=WEEKLY;BYDAY=${pmDays.map(d => BYDAY[d]).join(',')}`,
-        'Evening workout', "Open Iron Protocol for today's evening session."));
-    }
-    if (r.weigh.on) {
-      const weekly = r.weigh.freq === 'weekly';
-      events.push(...icsEvent('weigh-in', weekly ? nextDateMatching([1]) : firstOfNext, r.weigh.time, 5,
-        weekly ? 'FREQ=WEEKLY;BYDAY=MO' : 'FREQ=MONTHLY;BYMONTHDAY=1',
-        'Weigh-in', 'Step on the scale before eating, then log the body scan in Iron Protocol under History, Body.'));
-    }
-    if (r.report.on) {
-      events.push(...icsEvent('report', firstOfNext, r.report.time, 10, 'FREQ=MONTHLY;BYMONTHDAY=1',
-        'Monthly progress report', 'Open Iron Protocol, History, Report to review last month.'));
-    }
-    if (!events.length) {
-      notify('Turn on at least one reminder first.');
-      return;
-    }
-
-    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Iron Protocol//Reminders//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', ...events, 'END:VCALENDAR'];
-    const text = lines.flatMap(icsFold).join('\r\n') + '\r\n';
-    if (window.IronHealth && window.IronHealth.saveTextFile) {
-      window.IronHealth.saveTextFile('iron-protocol-reminders.ics', 'text/calendar', text);
-    } else {
-      const url = URL.createObjectURL(new Blob([text], { type: 'text/calendar' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'iron-protocol-reminders.ics';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }
-  }
 
   // --- BACKUP REMINDER ---
   function backupAgeDays() {
@@ -3474,13 +3624,13 @@ DATA:
     if (window.IronHealth && window.IronHealth.notificationStatus) window.IronHealth.notificationStatus();
     fillGeminiSettings();
     const age = backupAgeDays();
-    let text = 'Never backed up';
+    let text = 'Never';
     if (age !== null) {
-      text = 'Last backup ' + (age === 0 ? 'today' : age === 1 ? 'yesterday' : age < 14 ? `${age} days ago` : `${Math.round(age / 7)} weeks ago`);
+      text = age === 0 ? 'Today' : age === 1 ? 'Yesterday' : age < 14 ? `${age} days ago` : `${Math.round(age / 7)} weeks ago`;
     }
     const el = document.getElementById('backup-age');
     el.textContent = text;
-    el.classList.toggle('due', backupDue());
+    el.className = backupDue() ? 'warn' : (age !== null ? 'ok' : '');
     updateBackupBadge();
   }
 
@@ -3551,7 +3701,8 @@ DATA:
       reminders: getReminders(),
       bodyScans: getScans(),
       aiReviews: getReviews(),
-      notifications: localStorage.getItem(KEYS.notifications) || 'off'
+      notifications: localStorage.getItem(KEYS.notifications) || 'off',
+      scanDismissed: safeRead(KEYS.scanDismissed, []) || []
     };
     const jsonText = JSON.stringify(payload, null, 2);
     const filename = `iron-protocol-v2-${getDateKey()}.json`;
@@ -3598,6 +3749,7 @@ DATA:
         if (Array.isArray(data.bodyScans)) saveScans(data.bodyScans);
         if (data.aiReviews) localStorage.setItem(KEYS.reviews, JSON.stringify(data.aiReviews));
         if (data.notifications) localStorage.setItem(KEYS.notifications, data.notifications);
+        if (Array.isArray(data.scanDismissed)) localStorage.setItem(KEYS.scanDismissed, JSON.stringify(data.scanDismissed));
         if (data.exportedAt) localStorage.setItem(KEYS.lastBackup, data.exportedAt);
         location.reload();
       } catch (_) {
@@ -3714,19 +3866,19 @@ DATA:
     if (!box) return;
     const native = !!(window.IronHealth && window.IronHealth.setReminders);
     box.hidden = !native;
-    document.getElementById('rem-ics-btn').hidden = native;
+    const hasHc = !!window.IronHealth;
+    document.getElementById('sync-label').hidden = !hasHc;
+    document.getElementById('sync-grp').hidden = !hasHc;
     if (!native) return;
-    document.getElementById('rem-intro').textContent =
-      'Morning and evening sessions, weigh-ins, the monthly report, and an alert when a rest ends with your screen off.';
     const on = notificationsOn();
+    document.getElementById('rem-times').hidden = !on;
+    if (on) renderReminderTimes();
     const status = document.getElementById('notif-status');
-    if (!on) status.textContent = 'Notifications are off.';
-    else if (!notifState.granted) status.textContent = 'Notifications are blocked for Iron Protocol. Allow them in your phone’s settings.';
-    else if (!notifState.exact) status.textContent = 'Notifications are on. Rest alerts may arrive a little late until you allow on-time alerts.';
-    else status.textContent = 'Notifications are on.';
-    const btn = document.getElementById('notif-btn');
-    btn.textContent = on ? 'Turn Off Notifications' : 'Turn On Notifications';
-    btn.classList.toggle('sec', on);
+    document.getElementById('notif-toggle').checked = on;
+    if (!on) { status.textContent = 'Reminders and rest alerts'; status.className = ''; }
+    else if (!notifState.granted) { status.textContent = 'Blocked by Android'; status.className = 'bad'; }
+    else if (!notifState.exact) { status.textContent = 'Rest alerts may be late'; status.className = 'warn'; }
+    else { status.textContent = 'On'; status.className = 'ok'; }
     document.getElementById('notif-settings-btn').hidden = !(on && !notifState.granted);
     document.getElementById('exact-btn').hidden = !(on && notifState.granted && !notifState.exact);
   }
@@ -3756,7 +3908,10 @@ DATA:
   function hcSyncRuns() {
     if (!window.IronHealth) return;
     const st = document.getElementById('hc-status');
-    if (st) st.textContent = 'Syncing runs from Health Connect…';
+    if (st) { st.textContent = 'Syncing…'; st.className = ''; }
+    document.getElementById('hc-sync-btn').classList.add('busy');
+    delete syncNote.runs;
+    delete syncNote.body;
     window.IronHealth.syncRuns(30);
   }
 
@@ -3799,18 +3954,24 @@ DATA:
     const btn = document.getElementById('hc-connect-btn');
     if (!card || !st) return;
     card.hidden = false;
+    const syncBtn = document.getElementById('hc-sync-btn');
+    syncBtn.classList.remove('busy');
+    syncBtn.hidden = hcState !== 'connected';
     if (hcState === 'connected') {
-      st.textContent = 'Connected. Workouts log automatically and runs sync on open.';
-      if (btn) btn.textContent = 'Permissions';
+      st.textContent = 'Workouts, runs, weigh-ins';
+      st.className = 'ok';
     } else if (hcState === 'permissions_needed') {
-      st.textContent = 'Tap Connect to allow reading runs and logging workouts.';
-      if (btn) btn.textContent = 'Connect';
+      st.textContent = 'Tap to connect';
+      st.className = 'warn';
     } else if (hcState === 'update_required') {
-      st.textContent = 'Install or update Health Connect from the Play Store first.';
+      st.textContent = 'Update Health Connect in Play Store';
+      st.className = 'warn';
     } else if (hcState.startsWith('error:')) {
-      st.textContent = `Health Connect error: ${hcState.slice(6) || 'unknown'}. Tap Sync Runs to try again.`;
+      st.textContent = hcState.slice(6) || 'Sync failed';
+      st.className = 'bad';
     } else {
-      st.textContent = 'Health Connect is unavailable on this device.';
+      st.textContent = 'Not available on this phone';
+      st.className = '';
     }
   };
 
@@ -3849,10 +4010,47 @@ DATA:
       if (document.getElementById('view-history').classList.contains('active')) renderHistory();
     }
 
-    if (!payload || !payload.silent) {
-      const st = document.getElementById('hc-status');
-      if (st) st.textContent = imported ? `Synced ${imported} run${imported === 1 ? '' : 's'} from Health Connect.` : 'Connected. No new runs found in the last 30 days.';
+    if (!payload || !payload.silent) showSyncNote('runs', imported);
+  };
+
+  const syncNote = {};
+  function showSyncNote(kind, n) {
+    syncNote[kind] = n;
+    const st = document.getElementById('hc-status');
+    if (!st) return;
+    const parts = [];
+    if (syncNote.runs != null) parts.push(`${syncNote.runs || 'no new'} run${syncNote.runs === 1 ? '' : 's'}`);
+    if (syncNote.body != null) parts.push(`${syncNote.body || 'no new'} weigh-in${syncNote.body === 1 ? '' : 's'}`);
+    document.getElementById('hc-sync-btn').classList.remove('busy');
+    st.textContent = `Synced: ${parts.join(', ')}`;
+    st.className = 'ok';
+  }
+
+  // Weigh-ins from the scale app (OKOK → Google Fit → Health Connect), one per day.
+  // A scan you entered yourself is never overwritten, and one you removed stays removed.
+  window.onHealthBodySynced = function(payload) {
+    const days = (payload && payload.days) || [];
+    const dismissed = safeRead(KEYS.scanDismissed, []) || [];
+    let scans = getScans();
+    let weights = getBodyweight();
+    let added = 0;
+    days.forEach(d => {
+      if (!d.date || !(d.kg >= 30 && d.kg <= 200) || dismissed.includes(d.date)) return;
+      const fat = d.fat >= 2 && d.fat <= 70 ? d.fat : null;
+      const existing = scans.find(x => x.date === d.date);
+      if (existing && existing.source !== 'hc') return;
+      if (existing && existing.weight === d.kg && (existing.fat ?? null) === fat) return;
+      scans = scans.filter(x => x.date !== d.date).concat({ date: d.date, weight: d.kg, fat, source: 'hc' });
+      weights = weights.filter(e => e.date !== d.date).concat({ date: d.date, kg: d.kg });
+      added++;
+    });
+    if (added) {
+      saveScans(scans);
+      saveBodyweight(weights);
+      renderToday();
+      if (document.getElementById('view-history').classList.contains('active')) renderHistory();
     }
+    if (!payload || !payload.silent) showSyncNote('body', added);
   };
 
   window.onHealthWorkoutLogged = function(payload) {
