@@ -1,0 +1,382 @@
+package com.ironprotocol.app
+
+import android.annotation.SuppressLint
+import android.graphics.Color
+import android.net.Uri
+import android.os.Bundle
+import android.webkit.JavascriptInterface
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.WindowCompat
+import androidx.health.connect.client.HealthConnectClient
+import androidx.health.connect.client.PermissionController
+import androidx.health.connect.client.permission.HealthPermission
+import androidx.health.connect.client.records.DistanceRecord
+import androidx.health.connect.client.records.ExerciseSessionRecord
+import androidx.health.connect.client.records.metadata.Metadata
+import androidx.health.connect.client.request.AggregateRequest
+import androidx.health.connect.client.request.ReadRecordsRequest
+import androidx.health.connect.client.time.TimeRangeFilter
+import androidx.health.connect.client.units.Length
+import androidx.lifecycle.lifecycleScope
+import androidx.webkit.WebViewAssetLoader
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONArray
+import org.json.JSONObject
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var webView: WebView
+    private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
+    private var pendingSaveContent: String? = null
+
+    private val hcPermissions = setOf(
+        HealthPermission.getReadPermission(ExerciseSessionRecord::class),
+        HealthPermission.getWritePermission(ExerciseSessionRecord::class),
+        HealthPermission.getReadPermission(DistanceRecord::class),
+        HealthPermission.getWritePermission(DistanceRecord::class)
+    )
+
+    private val requestHcPermissions = registerForActivityResult(
+        PermissionController.createRequestPermissionResultContract()
+    ) { granted ->
+        val ok = granted.containsAll(hcPermissions)
+        emitStatusToWeb(if (ok) "connected" else "permissions_needed")
+        if (ok) pullRunsToWeb(daysBack = 30, silent = false)
+    }
+
+    private val openFileLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        fileChooserCallback?.onReceiveValue(if (uri != null) arrayOf(uri) else null)
+        fileChooserCallback = null
+    }
+
+    private val saveFileLauncher = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("*/*")
+    ) { uri ->
+        val content = pendingSaveContent
+        pendingSaveContent = null
+        if (uri != null && content != null) {
+            lifecycleScope.launch(Dispatchers.IO) {
+                contentResolver.openOutputStream(uri)?.use { out ->
+                    out.write(content.toByteArray(Charsets.UTF_8))
+                }
+            }
+        }
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        window.statusBarColor = Color.parseColor("#09090b")
+        window.navigationBarColor = Color.parseColor("#09090b")
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }
+
+        val assetLoader = WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
+
+        webView = WebView(this).apply {
+            setBackgroundColor(Color.parseColor("#09090b"))
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.databaseEnabled = true
+            settings.mediaPlaybackRequiresUserGesture = false
+            settings.cacheMode = WebSettings.LOAD_DEFAULT
+
+            addJavascriptInterface(IronHealthBridge(), "IronHealth")
+
+            webViewClient = object : WebViewClient() {
+                override fun shouldInterceptRequest(
+                    view: WebView,
+                    request: WebResourceRequest
+                ): WebResourceResponse? = assetLoader.shouldInterceptRequest(request.url)
+
+                override fun onPageFinished(view: WebView?, url: String?) {
+                    checkAndEmitStatus(autoSync = true)
+                }
+            }
+
+            webChromeClient = object : WebChromeClient() {
+                override fun onShowFileChooser(
+                    view: WebView?,
+                    callback: ValueCallback<Array<Uri>>,
+                    params: FileChooserParams
+                ): Boolean {
+                    fileChooserCallback?.onReceiveValue(null)
+                    fileChooserCallback = callback
+                    val types = params.acceptTypes.filter { it.isNotBlank() }.toTypedArray()
+                    openFileLauncher.launch(if (types.isEmpty()) arrayOf("*/*") else types)
+                    return true
+                }
+            }
+        }
+
+        setContentView(webView)
+        webView.loadUrl("https://appassets.androidplatform.net/assets/index.html")
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                webView.evaluateJavascript("window.onNativeBack && window.onNativeBack()") { res ->
+                    if (res != "true") {
+                        isEnabled = false
+                        onBackPressedDispatcher.onBackPressed()
+                    }
+                }
+            }
+        })
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::webView.isInitialized) {
+            checkAndEmitStatus(autoSync = true)
+        }
+    }
+
+    private fun getHcClient(): HealthConnectClient? {
+        return if (HealthConnectClient.getSdkStatus(this) == HealthConnectClient.SDK_AVAILABLE) {
+            HealthConnectClient.getOrCreate(this)
+        } else null
+    }
+
+    private fun checkAndEmitStatus(autoSync: Boolean) {
+        val status = HealthConnectClient.getSdkStatus(this)
+        if (status != HealthConnectClient.SDK_AVAILABLE) {
+            val code = if (status == HealthConnectClient.SDK_UNAVAILABLE_PROVIDER_UPDATE_REQUIRED)
+                "update_required" else "unavailable"
+            emitStatusToWeb(code)
+            return
+        }
+        val client = HealthConnectClient.getOrCreate(this)
+        lifecycleScope.launch {
+            try {
+                val granted = client.permissionController.getGrantedPermissions()
+                val ok = granted.containsAll(hcPermissions)
+                emitStatusToWeb(if (ok) "connected" else "permissions_needed")
+                if (ok && autoSync) pullRunsToWeb(daysBack = 30, silent = true)
+            } catch (e: Exception) {
+                emitStatusToWeb("error:${e.message ?: "unknown"}")
+            }
+        }
+    }
+
+    private fun pullRunsToWeb(daysBack: Long, silent: Boolean) {
+        val client = getHcClient() ?: return
+        lifecycleScope.launch {
+            try {
+                val granted = client.permissionController.getGrantedPermissions()
+                if (!granted.containsAll(hcPermissions)) {
+                    emitStatusToWeb("permissions_needed")
+                    return@launch
+                }
+                val end = Instant.now()
+                val start = end.minus(Duration.ofDays(daysBack))
+                val response = withContext(Dispatchers.IO) {
+                    client.readRecords(
+                        ReadRecordsRequest(
+                            recordType = ExerciseSessionRecord::class,
+                            timeRangeFilter = TimeRangeFilter.between(start, end)
+                        )
+                    )
+                }
+
+                val runTypes = setOf(
+                    ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+                    ExerciseSessionRecord.EXERCISE_TYPE_RUNNING_TREADMILL
+                )
+                val arr = JSONArray()
+                val zone = ZoneId.systemDefault()
+                val fmt = DateTimeFormatter.ofPattern("yyyy-MM-dd")
+
+                for (rec in response.records) {
+                    if (rec.exerciseType !in runTypes) continue
+                    val secs = Duration.between(rec.startTime, rec.endTime).seconds
+                    if (secs < 60) continue
+
+                    val agg = withContext(Dispatchers.IO) {
+                        client.aggregate(
+                            AggregateRequest(
+                                metrics = setOf(DistanceRecord.DISTANCE_TOTAL),
+                                timeRangeFilter = TimeRangeFilter.between(rec.startTime, rec.endTime)
+                            )
+                        )
+                    }
+                    val meters = agg[DistanceRecord.DISTANCE_TOTAL]?.inMeters ?: 0.0
+                    val km = meters / 1000.0
+                    if (km < 0.5) continue
+
+                    val dateKey = rec.startTime.atZone(zone).toLocalDate().format(fmt)
+                    arr.put(
+                        JSONObject()
+                            .put("date", dateKey)
+                            .put("km", Math.round(km * 100.0) / 100.0)
+                            .put("secs", secs)
+                            .put("source", "hc")
+                    )
+                }
+
+                val payload = JSONObject()
+                    .put("runs", arr)
+                    .put("silent", silent)
+                    .toString()
+                callWeb("window.onHealthRunsSynced", payload)
+                }
+
+    private fun emitStatusToWeb(status: String) {
+        callWeb("window.onHealthStatus", JSONObject().put("status", status).toString())
+    }
+
+    private fun callWeb(fn: String, jsonArg: String) {
+        val escaped = JSONObject.quote(jsonArg)
+        runOnUiThread {
+            webView.evaluateJavascript("$fn && $fn(JSON.parse($escaped));", null)
+        }
+    }
+
+    inner class IronHealthBridge {
+
+        @JavascriptInterface
+        fun checkStatus() {
+            checkAndEmitStatus(autoSync = false)
+        }
+
+        @JavascriptInterface
+        fun requestPermissions() {
+            val status = HealthConnectClient.getSdkStatus(this@MainActivity)
+            if (status != HealthConnectClient.SDK_AVAILABLE) {
+                emitStatusToWeb("unavailable")
+                return
+            }
+            runOnUiThread {
+                requestHcPermissions.launch(hcPermissions)
+            }
+        }
+
+        @JavascriptInterface
+        fun syncRuns(daysBack: Int) {
+            pullRunsToWeb(daysBack.toLong().coerceIn(1, 30), silent = false)
+        }
+
+        @JavascriptInterface
+        fun logWorkout(
+            clientId: String,
+            title: String,
+            notes: String,
+            startMs: Long,
+            endMs: Long,
+            isMobility: Boolean
+        ) {
+            val client = getHcClient() ?: return
+            lifecycleScope.launch(Dispatchers.IO) {
+                try {
+                    val granted = client.permissionController.getGrantedPermissions()
+                    if (!granted.containsAll(hcPermissions)) return@launch
+
+                    val endInst = Instant.ofEpochMilli(endMs)
+                    val safeStartMs = if (endMs - startMs < 60_000L) endMs - 60_000L else startMs
+                    val startInst = Instant.ofEpochMilli(safeStartMs)
+                    val offset = ZoneId.systemDefault().rules.getOffset(startInst)
+
+                    val record = ExerciseSessionRecord(
+                        startTime = startInst,
+                        startZoneOffset = offset,
+                        endTime = endInst,
+                        endZoneOffset = offset,
+                        metadata = Metadata.manualEntry(clientRecordId = clientId),
+                        exerciseType = if (isMobility)
+                            ExerciseSessionRecord.EXERCISE_TYPE_STRETCHING
+                        else
+                            ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING,
+                        title = title,
+                        notes = notes.ifBlank { null },
+                        segments = emptyList(),
+                        laps = emptyList(),
+                        exerciseRoute = null
+                    )
+                    client.insertRecords(listOf(record))
+                    callWeb(
+                        "window.onHealthWorkoutLogged",
+                        JSONObject().put("ok", true).put("title", title).toString()
+                    )
+                } catch (e: Exception) {
+                    callWeb(
+                        "window.onHealthWorkoutLogged",
+                        JSONObject().put("ok", false).put("error", e.message ?: "write failed").toString()
+                    )
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun logRun(clientId: String, startMs: Long, endMs: Long, km: Double) {
+            val client = getHcClient() ?: return
+            lifecycleScope.launch(Dispatchers.IO) {
+                try {
+                    val granted = client.permissionController.getGrantedPermissions()
+                    if (!granted.containsAll(hcPermissions)) return@launch
+
+                    val startInst = Instant.ofEpochMilli(startMs)
+                    val endInst = Instant.ofEpochMilli(endMs)
+                    val offset = ZoneId.systemDefault().rules.getOffset(startInst)
+
+                    val sessionRec = ExerciseSessionRecord(
+                        startTime = startInst,
+                        startZoneOffset = offset,
+                        endTime = endInst,
+                        endZoneOffset = offset,
+                        metadata = Metadata.manualEntry(clientRecordId = clientId),
+                        exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
+                        title = "Iron Protocol · Run",
+                        notes = null,
+                        segments = emptyList(),
+                        laps = emptyList(),
+                        exerciseRoute = null
+                    )
+                    val distRec = DistanceRecord(
+                        startTime = startInst,
+                        startZoneOffset = offset,
+                        endTime = endInst,
+                        endZoneOffset = offset,
+                        distance = Length.meters(km * 1000.0),
+                        metadata = Metadata.manualEntry(clientRecordId = "${clientId}_dist")
+                    )
+                    client.insertRecords(listOf(sessionRec, distRec))
+                } catch (_: Exception) { }
+            }
+        }
+
+        @JavascriptInterface
+        fun saveTextFile(filename: String, mimeType: String, content: String) {
+            pendingSaveContent = content
+            runOnUiThread {
+                saveFileLauncher.launch(filename)
+            }
+        }
+    }
+}            }
+        }
+    }
+            } catch (e: Exception) {
+                if (!silent) {
+                    emitStatusToWeb("error:${e.message ?: "sync failed"}")
+

@@ -1,0 +1,3746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#09090b">
+  <meta name="color-scheme" content="dark">
+  <title>Iron Protocol</title>
+
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Iron Protocol">
+  <meta name="mobile-web-app-capable" content="yes">
+
+  <link rel="icon" type="image/png" href="Icon.png">
+  <link rel="apple-touch-icon" href="Icon.png">
+
+  <style>
+    :root {
+      --bg: #09090b;
+      --s1: #141417;
+      --s2: #1f1f23;
+      --s3: #2c2c32;
+      --line: rgba(255, 255, 255, 0.08);
+      --edge: rgba(255, 255, 255, 0.06);
+      --ink: #f7f7f8;
+      --muted: #a6a6ae;
+      --faint: #82828b;
+      --accent: #c6f24e;
+      --accent-ink: #111500;
+      --accent-soft: rgba(198, 242, 78, 0.09);
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --gold: #f59e0b;
+      --bad: #f87171;
+      --r: 14px;
+      --tab-h: 60px;
+    }
+
+    html { color-scheme: dark; background: var(--bg); }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      touch-action: manipulation;
+      overflow-x: hidden;
+    }
+    button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+    input, select { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+    .num { font-variant-numeric: tabular-nums; }
+
+    .view {
+      display: none;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px calc(var(--tab-h) + 110px + env(safe-area-inset-bottom, 0px));
+    }
+    .view.active { display: block; animation: fade 0.2s ease; }
+    @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+
+    /* TAB BAR */
+    .tabbar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      display: flex; justify-content: space-around;
+      background: rgba(9, 9, 11, 0.94);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line);
+      padding: 6px 0 calc(6px + env(safe-area-inset-bottom, 0px));
+    }
+    .tab {
+      flex: 1; max-width: 140px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 6px 0; font-size: 11px; font-weight: 600; color: var(--faint);
+      transition: color 0.15s;
+    }
+    .tab:hover { color: var(--muted); }
+    .tab svg { width: 22px; height: 22px; }
+    .tab[aria-current="page"] { color: var(--accent); }
+    body.in-session { overflow: hidden; }
+    body.in-session .tabbar { display: none; }
+
+    /* DAY STRIP */
+    .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 4px 0 20px; }
+    .day {
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 8px 0 7px; border-radius: 12px;
+      font-size: 12.5px; font-weight: 600; color: var(--muted);
+      transition: background-color 0.15s, color 0.15s;
+    }
+    .day:hover { background: var(--s1); }
+    .day.rest { color: var(--faint); }
+    .day[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+    .day i { width: 5px; height: 5px; border-radius: 50%; }
+    .day.today i { background: var(--accent); }
+    .day.today[aria-pressed="true"] i { background: var(--bg); }
+    .lift-val small.d-up { color: var(--ok); }
+    .lift-val small.d-down { color: var(--bad); }
+
+
+    /* TODAY OVERVIEW */
+    .eyebrow { font-size: 13px; color: var(--muted); font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .rec {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 13px; font-weight: 600; color: var(--muted);
+      padding: 3px 10px 3px 8px; border-radius: 99px; background: var(--s1);
+      transition: background-color 0.15s;
+    }
+    .rec:hover { background: var(--s2); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex-shrink: 0; display: inline-block; }
+    .dot.warn { background: var(--warn); }
+    .dot.bad { background: var(--bad); }
+    .ov-title { font-size: 31px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em; margin: 6px 0 0; text-wrap: balance; }
+    .notice { margin: 14px 0 0; padding: 12px 14px; border-radius: var(--r); background: rgba(248, 113, 113, 0.08); color: #fecaca; font-size: 14px; }
+    .notice b { color: var(--bad); }
+    .notice.calm { background: var(--accent-soft); color: var(--muted); }
+    .ready-q { margin-top: 18px; }
+    .run-form { padding: 12px 4px 14px; border-bottom: 1px solid var(--line); }
+    .run-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; align-items: end; }
+    .run-grid label { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); font-weight: 600; min-width: 0; }
+    .run-grid input { background: var(--s2); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 16px; color: var(--ink); width: 100%; min-width: 0; }
+    .run-pace { display: grid; gap: 4px; padding-bottom: 10px; }
+    .run-pace small { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .run-pace b { font-size: 17px; font-weight: 800; }
+    .review ul { margin: 4px 0 0; padding-left: 18px; }
+    .review li { font-size: 14.5px; margin-bottom: 7px; }
+    .review p { font-size: 14.5px; margin: 0 0 8px; }
+    .notice.calm b { color: var(--accent); }
+
+    .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--s1); border-radius: 12px; padding: 3px; margin: 18px 0 22px; }
+    .seg button { padding: 9px 0; font-size: 14.5px; font-weight: 600; color: var(--muted); border-radius: 9px; transition: background-color 0.15s, color 0.15s; }
+    .seg button:hover { color: var(--ink); }
+    .seg button[aria-selected="true"] { background: var(--s3); color: var(--ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.4); }
+    .seg small { color: var(--faint); font-weight: 500; margin-left: 6px; font-size: 12.5px; }
+
+    .meta { font-size: 14px; color: var(--muted); margin: 0 0 2px 4px; }
+
+    .ex-list { list-style: none; margin: 6px 0 0; padding: 0; }
+    .ex-row {
+      width: 100%; display: flex; align-items: center; gap: 12px;
+      padding: 13px 4px; border-bottom: 1px solid var(--line); text-align: left;
+      transition: background-color 0.15s;
+    }
+    .ex-row:hover { background: rgba(255, 255, 255, 0.025); }
+    .ex-lbl { width: 24px; flex-shrink: 0; font-size: 12.5px; font-weight: 700; color: var(--faint); }
+    .ex-txt { flex: 1; min-width: 0; }
+    .ex-name { display: block; font-weight: 600; font-size: 15.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ex-sub { display: block; font-size: 13px; color: var(--muted); }
+    .up { color: var(--warn); }
+    .chk {
+      width: 24px; height: 24px; border-radius: 50%; border: 1.8px solid var(--faint);
+      flex-shrink: 0; display: grid; place-items: center;
+    }
+    .chk svg { width: 14px; height: 14px; display: none; }
+    .done .chk { background: var(--ok); border-color: var(--ok); color: #052e16; }
+    .done .chk svg { display: block; }
+    .done .ex-name { color: var(--muted); }
+    .ex-row.next { box-shadow: inset 3px 0 0 var(--accent); padding-left: 14px; background: linear-gradient(90deg, var(--accent-soft), transparent 70%); }
+    .ex-row.next .ex-name { color: var(--ink); font-weight: 700; }
+    .sec-label { font-size: 12.5px; font-weight: 600; color: var(--faint); margin: 24px 0 0 4px; }
+
+    .rest-panel { background: var(--s1); border-radius: var(--r); padding: 20px; }
+    .rest-panel h3 { margin: 0 0 6px; font-size: 17px; }
+    .rest-panel p { margin: 0; color: var(--muted); font-size: 14.5px; }
+
+    details.add { margin-top: 16px; }
+    details.add summary { list-style: none; cursor: pointer; color: var(--muted); font-size: 14.5px; font-weight: 600; padding: 10px 4px; width: fit-content; }
+    details.add summary:hover { color: var(--ink); }
+    details.add summary::-webkit-details-marker { display: none; }
+    .form { background: var(--s1); border-radius: var(--r); padding: 14px; margin-top: 4px; display: grid; gap: 10px; }
+    .form label { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .form input, .form select { background: var(--s2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 16px; color: var(--ink); width: 100%; min-width: 0; }
+    .form-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    .btn {
+      display: block; width: 100%; text-align: center;
+      padding: 15px; border-radius: 14px;
+      background: var(--accent); color: var(--accent-ink);
+      font-weight: 800; font-size: 16px; letter-spacing: -0.01em;
+      box-shadow: 0 6px 20px -8px rgba(198, 242, 78, 0.45);
+      transition: transform 0.1s, filter 0.15s;
+    }
+    .btn:hover { filter: brightness(1.05); }
+    .btn:active { transform: scale(0.98); }
+    .btn.sec { background: var(--s2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--edge); font-weight: 700; }
+    .btn:disabled { opacity: 0.5; cursor: default; }
+    .cta-wrap {
+      position: fixed; left: 0; right: 0; z-index: 40;
+      bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px));
+      padding: 18px 16px 12px;
+      background: linear-gradient(to top, var(--bg) 65%, rgba(9, 9, 11, 0));
+    }
+    .cta-wrap > div { max-width: 528px; margin: 0 auto; }
+    .cta-note { text-align: center; font-size: 12.5px; color: var(--faint); margin-top: 6px; }
+
+    /* SESSION MODE */
+    .session {
+      position: fixed; inset: 0; z-index: 100; background: var(--bg);
+      display: flex; flex-direction: column;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+      overflow-y: auto; overscroll-behavior: contain;
+    }
+    .session[hidden] { display: none; }
+    .ss-inner { max-width: 520px; width: 100%; margin: 0 auto; flex: 1; display: flex; flex-direction: column; }
+    .ss-top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; font-size: 14px; color: var(--muted); min-height: 44px; }
+    .ss-top > :last-child { justify-self: end; }
+    .link { color: var(--muted); font-weight: 600; padding: 10px 4px; font-size: 14px; transition: color 0.15s; }
+    .link:hover { color: var(--ink); }
+    .ss-prog { height: 4px; background: var(--s2); border-radius: 4px; overflow: hidden; margin: 2px 0 22px; }
+    .ss-prog i { display: block; height: 100%; background: var(--accent); transform-origin: left; transition: transform 0.3s ease; }
+    .ss-ex { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin: 4px 0 0; text-wrap: balance; }
+    .ss-cue { color: var(--muted); font-size: 15px; margin-top: 6px; }
+    .hint { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(251, 191, 36, 0.08); color: #fde68a; font-size: 14px; }
+    .ss-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 0; min-height: 250px; }
+    .ss-cap { font-size: 13.5px; color: var(--muted); font-weight: 600; }
+    .ss-reps { display: flex; align-items: center; gap: 16px; margin-top: 6px; }
+    .step {
+      width: 56px; height: 56px; border-radius: 50%; background: var(--s2);
+      font-size: 26px; display: grid; place-items: center; flex-shrink: 0;
+      transition: background-color 0.15s, transform 0.1s;
+    }
+    .step:hover { background: var(--s3); }
+    .step:active { transform: scale(0.94); }
+    .step.sm { width: 44px; height: 44px; font-size: 22px; }
+    .big-input {
+      width: 140px; background: none; border: 0; text-align: center; padding: 0;
+      font-size: 76px; font-weight: 800; letter-spacing: -0.03em; line-height: 1;
+      -moz-appearance: textfield; appearance: textfield;
+    }
+    .big-input::-webkit-outer-spin-button, .big-input::-webkit-inner-spin-button,
+    .w-input::-webkit-outer-spin-button, .w-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    .ss-weight { display: flex; align-items: center; gap: 12px; margin-top: 26px; }
+    .w-field { display: flex; align-items: baseline; gap: 6px; background: var(--s1); border-radius: 12px; padding: 8px 14px; cursor: text; }
+    .w-input { width: 70px; background: none; border: 0; text-align: right; font-size: 22px; font-weight: 700; padding: 0; -moz-appearance: textfield; appearance: textfield; }
+    .w-input::placeholder { color: var(--faint); }
+    .w-field span { color: var(--muted); font-size: 14px; white-space: nowrap; }
+    .ss-last { font-size: 13.5px; color: var(--faint); margin-top: 16px; text-align: center; }
+    .ss-big { font-size: 88px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; margin-top: 6px; }
+    .restbar { width: 220px; max-width: 70%; height: 4px; border-radius: 4px; background: var(--s2); overflow: hidden; margin: 20px 0; }
+    .restbar i { display: block; height: 100%; background: var(--accent); transform-origin: left; }
+    .row2 { display: flex; gap: 10px; }
+    .pill-btn { padding: 10px 18px; border-radius: 99px; background: var(--s2); font-weight: 600; font-size: 14.5px; transition: background-color 0.15s; }
+    .pill-btn:hover { background: var(--s3); }
+    .ss-next { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13.5px; color: var(--faint); margin: 8px 2px 12px; }
+    .ss-next span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .next-card { background: var(--s1); border-radius: var(--r); padding: 14px; margin-bottom: 12px; }
+    .next-card small { font-size: 12.5px; color: var(--faint); font-weight: 600; }
+    .next-card div { font-weight: 650; font-size: 17px; margin-top: 2px; }
+    .next-card p { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
+
+    /* HISTORY & SETTINGS */
+    .page-title { font-size: 31px; font-weight: 800; letter-spacing: -0.03em; margin: 8px 0 18px; }
+    .card { background: var(--s1); border: 1px solid var(--edge); border-radius: var(--r); padding: 16px; margin-bottom: 14px; }
+    .card h2 { font-size: 16px; font-weight: 700; margin: 0 0 4px; }
+    .card p.sub { margin: 0 0 14px; color: var(--muted); font-size: 13.5px; }
+    .hm-head, .heatmap { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .hm-head { margin-bottom: 6px; }
+    .hm-head span { text-align: center; font-size: 11.5px; color: var(--faint); font-weight: 600; }
+    .h-dot {
+      aspect-ratio: 1; border-radius: 10px; background: var(--s2);
+      display: grid; place-items: center; font-size: 13px; color: var(--faint);
+      position: relative; transition: box-shadow 0.15s;
+    }
+    button.h-dot:hover { box-shadow: 0 0 0 1.5px var(--s3); }
+    .h-dot.green { background: rgba(52, 211, 153, 0.85); color: #052e16; font-weight: 700; }
+    .h-dot.gold { background: var(--gold); color: #271500; font-weight: 700; box-shadow: 0 0 10px rgba(245, 158, 11, 0.35); }
+    .pr-tag { display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; color: #271500; background: var(--gold); border-radius: 5px; padding: 1px 5px; margin-left: 6px; vertical-align: 1px; }
+    .chart .pt.pr { fill: var(--gold); }
+    .chart .zero { stroke: rgba(255, 255, 255, 0.22); stroke-width: 1; }
+    .chart .end-label { fill: var(--muted); font-size: 10.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .chart .band { fill: transparent; cursor: pointer; }
+    .chart .band:focus-visible { outline: none; fill: rgba(255, 255, 255, 0.04); }
+    .chart-title { font-size: 14px; font-weight: 650; margin: 18px 0 0; }
+    .comp-legend { margin-top: 8px; }
+    .comp-legend i { width: 14px; height: 3px; border-radius: 2px; }
+    .comp-read { display: flex; flex-wrap: wrap; gap: 3px 12px; font-size: 13px; color: var(--muted); margin: 12px 0 4px; min-height: 38px; }
+    .comp-read > span:first-child { width: 100%; color: var(--ink); }
+    .comp-read .rd i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
+    .comp-read b { font-weight: 650; }
+    .h-dot.red { background: rgba(248, 113, 113, 0.25); color: #fecaca; font-weight: 700; }
+    .h-dot.walk-only { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--ink); }
+    .h-dot.has-walk::after { content: ""; position: absolute; bottom: 4px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+    .h-dot.has-run::before { content: ""; position: absolute; bottom: 5px; width: 11px; height: 3px; border-radius: 2px; background: var(--accent); }
+    .h-dot.has-walk.has-run::after { margin-left: -20px; }
+    .h-dot.green.has-walk::after, .h-dot.gold.has-walk::after,
+    .h-dot.green.has-run::before, .h-dot.gold.has-run::before { background: #09090b; }
+    .legend i.lg-walk { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    .legend i.lg-run { width: 12px; height: 3px; border-radius: 2px; background: var(--accent); }
+    .h-dot.today { box-shadow: 0 0 0 1.5px var(--ink); }
+    .h-dot.selected { box-shadow: 0 0 0 2.5px var(--accent); }
+    .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; font-size: 12.5px; color: var(--muted); }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .legend i { width: 10px; height: 10px; border-radius: 3px; }
+    .log-item { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+    .log-item:last-child { border: 0; }
+    .log-item > span:last-child { color: var(--muted); text-align: right; font-size: 13.5px; }
+    .tagb { font-size: 11px; font-weight: 700; color: var(--faint); margin-right: 6px; }
+
+    .kv { display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
+    .kv > span:first-child { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; }
+    .bar { height: 8px; background: var(--s2); border-radius: 99px; overflow: hidden; margin-top: 10px; }
+    .bar i { display: block; height: 100%; width: 0; background: var(--ok); transition: width 0.3s ease; }
+    .ladder { font-size: 13.5px; color: var(--muted); margin: 0; }
+    .ladder b { color: var(--ink); font-weight: 600; display: block; margin-top: 10px; }
+    .ladder b:first-child { margin-top: 0; }
+    .list-btn {
+      display: flex; width: 100%; justify-content: space-between; align-items: center;
+      padding: 14px 2px; border-bottom: 1px solid var(--line);
+      font-size: 15px; font-weight: 500; text-align: left; cursor: pointer;
+      transition: color 0.15s;
+    }
+    .list-btn:last-child { border: 0; }
+    .list-btn span { color: var(--faint); }
+    .list-btn:hover { color: #fff; }
+    .list-btn.warn { color: var(--warn); }
+    .list-btn.bad { color: var(--bad); }
+
+    /* GUIDE */
+    details.g { padding: 0; }
+    details.g summary {
+      list-style: none; cursor: pointer; padding: 15px 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 650; font-size: 15.5px;
+    }
+    details.g summary::-webkit-details-marker { display: none; }
+    details.g summary::after { content: "+"; color: var(--faint); font-size: 20px; font-weight: 500; line-height: 1; }
+    details.g[open] summary::after { content: "−"; }
+    details.g p { color: var(--muted); font-size: 14px; margin: 0 16px 14px; }
+    .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; margin: 0 16px 14px; }
+    .facts dt { font-size: 12.5px; color: var(--faint); font-weight: 600; }
+    .facts dd { margin: 0; font-size: 18px; font-weight: 700; color: var(--ink); }
+    .gl { list-style: none; margin: 0 16px 10px; padding: 0; }
+    .gl li { padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--muted); }
+    .gl li:last-child { border: 0; }
+    .gl b { display: block; color: var(--ink); font-weight: 600; font-size: 14.5px; }
+
+    /* HISTORY: LIFTS & BODY */
+    .seg.seg3 { grid-template-columns: repeat(3, 1fr); margin-top: 0; }
+    .seg.seg4 { grid-template-columns: repeat(4, 1fr); margin-top: 0; }
+
+    /* REPORT & REMINDERS */
+    .scan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .scan-grid label { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); font-weight: 600; min-width: 0; }
+    .scan-grid input { background: var(--s2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 16px; color: var(--ink); width: 100%; min-width: 0; }
+    .scan-grid input[type="file"] { padding: 8px; font-size: 14px; }
+    .scan-grid .full { grid-column: 1 / -1; }
+    .read-status { grid-column: 1 / -1; font-size: 13.5px; color: var(--muted); margin: -2px 0 0; min-height: 1em; }
+    .read-status.err { color: var(--bad); }
+    .read-status.ok { color: var(--ok); }
+    .key-form { display: grid; gap: 10px; }
+    .key-form label { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .key-form input { background: var(--s2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font-size: 16px; color: var(--ink); width: 100%; min-width: 0; }
+    .row2 .btn { flex: 1; }
+    .facts dd small { font-size: 12px; color: var(--muted); font-weight: 600; margin-left: 5px; }
+    /* Changes: green when a value went up, red when it went down */
+    .d-up, .facts dd small.d-up { color: var(--ok); }
+    .d-down, .facts dd small.d-down { color: var(--bad); }
+    .month-nav { display: flex; align-items: center; justify-content: space-between; margin: 0 0 12px; }
+    .month-nav h2 { font-size: 17px; margin: 0; }
+    .month-nav button { width: 40px; height: 40px; border-radius: 50%; font-size: 22px; color: var(--muted); transition: background-color 0.15s; }
+    .month-nav button:hover:not([disabled]) { background: var(--s1); }
+    .month-nav button[disabled] { opacity: 0.3; cursor: default; }
+    .rem-row { display: flex; align-items: center; gap: 8px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+    .rem-row:last-of-type { border: 0; }
+    .rem-row label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; font-size: 15px; cursor: pointer; }
+    .rem-row label > span { white-space: nowrap; }
+    .rem-row small { display: block; font-size: 12.5px; color: var(--faint); }
+    .rem-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); flex-shrink: 0; margin: 0; }
+    .rem-row input[type="time"], .rem-row select {
+      background: var(--s2); color: var(--ink); border: 1px solid var(--line); border-radius: 10px;
+      padding: 7px 8px; font-size: 15px; flex-shrink: 0;
+    }
+    .lift-row {
+      display: flex; width: 100%; align-items: center; gap: 12px;
+      padding: 12px 2px; border-bottom: 1px solid var(--line); text-align: left;
+      transition: background-color 0.15s;
+    }
+    .lift-row:last-child { border: 0; }
+    .lift-row:hover { background: rgba(255, 255, 255, 0.025); }
+    .lift-val { font-weight: 650; font-size: 15px; white-space: nowrap; text-align: right; }
+    .lift-val small { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+    .hero { font-size: 36px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; margin-top: 2px; }
+    .hero small { font-size: 15px; color: var(--muted); font-weight: 600; margin-left: 4px; letter-spacing: 0; }
+    .readout { display: flex; justify-content: space-between; gap: 8px; font-size: 13.5px; color: var(--muted); margin: 14px 0 4px; min-height: 20px; }
+    .readout b { color: var(--ink); font-weight: 650; }
+    .chart { width: 100%; height: auto; display: block; overflow: visible; touch-action: manipulation; }
+    .chart .grid { stroke: rgba(255, 255, 255, 0.06); stroke-width: 1; }
+    .chart .goal { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 4; }
+    .chart .axis { fill: var(--faint); font-size: 10px; font-variant-numeric: tabular-nums; }
+    .chart .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .chart .pt { fill: var(--accent); stroke: var(--s1); stroke-width: 2; }
+    .chart .xhair { stroke: var(--muted); stroke-width: 1; }
+    .chart .hit { fill: transparent; cursor: pointer; }
+    .chart .hit:focus-visible { outline: none; stroke: var(--accent); stroke-width: 1.5; }
+    .bw-form { display: flex; gap: 8px; margin-top: 14px; }
+    .bw-form input { flex: 1; min-width: 0; background: var(--s2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 16px; }
+    .bw-form .btn { width: auto; padding: 12px 20px; font-size: 15px; }
+    .x-btn { color: var(--faint); padding: 2px 6px; margin-left: 8px; border-radius: 6px; transition: color 0.15s; }
+    .x-btn:hover { color: var(--bad); }
+    .tab { position: relative; }
+    .tab .badge { position: absolute; top: 4px; left: calc(50% + 8px); width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+    .list-btn small { display: block; font-size: 12.5px; color: var(--faint); font-weight: 500; }
+    .list-btn small.due { color: var(--warn); }
+  </style>
+</head>
+<body>
+
+<section id="view-today" class="view active" aria-label="Today">
+  <nav class="days" id="day-strip" aria-label="Choose a day"></nav>
+  <div id="today"></div>
+</section>
+
+<section id="view-history" class="view" aria-label="History">
+  <h1 class="page-title">History</h1>
+  <div class="seg seg4" role="tablist" aria-label="History view">
+    <button role="tab" data-hist="days" aria-selected="true" onclick="setHistTab('days')">Days</button>
+    <button role="tab" data-hist="lifts" aria-selected="false" onclick="setHistTab('lifts')">Lifts</button>
+    <button role="tab" data-hist="body" aria-selected="false" onclick="setHistTab('body')">Body</button>
+    <button role="tab" data-hist="report" aria-selected="false" onclick="setHistTab('report')">Report</button>
+  </div>
+  <div id="hist-lifts" hidden></div>
+  <div id="hist-body" hidden></div>
+  <div id="hist-report" hidden></div>
+  <div id="hist-days">
+  <div class="card">
+    <h2>Last 28 days</h2>
+    <p class="sub">Tap a day to see what you logged.</p>
+    <div class="hm-head" id="hm-head" aria-hidden="true"></div>
+    <div class="heatmap" id="heatmap"></div>
+    <div class="legend">
+      <span><i style="background:var(--ok)"></i>Complete</span>
+      <span><i style="background:var(--gold)"></i>PR</span>
+      <span><i style="background:rgba(248,113,113,0.45)"></i>Partial</span>
+      <span><i class="lg-walk"></i>Walk</span>
+      <span><i class="lg-run"></i>Run</span>
+    </div>
+  </div>
+  <div class="card" id="log-detail" hidden>
+    <h2 id="log-date"></h2>
+    <div id="log-items"></div>
+  </div>
+  </div>
+</section>
+
+<section id="view-guide" class="view" aria-label="Guide">
+  <h1 class="page-title">Guide</h1>
+
+  <div class="card">
+    <h2>Recovery</h2>
+    <p class="sub">Lifting load over the last 3 days. At 46 the next heavy day moves back one day and becomes mobility. Walks and holds count as 0; a run adds 1, or 2 if faster than 6:00 /km.</p>
+    <div class="kv"><span id="rec-label"></span><span class="num" id="strain-text">0 / 46</span></div>
+    <div class="bar"><i id="strain-fill"></i></div>
+    <p class="sub" id="offset-text" style="margin:12px 0 0"></p>
+  </div>
+
+  <div class="card">
+    <h2>Lighter week</h2>
+    <p class="sub" id="deload-text" style="margin:0"></p>
+  </div>
+
+  <details class="card g">
+    <summary>How your weights go up</summary>
+    <p>Every exercise starts at the regime’s starting load. Hit the target below and next session’s weight moves up one plate step by itself. If you change the weight during a set, that becomes the new default. Treat week 1 as calibration.</p>
+    <ul class="gl">
+      <li><b>Straight sets</b>12+ reps on all 3 sets (15+ on single-leg work)</li>
+      <li><b>Myo-reps</b>12+ first set and 25+ total: +1.25 kg. 15+ and 30+: +2.5 kg. Legs: 20+ / 35+ and 25+ / 45+</li>
+      <li><b>Pyramid</b>5+ on the max rung or 11+ total: add 1.25 kg, or a 4-rep rung if bodyweight</li>
+      <li><b>Top set</b>6+ reps: +1.25 kg. 8+ reps: +2.5 kg</li>
+      <li><b>Stalled</b>Miss the target 3 sessions in a row at the same weight and the next session drops one plate step. Build the reps back up and climb again</li>
+      <li><b>Lighter week</b>Every 7th week: one plate step lighter and one set fewer. It doesn’t count toward progress or stalls</li>
+      <li><b>Personal record (PR)</b>A session that beats every earlier one for that lift: heavier, or the same top weight for more total reps. PR days are gold in History</li>
+    </ul>
+  </details>
+
+  <details class="card g">
+    <summary>Sets and rest</summary>
+    <p>The session timer runs all of this for you.</p>
+    <ul class="gl">
+      <li><b>Straight sets</b>3 working sets, stop 1–2 reps short of failure. Rest 45s in the morning, 75–105s for evening compounds</li>
+      <li><b>Myo-reps</b>1 activation set (12, or 20 for legs), then 3 mini-sets to failure with 15s breaths</li>
+      <li><b>Pyramid</b>1, 2, 3 reps, then max. Rest 20s, 30s, 45s</li>
+      <li><b>Holds</b>45–60s with slow breathing</li>
+      <li><b>Supersets</b>A1 and A2 alternate with 45s between. 60s (morning) or 105s (evening) before the next pair</li>
+      <li><b>Warm-ups</b>Barbell rows, glute bridges, squats, split squats and overhead press start with easy sets: about half the weight × 8, then three-quarters × 4. Not logged</li>
+      <li><b>Saturday run</b>5 km by default at an easy, chatty pace (about 6:30–7:00 /km). Log the distance and time on Today and the pace is worked out. Do the morning balance block before you run</li>
+      <li><b>Readiness</b>Before the day’s first session: sleep, soreness and energy. At 5/9 or below the app offers lighter-week weights for that session</li>
+    </ul>
+  </details>
+
+  <details class="card g">
+    <summary>Your body</summary>
+    <dl class="facts num" id="guide-body"></dl>
+    <p id="guide-body-note"></p>
+  </details>
+
+  <details class="card g">
+    <summary>Food and recovery</summary>
+    <dl class="facts num">
+      <div><dt>Calories</dt><dd>2,600–2,850</dd></div>
+      <div><dt>Protein</dt><dd>100–125 g</dd></div>
+      <div><dt>Sleep</dt><dd>7–9 h</dd></div>
+      <div><dt>Walk</dt><dd>5 km a day</dd></div>
+    </dl>
+    <p>Maintenance is about 2,300–2,500 kcal with training and walks, so these targets leave a small surplus for muscle. Saturday’s run burns roughly 100–150 kcal more than the walk it replaces, so eat a little extra that day. Keep most runs easy: you should be able to talk in full sentences.</p>
+  </details>
+
+  <details class="card g">
+    <summary>Week plan</summary>
+    <ul class="gl">
+      <li><b>Mon · 55 min</b>Back &amp; Core</li>
+      <li><b>Tue · 60 min</b>Legs</li>
+      <li><b>Wed · 15 min</b>Rest</li>
+      <li><b>Thu · 58 min</b>Chest &amp; Arms</li>
+      <li><b>Fri · 60 min</b>Back &amp; Core</li>
+      <li><b>Sat · 57 min + run</b>Chest &amp; Arms, and a 5 km run instead of the walk</li>
+      <li><b>Sun · 15 min</b>Rest</li>
+    </ul>
+    <p>Mon and Fri evenings use only the barbell and pull-up bar. Tue, Thu and Sat evenings use only dumbbells and bodyweight, so you never rebuild the kit mid-session.</p>
+  </details>
+
+  <details class="card g">
+    <summary>Plate steps</summary>
+    <p class="num">40 kg kit, plates only. The + and − buttons jump between these.</p>
+    <ul class="gl num">
+      <li><b>Dumbbells, per hand</b>2.5 · 5 · 6 · 8.5 · 11 · 12 · 13.5 · 14.5 · 17</li>
+      <li><b>Single dumbbell</b>2.5 · 5 · 6 · 8.5 · 11 · 12 · 13.5 · 14.5 · 17 · 18</li>
+      <li><b>Barbell</b>6 · 11 · 12 · 14.5 · 17 · 18 · 20.5 · 23 · 24 · 26.5 · 29 · 31.5 · 34 · 36.5 · 39</li>
+    </ul>
+  </details>
+</section>
+
+<section id="view-settings" class="view" aria-label="Settings">
+  <h1 class="page-title">Settings</h1>
+  <div class="card" id="hc-card" hidden>
+    <h2>Health Connect / Google Fit</h2>
+    <p class="sub" id="hc-status">Checking Health Connect…</p>
+    <div class="row2">
+      <button class="btn" id="hc-connect-btn" onclick="hcConnect()">Connect</button>
+      <button class="btn sec" id="hc-sync-btn" onclick="hcSyncRuns()">Sync Runs</button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Reminders</h2>
+    <p class="sub">Your phone’s calendar sends these, so they arrive even when the app is closed. After changing a time, delete the old events and add them again.</p>
+    <div class="rem-row">
+      <label><input type="checkbox" id="rem-am-on" onchange="saveReminders()"><span>Morning session<small>Every day</small></span></label>
+      <input type="time" id="rem-am-time" onchange="saveReminders()" aria-label="Morning reminder time">
+    </div>
+    <div class="rem-row">
+      <label><input type="checkbox" id="rem-pm-on" onchange="saveReminders()"><span>Evening session<small>Lifting days only</small></span></label>
+      <input type="time" id="rem-pm-time" onchange="saveReminders()" aria-label="Evening reminder time">
+    </div>
+    <div class="rem-row">
+      <label><input type="checkbox" id="rem-weigh-on" onchange="saveReminders()"><span>Weigh-in</span></label>
+      <select id="rem-weigh-freq" onchange="saveReminders()" aria-label="Weigh-in frequency">
+        <option value="monthly">Monthly</option>
+        <option value="weekly">Weekly</option>
+      </select>
+      <input type="time" id="rem-weigh-time" onchange="saveReminders()" aria-label="Weigh-in reminder time">
+    </div>
+    <div class="rem-row">
+      <label><input type="checkbox" id="rem-report-on" onchange="saveReminders()"><span>Monthly report<small>1st of the month</small></span></label>
+      <input type="time" id="rem-report-time" onchange="saveReminders()" aria-label="Monthly report reminder time">
+    </div>
+    <button class="btn" style="margin-top:12px" onclick="exportReminders()">Add to Calendar</button>
+  </div>
+  <div class="card">
+    <h2>Screenshot reader</h2>
+    <p class="sub">Reads your scale screenshots with Google Gemini and fills in the body-scan form. Needs internet only while reading. Each screenshot you read is sent to Google.</p>
+    <div class="key-form">
+      <label>Gemini API key<input type="password" id="gem-key" autocomplete="off" spellcheck="false" placeholder="Paste your key…"></label>
+      <label>Model<input type="text" id="gem-model" autocomplete="off" spellcheck="false"></label>
+      <p class="sub" id="gem-status" style="margin:0"></p>
+      <div class="row2">
+        <button class="btn sec" onclick="removeGeminiKey()">Remove Key</button>
+        <button class="btn" onclick="saveGeminiSettings()">Save</button>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="padding:2px 16px">
+    <button class="list-btn" onclick="exportBackup()"><span style="color:inherit">Export backup<small id="backup-age">Never backed up</small></span><span aria-hidden="true">↓</span></button>
+    <label class="list-btn">Import backup <span aria-hidden="true">↑</span>
+      <input type="file" id="import-file" accept=".json,application/json" hidden onchange="importBackup(event)">
+    </label>
+    <button class="list-btn warn" onclick="resetOffsetState()">Reset schedule offset</button>
+    <button class="list-btn bad" onclick="clearAllData()">Delete all logs</button>
+  </div>
+</section>
+
+<div class="session" id="session" role="dialog" aria-modal="true" aria-label="Workout session" hidden></div>
+<div class="session" id="viewer" role="dialog" aria-modal="true" aria-label="Scale screenshot" hidden></div>
+
+<nav class="tabbar" aria-label="Main">
+  <button class="tab" data-view="today" aria-current="page" onclick="switchView('today')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg>Today
+  </button>
+  <button class="tab" data-view="history" onclick="switchView('history')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20v-6M12 20V5M19 20v-10"/></svg>History
+  </button>
+  <button class="tab" data-view="guide" onclick="switchView('guide')">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>Guide
+  </button>
+  <button class="tab" data-view="settings" onclick="switchView('settings')">
+    <i class="badge" id="backup-badge" hidden></i>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.5"/><circle cx="10" cy="17" r="2.5"/></svg>Settings
+  </button>
+</nav>
+
+<script>
+
+  // --- AUDIO ENGINE ---
+  let audioCtx = null;
+  function initAudio() {
+    try {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    } catch (_) {}
+  }
+  ['click', 'touchstart', 'keydown'].forEach(ev => {
+    document.body.addEventListener(ev, initAudio, { once: false, passive: true });
+  });
+
+  function playBeep() {
+    try {
+      if (!audioCtx) initAudio();
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime;
+      [0, 0.35, 0.7].forEach(offset => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(840, now + offset);
+        osc.frequency.exponentialRampToValueAtTime(420, now + offset + 0.14);
+        gain.gain.setValueAtTime(0.25, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + offset + 0.15);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.18);
+      });
+    } catch (_) {}
+  }
+
+  // --- STORAGE KEYS (v8) ---
+  const KEYS = {
+    logs: 'workoutLogs_v8',
+    archive: 'workoutArchive_v8',
+    offset: 'ironOffset_v8',
+    lastRest: 'lastDynamicRest_v8',
+    bodyweight: 'bodyweight_v1',
+    lastBackup: 'lastBackup_v1',
+    programStart: 'programStart_v1',
+    reminders: 'reminders_v1',
+    scans: 'bodyscans_v1',
+    geminiKey: 'geminiKey_v1',
+    geminiModel: 'geminiModel_v1',
+    reviews: 'aiReviews_v1'
+  };
+
+  function safeRead(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  }
+
+  const getLogs = () => safeRead(KEYS.logs, {});
+  const saveLogs = (logs) => localStorage.setItem(KEYS.logs, JSON.stringify(logs));
+  const getArchive = () => safeRead(KEYS.archive, {});
+  const saveArchive = (arch) => localStorage.setItem(KEYS.archive, JSON.stringify(arch));
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function getDateKey(dateObj = new Date()) {
+    const y = dateObj.getFullYear();
+    const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+    const d = String(dateObj.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function formatDisplayDate(dateKey) {
+    const parts = dateKey.split('-').map(Number);
+    if (parts.length !== 3) return dateKey;
+    const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+    return dt.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
+  // --- EXACT SYMMETRICAL PLATE LADDERS (8x3kg, 4x2.5kg, 4x1.25kg) ---
+  const PLATE_LADDERS = {
+    DB_PAIR:   [2.5, 5, 6, 8.5, 11, 12, 13.5, 14.5, 17],
+    DB_SINGLE: [2.5, 5, 6, 8.5, 11, 12, 13.5, 14.5, 17, 18],
+    BB:        [6, 11, 12, 14.5, 17, 18, 20.5, 23, 24, 26.5, 29, 31.5, 34, 36.5, 39],
+    KB:        [2.5, 5, 6, 8.5, 11, 12, 14.5, 17]
+  };
+
+  function getNextPlateLoad(currentWeight, increaseAmt, kit, singleDB) {
+    const w = parseFloat(currentWeight);
+    if (!w || isNaN(w)) return null;
+    let ladder = null;
+    if (kit === 'BB') ladder = PLATE_LADDERS.BB;
+    else if (kit === 'DB') ladder = singleDB ? PLATE_LADDERS.DB_SINGLE : PLATE_LADDERS.DB_PAIR;
+    else if (kit === 'KB') ladder = PLATE_LADDERS.KB;
+    if (!ladder) return null;
+
+    const targetMin = w + (increaseAmt >= 2.5 ? 2.0 : 1.0);
+    const next = ladder.find(val => val >= targetMin) || ladder.find(val => val > w);
+    return next || null;
+  }
+
+  // --- FINAL AGREED 7-DAY SCHEDULE (5 Training + 2 Rest, AM/PM Split) ---
+  // Stable hand-assigned `id` keys preserve history across renames/reordering.
+  const rawSchedule = {
+    "MON": {
+      title: "Back & Core",
+      type: "lift",
+      am: {
+        title: "Pull-Up Ladder & Core",
+        estMins: 20,
+        kit: ["Bar", "BW"],
+        exercises: [
+          { id: "mon_am_scappull", name: "Scapular Pull-Ups", ss: "A", mode: "straight", kit: "Bar", noWeight: true, cue: "3×10–12 • 2s pause at top, depress shoulders" },
+          { id: "mon_am_hollow", name: "Hollow-Body Hold", ss: "A", mode: "stretch", kit: "BW", noWeight: true, holdSec: 45, cue: "2×45s • lower back pressed flat to floor" },
+          { id: "mon_am_pullup_pyr", name: "Pull-Up Pyramid", ss: "B", mode: "pyramid", kit: "Bar", optionalWeight: true, cue: "Rungs 1-2-3-AMRAP • crisp full dead hang" },
+          { id: "mon_am_hangleg", name: "Hanging Leg Raises", ss: "C", mode: "straight", kit: "Bar", noWeight: true, cue: "3×8–12 • curl pelvis, zero swing" }
+        ]
+      },
+      pm: {
+        title: "Heavy Barbell Pull & Rollouts",
+        estMins: 35,
+        kit: ["BB", "Bar"],
+        exercises: [
+          { id: "mon_pm_widepull", name: "Pullup", ss: "A", mode: "straight", kit: "Bar", optionalWeight: true, cue: "3×4–6 (1 RIR) • drive elbows toward hips" },
+          { id: "mon_pm_ohbbrow", warmup: true, name: "(O) Barbell Rows", ss: "A", startKg: 23, mode: "rp", kit: "BB", cue: "Start 23–26.5 kg • pull to lower chest for upper back" },
+          { id: "mon_pm_chinup", name: "Chin Ups", ss: "B", mode: "straight", kit: "Bar", optionalWeight: true, cue: "3×5–7 • supinated full stretch, hits lats & biceps" },
+          { id: "mon_pm_abroll", name: "Ab Rollouts", ss: "B", mode: "straight", kit: "BB", noWeight: true, cue: "3×8–12 • 2×3 kg wheels • hollow spine & glutes tight" }
+        ]
+      }
+    },
+    "TUE": {
+      title: "Legs",
+      type: "lift",
+      am: {
+        title: "Hip Prep & Core Stability",
+        estMins: 15,
+        kit: ["BW"],
+        exercises: [
+          { id: "tue_am_slbridge", name: "Single-Leg Glute Bridge", ss: "A", mode: "straight", kit: "BW", noWeight: true, cue: "3×12/leg • 2s lockout pause, level pelvis" },
+          { id: "tue_am_deepsquat", name: "Deep Squat Mobility Hold", ss: "A", mode: "stretch", kit: "BW", noWeight: true, holdSec: 60, cue: "1×60s • heels flat, pry knees gently open" },
+          { id: "tue_am_deadbug", name: "Dead Bugs", ss: "B", mode: "straight", kit: "BW", noWeight: true, cue: "3×10/side • 3s exhale, ribs pinned down" },
+          { id: "tue_am_sideplank", name: "Side Plank Hip Lifts", ss: "B", mode: "straight", kit: "BW", noWeight: true, cue: "3×10–12/side • slow, controlled hip drive" }
+        ]
+      },
+      pm: {
+        title: "Unilateral Quads, Hinge & Calves",
+        estMins: 45,
+        kit: ["DB"],
+        exercises: [
+          { id: "tue_pm_bss", warmup: true, name: "Bulgarian Split Squats", ss: "A", startKg: 6, mode: "straight", kit: "DB", isLeg: true, cue: "3×10–15/leg • start 6–8.5 kg/hand • rear foot elevated" },
+          { id: "tue_pm_slrdl", name: "Single leg RDLs", ss: "A", startKg: 6, mode: "straight", kit: "DB", isLeg: true, cue: "3×10–15/leg • start 6–8.5 kg/hand • hips square" },
+          { id: "tue_pm_goblet", warmup: true, name: "Squats", ss: "B", startKg: 12, mode: "rp", kit: "DB", isLeg: true, singleDB: true, cue: "20-rep RP • start 12–14.5 kg (1 DB) • heels on 2.5 kg plates" },
+          { id: "tue_pm_calf", name: "Single Leg Calf Raises", ss: "B", startKg: 11, mode: "rp", kit: "DB", isLeg: true, singleDB: true, cue: "20-rep RP/leg • start 11–12 kg (1 DB) • 2s bottom pause" },
+          { id: "tue_pm_suitcase", name: "Offset DB Suitcase March", ss: "C", startKg: 13.5, mode: "straight", kit: "DB", singleDB: true, cue: "3×12/side • start 13.5–14.5 kg (1 DB) • stay upright" }
+        ]
+      }
+    },
+    "WED": {
+      title: "Rest",
+      type: "rest",
+      am: {
+        title: "Decompression & Joint Care",
+        estMins: 15,
+        kit: ["Bar", "BW"],
+        exercises: [
+          { id: "wed_am_deadhang", name: "Dead Hang", ss: "A", mode: "stretch", kit: "Bar", noWeight: true, holdSec: 60, cue: "Relax spine & lats • slow nasal breaths" },
+          { id: "wed_am_doorway", name: "Doorway stretch", ss: "B", mode: "stretch", kit: "BW", noWeight: true, holdSec: 60, cue: "Gentle anterior shoulder opening" },
+          { id: "wed_am_elephant", name: "Elephant Walks", ss: "C", mode: "stretch", kit: "BW", noWeight: true, holdSec: 60, cue: "Alternate straightening knees smoothly" },
+          { id: "wed_am_calfpump", name: "Downward dog", ss: "D", mode: "stretch", kit: "BW", noWeight: true, holdSec: 60, cue: "Flush calves from daily 5 km walks" }
+        ]
+      },
+      pm: {
+        title: "Full CNS Rest",
+        estMins: 0,
+        kit: [],
+        exercises: []
+      }
+    },
+    "THUR": {
+      title: "Chest & Arms",
+      type: "lift",
+      am: {
+        title: "Shoulder Prehab & Pushup Skill",
+        estMins: 18,
+        kit: ["DB", "BW"],
+        exercises: [
+          { id: "thu_am_extrot", name: "External Rotations", ss: "A", startKg: 2.5, mode: "straight", kit: "DB", iso: true, singleDB: true, cue: "3×12–15/arm • start 2.5 kg (1 DB) • elbow pinned" },
+          { id: "thu_am_yw", name: "Y-raises", ss: "A", startKg: 2.5, mode: "straight", kit: "DB", iso: true, cue: "3×12 • start 2.5 kg/hand • thumbs up, squeeze lower traps" },
+          { id: "thu_am_scappush", name: "Scapular Pushups", ss: "B", mode: "straight", kit: "BW", noWeight: true, cue: "3×12–15 • locked elbows, full protraction" },
+          { id: "thu_am_tempopush", name: "Tempo Pushups", ss: "B", mode: "straight", kit: "BW", noWeight: true, cue: "3×10–12 • 3s lower, 1s deep bottom pause" }
+        ]
+      },
+      pm: {
+        title: "Upper Chest, Delts & Triceps",
+        estMins: 40,
+        kit: ["DB", "BW"],
+        exercises: [
+          { id: "thu_pm_decpush", name: "Decline Pushups", ss: "A", mode: "rp", kit: "BW", optionalWeight: true, cue: "12–15 RP • feet elevated ~40–50 cm • deep stretch" },
+          { id: "thu_pm_ohp", warmup: true, name: "Standing DB Overhead Press", ss: "A", startKg: 6, mode: "straight", kit: "DB", cue: "3×8–12 • start 6–8.5 kg/hand • brace abs & glutes" },
+          { id: "thu_pm_latraise", name: "DB Lateral Raises", ss: "B", startKg: 5, mode: "rp", kit: "DB", iso: true, cue: "12–15 RP • start 5 kg/hand • 30° scapular plane" },
+          { id: "thu_pm_reardelt", name: "Bent-Over DB Rear Delt Flyes", ss: "B", startKg: 5, mode: "rp", kit: "DB", iso: true, cue: "12–15 RP • start 5 kg/hand • sweep wide, soft traps" },
+          { id: "thu_pm_ohtri", name: "Overhead DB Tricep Extension", ss: "C", startKg: 8.5, mode: "rp", kit: "DB", iso: true, singleDB: true, cue: "12–15 RP • start 8.5–11 kg (1 DB, 2 hands) • full stretch" }
+        ]
+      }
+    },
+    "FRI": {
+      title: "Back & Core",
+      type: "lift",
+      am: {
+        title: "Pull-Up Ladder & Core",
+        estMins: 20,
+        kit: ["Bar", "BW"],
+        exercises: [
+          { id: "fri_am_scappull", name: "Scapular Pull-Ups", ss: "A", mode: "straight", kit: "Bar", noWeight: true, cue: "3×10–12 • prime lats & lower traps" },
+          { id: "fri_am_wallslide", name: "Floor/Wall Scapular Slides", ss: "A", mode: "straight", kit: "BW", noWeight: true, cue: "3×12 • keep wrists, elbows & ribs flush" },
+          { id: "fri_am_pullup_pyr", name: "Pull-Up Pyramid", ss: "B", mode: "pyramid", kit: "Bar", optionalWeight: true, cue: "Rungs 1-2-3-AMRAP • aim to beat Mon AMRAP" },
+          { id: "fri_am_hangleg", name: "Hanging Leg Raises", ss: "C", mode: "straight", kit: "Bar", noWeight: true, cue: "3×8–12 • curl pelvis up, controlled drop" }
+        ]
+      },
+      pm: {
+        title: "Barbell Pull, Glutes & Rollouts",
+        estMins: 40,
+        kit: ["BB", "Bar"],
+        exercises: [
+          { id: "fri_pm_yatesrow", warmup: true, name: "(U) Barbell Rows", ss: "A", startKg: 23, mode: "rp", kit: "BB", cue: "12 RP • start 23–29 kg • pull to hip for lower lats" },
+          { id: "fri_pm_widepull", name: "Pullup", ss: "A", mode: "straight", kit: "Bar", optionalWeight: true, cue: "3×4–6 (1 RIR) • full hang to upper chest" },
+          { id: "fri_pm_bbbridge", warmup: true, name: "Barbell Floor Glute Bridges", ss: "B", startKg: 26.5, mode: "rp", kit: "BB", isLeg: true, cue: "20-rep RP • start 26.5–34 kg • foam connector pads hips" },
+          { id: "fri_pm_bbcurl", name: "Barbell Bicep Curls", ss: "B", startKg: 12, mode: "rp", kit: "BB", iso: true, cue: "12 RP • start 12–14.5 kg • elbows pinned, 2s lower" },
+          { id: "fri_pm_abroll", name: "Ab Rollouts", ss: "C", mode: "straight", kit: "BB", noWeight: true, cue: "3×8–12 • 2×3 kg wheels • hollow spine" }
+        ]
+      }
+    },
+    "SAT": {
+      title: "Chest & Arms",
+      type: "lift",
+      am: {
+        title: "Unilateral Balance & Anti-Rotation",
+        estMins: 15,
+        kit: ["DB", "BW"],
+        exercises: [
+          { id: "sat_am_slrdl", name: "Single leg RDLs", ss: "A", startKg: 6, mode: "straight", kit: "DB", singleDB: true, cue: "3×10/leg • start 6–8.5 kg (1 DB) • contralateral balance" },
+          { id: "sat_am_suitcase", name: "Offset DB Suitcase Hold", ss: "A", startKg: 13.5, mode: "straight", kit: "DB", singleDB: true, cue: "3×40s/side • start 13.5–14.5 kg (1 DB) • resist bend" },
+          { id: "sat_am_sideplank", name: "Side Plank Hip Lifts", ss: "B", mode: "straight", kit: "BW", noWeight: true, cue: "3×12/side • slow, controlled hip drive" }
+        ]
+      },
+      pm: {
+        title: "Delt Specialization, Push & Arms",
+        estMins: 42,
+        kit: ["DB", "BW"],
+        exercises: [
+          { id: "sat_pm_pushup", name: "Weighted/Tempo Pushups", ss: "A", mode: "rp", kit: "BW", optionalWeight: true, cue: "12–15 RP • 1s deep bottom pause (pack optional)" },
+          { id: "sat_pm_leanlat", name: "Lean-Away 1-Arm DB Lateral Raise", ss: "A", startKg: 5, mode: "rp", kit: "DB", iso: true, singleDB: true, cue: "12–15 RP/arm • start 5 kg (1 DB) • hold doorframe" },
+          { id: "sat_pm_pike", name: "Pike Pushups", ss: "B", mode: "straight", kit: "BW", noWeight: true, cue: "3×8–12 • elbows 45°, head shifts forward" },
+          { id: "sat_pm_reardelt", name: "Bent-Over DB Rear Delt Flyes", ss: "B", startKg: 5, mode: "rp", kit: "DB", iso: true, cue: "12–15 RP • start 5 kg/hand • strict rear delt sweep" },
+          { id: "sat_pm_ohtri", name: "Overhead DB Tricep Extension", ss: "C", startKg: 8.5, mode: "rp", kit: "DB", iso: true, singleDB: true, cue: "12–15 RP • start 8.5–11 kg (1 DB) • full stretch" },
+          { id: "sat_pm_dbcurl", name: "Supinated Alternating DB Curls", ss: "C", startKg: 6, mode: "rp", kit: "DB", iso: true, cue: "12–15 RP • start 6 kg/hand • twist pinky up at top" }
+        ]
+      }
+    },
+    "SUN": {
+      title: "Rest",
+      type: "rest",
+      am: {
+        title: "Full-Body Mobility & Neural Reset",
+        estMins: 15,
+        kit: ["Bar", "BW"],
+        exercises: [
+          { id: "sun_am_deadhang", name: "Dead Hang", ss: "A", mode: "stretch", kit: "Bar", noWeight: true, holdSec: 60, cue: "Open lats & thoracic spine" },
+          { id: "sun_am_childpose", name: "Child's pose", ss: "B", mode: "stretch", kit: "BW", noWeight: true, holdSec: 60, cue: "Walk hands left & right for deep lat stretch" },
+          { id: "sun_am_calfpump", name: "Downward dog", ss: "C", mode: "stretch", kit: "BW", noWeight: true, holdSec: 60, cue: "Active lower-leg recovery from 5 km walks" },
+          { id: "sun_am_hipopen", name: "90/90 Hip switches", ss: "D", mode: "stretch", kit: "BW", noWeight: true, holdSec: 60, cue: "Restore hip internal/external rotation" }
+        ]
+      },
+      pm: {
+        title: "Full CNS Rest",
+        estMins: 0,
+        kit: [],
+        exercises: []
+      }
+    }
+  };
+
+  const days = ["SUN", "MON", "TUE", "WED", "THUR", "FRI", "SAT"];
+  const STRAIN_THRESHOLD = 46;
+
+  let runtimeSchedule = JSON.parse(JSON.stringify(rawSchedule));
+
+  const STRIP_DAYS = ["MON", "TUE", "WED", "THUR", "FRI", "SAT", "SUN"];
+  const DAY_NAMES = { SUN: "Sunday", MON: "Monday", TUE: "Tuesday", WED: "Wednesday", THUR: "Thursday", FRI: "Friday", SAT: "Saturday" };
+  const DAY_SHORT = { SUN: "Sun", MON: "Mon", TUE: "Tue", WED: "Wed", THUR: "Thu", FRI: "Fri", SAT: "Sat" };
+  const KIT_NAMES = { DB: "Dumbbells", BB: "Barbell", KB: "Kettlebell", Bar: "Pull-up bar", BW: "Bodyweight" };
+  const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+  let activeVirtualDay = "";
+  let todayVirtualDay = "";
+  let activeBlock = new Date().getHours() < 13 ? "am" : "pm";
+  let isDynamicRestToday = false;
+  let currentStrainScore = 0;
+  let session = null;
+  let wakeLock = null;
+  const timer = { endAt: 0, total: 0, label: "", onDone: null, interval: null };
+
+  document.addEventListener("DOMContentLoaded", () => {
+    calculateSchedule();
+    activeVirtualDay = todayVirtualDay;
+    if (getEffectiveDayData(activeVirtualDay).pm.exercises.length === 0) {
+      activeBlock = "am";
+    }
+    renderToday();
+  });
+
+
+  // --- RECALIBRATED 3-DAY ROLLING CNS STRAIN TRACKER ---
+  function compute3DayStrain() {
+    const archive = getArchive();
+    let score = 0;
+    for (let i = 1; i <= 3; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const data = archive[getDateKey(d)];
+      const items = data && Array.isArray(data.items) ? data.items : [];
+      items.forEach(it => {
+        // Walks, mobility/stretch, and cardio contribute ZERO CNS lifting strain
+        if (it.mode === 'stretch' || it.mode === 'cardio' || it.mode === 'walk') return;
+        const isAM = (it.block === 'am');
+        if (isAM) {
+          if (it.mode === 'pyramid' || it.mode === 'hit') score += 1.5;
+          else if (it.mode === 'rp') score += 1.0;
+          else if (it.mode === 'straight') score += 0.5;
+        } else {
+          if (it.mode === 'hit') score += 3.5;
+          else if (it.mode === 'rp') score += 2.5;
+          else if (it.mode === 'straight' || it.mode === 'pyramid') score += 2.0;
+        }
+      });
+      // A run adds a little: 1 at an easy pace, 2 when faster than 6:00 /km
+      if (data && data.run) score += runPaceSecs(data.run) < 360 ? 2 : 1;
+    }
+    return Math.round(score * 10) / 10;
+  }
+
+  function calculateSchedule() {
+    const todayKey = getDateKey();
+    const physicalDayIndex = new Date().getDay();
+    let offset = parseInt(localStorage.getItem(KEYS.offset) || '0', 10);
+    if (isNaN(offset)) offset = 0;
+
+    // 3-day cooldown window so forced dynamic rest cannot trigger back-to-back
+    const recentKeys = [];
+    for (let i = 0; i <= 3; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      recentKeys.push(getDateKey(d));
+    }
+
+    const lastRestKey = localStorage.getItem(KEYS.lastRest);
+    currentStrainScore = compute3DayStrain();
+
+    let tentativeIdx = ((physicalDayIndex - offset) % 7 + 7) % 7;
+    const tentativeDay = days[tentativeIdx];
+    const isScheduledRest = (rawSchedule[tentativeDay].type === 'rest');
+
+    // Only trigger dynamic rest on an active training day outside cooldown when strain >= 46
+    if (!recentKeys.includes(lastRestKey) && !isScheduledRest && currentStrainScore >= STRAIN_THRESHOLD) {
+      offset += 1;
+      localStorage.setItem(KEYS.offset, String(offset));
+      localStorage.setItem(KEYS.lastRest, todayKey);
+      tentativeIdx = ((physicalDayIndex - offset) % 7 + 7) % 7;
+    }
+
+    isDynamicRestToday = (localStorage.getItem(KEYS.lastRest) === todayKey);
+    todayVirtualDay = days[tentativeIdx];
+  }
+
+  function getEffectiveDayData(dayKey) {
+    if (isDynamicRestToday && dayKey === todayVirtualDay) {
+      const recoveryClone = JSON.parse(JSON.stringify(rawSchedule["WED"]));
+      recoveryClone.title = "Recovery";
+      return recoveryClone;
+    }
+    return runtimeSchedule[dayKey];
+  }
+
+  // --- EXERCISE HELPERS ---
+  const isLegEx = (ex) => !!(ex.isLeg || ex.name.toLowerCase().match(/(squat|lunge|rdl|calf|bridge)/));
+  const isDoneToday = (ex, logs) => logs[ex.id]?.lastDate === getDateKey();
+  const fmtTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const cueParts = (ex) => (ex.cue || '').split('•').map(s => s.trim()).filter(Boolean);
+
+  function recoveryState() {
+    if (currentStrainScore >= STRAIN_THRESHOLD) return { cls: 'bad', text: 'Rest needed' };
+    if (currentStrainScore >= 36) return { cls: 'warn', text: 'Fatigued' };
+    return { cls: '', text: 'Recovered' };
+  }
+
+  // --- STALLS & LIGHTER WEEKS ---
+  const STALL_LIMIT = 3;
+  const DELOAD_EVERY = 7;
+
+  function plateLadder(ex) {
+    if (ex.kit === 'BB') return PLATE_LADDERS.BB;
+    if (ex.kit === 'DB') return ex.singleDB ? PLATE_LADDERS.DB_SINGLE : PLATE_LADDERS.DB_PAIR;
+    if (ex.kit === 'KB') return PLATE_LADDERS.KB;
+    return null;
+  }
+
+  // One plate step lighter, never below the lightest plate; added weight on bar/bodyweight moves drops 1.25 kg
+  function plateBelow(ex, w) {
+    const ladder = plateLadder(ex);
+    if (ladder) return [...ladder].reverse().find(x => x < w - 0.001) ?? w;
+    return Math.max(0, Math.round((w - 1.25) * 100) / 100);
+  }
+
+  // Weeks count from the Monday of your first logged session (or of the week you opened the app)
+  function programStart() {
+    let start = localStorage.getItem(KEYS.programStart);
+    if (!start) {
+      const dates = Object.keys(getArchive()).sort();
+      const d = dates.length ? new Date(dateMs(dates[0])) : new Date();
+      d.setDate(d.getDate() - ((d.getDay() + 6) % 7));
+      start = getDateKey(d);
+      localStorage.setItem(KEYS.programStart, start);
+    }
+    return start;
+  }
+
+  function trainingWeek() {
+    const days = Math.round((dateMs(getDateKey()) - dateMs(programStart())) / 86400000);
+    return Math.max(0, Math.floor(days / 7));
+  }
+
+  const isDeloadWeek = () => trainingWeek() % DELOAD_EVERY === DELOAD_EVERY - 1;
+
+  // "Go Lighter Today" from the readiness check: applies to every session that day
+  const isLightDay = () => {
+    const today = getArchive()[getDateKey()];
+    return !!(today && today.readiness && today.readiness.light);
+  };
+
+  // Lighter weeks and lighter days both take one plate step off (never two),
+  // and neither counts toward progression or stalls
+  const isLighter = () => isDeloadWeek() || isLightDay();
+
+  // What to load today: the default, one plate step lighter on a lighter week or day
+  function todayWeight(ex, log) {
+    const w = defaultWeight(ex, log);
+    if (!w || !isLighter()) return w;
+    const lower = plateBelow(ex, parseFloat(w));
+    return lower ? String(lower) : '';
+  }
+
+  // Lighter weeks drop one set (or the max rung / burn set) from everything but holds
+  function setCount(ex) {
+    const n = baseSetCount(ex);
+    return isDeloadWeek() && ex.mode !== 'stretch' ? Math.max(1, n - 1) : n;
+  }
+
+  function baseSetCount(ex) {
+    if (ex.mode === 'straight') return 3;
+    if (ex.mode === 'rp' || ex.mode === 'pyramid') return 4;
+    if (ex.mode === 'hit') return 2;
+    const m = /^(\d+)\s*×/.exec(cueParts(ex)[0] || '');
+    return m ? parseInt(m[1], 10) : 1;
+  }
+
+  // Short "what to do" line for the overview list
+  function targetSummary(ex) {
+    if (ex.mode === 'pyramid') return '1-2-3-max';
+    if (ex.mode === 'rp') return 'Myo-reps';
+    if (ex.mode === 'hit') return 'Top + back-off';
+    const first = cueParts(ex)[0] || '';
+    if (/\d\s*×/.test(first)) return first.replace(/\s*×\s*/, ' × ').replace(/\s*\(.*\)/, '');
+    if (ex.mode === 'stretch') return `${ex.holdSec || 60}s hold`;
+    return '3 sets';
+  }
+
+  // Regime starting load until you earn the next plate step
+  function defaultWeight(ex, log) {
+    const w = log.targetWeight || log.recommendNextLoad || log.lastWeight || log.lastWeightTop || ex.startKg || '';
+    return w ? String(w) : '';
+  }
+
+  // Form cue without the sets × reps prefix or starting load (both shown elsewhere)
+  function cueDetail(ex) {
+    const parts = cueParts(ex).filter(p => !/^start\b/i.test(p));
+    if (parts.length > 1 && /×|\bRP\b|Rungs/i.test(parts[0])) parts.shift();
+    return parts.join(' · ');
+  }
+
+  function setName(ex, set) {
+    const n = setCount(ex);
+    if (ex.mode === 'pyramid') return set < 3 ? `Rung ${set + 1}` : 'Max rung';
+    if (ex.mode === 'rp') return ['Activation set', 'Mini-set 1', 'Mini-set 2', 'Burn set'][set];
+    if (ex.mode === 'hit') return set === 0 ? 'Top set' : 'Back-off set';
+    if (ex.mode === 'stretch') return n > 1 ? `Hold ${set + 1} of ${n}` : 'Hold';
+    return `Set ${set + 1} of ${n}`;
+  }
+
+  function repCaption(ex, set) {
+    if (ex.mode === 'pyramid') return set < 3 ? `Target ${set + 1}` : 'As many as you can';
+    if (ex.mode === 'rp') return set === 0 ? `Target ${isLegEx(ex) ? 20 : 12}+` : 'To failure';
+    if (ex.mode === 'hit') return 'Reps';
+    const m = /×\s*([\d–-]+)/.exec(cueParts(ex)[0] || '');
+    return m ? `Target ${m[1]}` : 'Reps';
+  }
+
+  function defaultReps(ex, set, log) {
+    if (ex.mode === 'pyramid' && set < 3) return set + 1;
+    const last = Array.isArray(log.lastReps) ? log.lastReps[set] : 0;
+    if (last > 0) return last;
+    if (ex.mode === 'pyramid') return 4;
+    if (ex.mode === 'rp') return set === 0 ? (isLegEx(ex) ? 20 : 12) : 4;
+    if (ex.mode === 'hit') return 6;
+    const m = /×\s*(\d+)/.exec(cueParts(ex)[0] || '');
+    return m ? parseInt(m[1], 10) : 8;
+  }
+
+  // Contiguous exercises sharing a superset letter form a group ("Z" = custom, never grouped)
+  function groupExercises(list) {
+    const groups = [];
+    list.forEach(ex => {
+      const last = groups[groups.length - 1];
+      if (last && last.ss === ex.ss && ex.ss !== 'Z') last.items.push(ex);
+      else groups.push({ ss: ex.ss, items: [ex] });
+    });
+    return groups;
+  }
+
+  function exLabels(list) {
+    const labels = {};
+    groupExercises(list).forEach(g => {
+      g.items.forEach((ex, i) => {
+        labels[ex.id] = ex.ss === 'Z' ? '+' : (g.items.length > 1 ? `${g.ss}${i + 1}` : g.ss);
+      });
+    });
+    return labels;
+  }
+
+  // Set-by-set order. Straight-set supersets alternate (A1, A2, A1…);
+  // myo-reps and pyramids run all their sets back to back, as the protocol requires.
+  // warm: exId -> warm-up sets that go in front of that exercise's first working set
+  function buildSteps(list, warm = {}) {
+    const steps = [];
+    const push = (ex, r) => {
+      if (r === 0) (warm[ex.id] || []).forEach((w, i, all) => steps.push({ exId: ex.id, set: 0, warmup: i, warmTotal: all.length, kg: w.kg, reps: w.reps }));
+      steps.push({ exId: ex.id, set: r });
+    };
+    groupExercises(list).forEach(g => {
+      const alternate = g.items.length > 1 && g.items.every(ex => ['straight', 'stretch', 'hit'].includes(ex.mode));
+      if (alternate) {
+        const rounds = Math.max(...g.items.map(setCount));
+        for (let r = 0; r < rounds; r++) {
+          g.items.forEach(ex => { if (r < setCount(ex)) push(ex, r); });
+        }
+      } else {
+        g.items.forEach(ex => {
+          for (let r = 0; r < setCount(ex); r++) push(ex, r);
+        });
+      }
+    });
+    return steps;
+  }
+
+  // Warm-ups for the flagged heavy lifts: about 50% × 8, then 75% × 4 of the working
+  // weight, rounded down to a real plate step; repeats and too-light sets are dropped
+  function warmupSets(ex, working) {
+    const w = parseFloat(working) || 0;
+    const ladder = plateLadder(ex);
+    if (!ex.warmup || !ladder || w <= ladder[0]) return [];
+    const floorTo = (x) => [...ladder].reverse().find(v => v <= x + 0.001) || ladder[0];
+    const sets = [{ kg: floorTo(w * 0.5), reps: 8 }, { kg: floorTo(w * 0.75), reps: 4 }];
+    return sets.filter((s, i) => s.kg < w && (i === 0 || s.kg !== sets[0].kg));
+  }
+
+  function straightRest(ex, blockKey) {
+    const n = ex.name.toLowerCase();
+    if (n.includes('squat') || n.includes('rdl')) return 90;
+    if (/pull-?up|chin[- ]?up/.test(n)) return 105;
+    if (n.includes('overhead') || n.includes('pike')) return 90;
+    return blockKey === 'am' ? 45 : 75;
+  }
+
+  function restBetween(ex, set, nextEx, blockKey) {
+    if (!nextEx) return null;
+    if (ex.mode === 'stretch' && nextEx.mode === 'stretch' && nextEx.id !== ex.id) return null;
+    if (nextEx.id === ex.id) {
+      if (ex.mode === 'pyramid') return { secs: ({ 0: 20, 1: 30, 2: 45 })[set] || 30, label: 'Rest' };
+      if (ex.mode === 'rp') return { secs: 15, label: 'Breathe' };
+      if (ex.mode === 'hit') return { secs: 180, label: 'Recover' };
+      if (ex.mode === 'stretch') return { secs: 30, label: 'Rest' };
+      return { secs: straightRest(ex, blockKey), label: 'Rest' };
+    }
+    if (nextEx.ss === ex.ss && ex.ss !== 'Z') return { secs: 45, label: 'Superset switch' };
+    return { secs: blockKey === 'am' ? 60 : 105, label: 'Next exercise' };
+  }
+
+  // --- NAVIGATION ---
+  function switchView(view) {
+    document.querySelectorAll('.view').forEach(el => el.classList.toggle('active', el.id === `view-${view}`));
+    document.querySelectorAll('.tab').forEach(el => {
+      if (el.dataset.view === view) el.setAttribute('aria-current', 'page');
+      else el.removeAttribute('aria-current');
+    });
+    if (view === 'today') renderToday();
+    if (view === 'history') renderHistory();
+    if (view === 'guide') renderGuide();
+    if (view === 'settings') renderSettings();
+    window.scrollTo(0, 0);
+  }
+
+  function renderDayStrip() {
+    document.getElementById('day-strip').innerHTML = STRIP_DAYS.map(day => {
+      const isRest = rawSchedule[day].type === 'rest';
+      const isToday = day === todayVirtualDay;
+      const cls = `day ${isRest ? 'rest' : ''} ${isToday ? 'today' : ''}`;
+      const aria = `${DAY_NAMES[day]}${isToday ? ', today' : ''}${isRest ? ', rest day' : ''}, ${rawSchedule[day].title}`;
+      return `<button class="${cls}" aria-pressed="${day === activeVirtualDay}" aria-label="${aria}" onclick="selectDay('${day}')">${DAY_SHORT[day]}<i></i></button>`;
+    }).join('');
+  }
+
+  function selectDay(day) {
+    activeVirtualDay = day;
+    if (activeBlock === 'pm' && getEffectiveDayData(day).pm.exercises.length === 0) activeBlock = 'am';
+    renderToday();
+  }
+
+  function setBlockTab(block) {
+    activeBlock = block;
+    renderToday();
+  }
+
+  // --- DAILY 5KM WALK CHECK-IN ---
+  function toggleDailyWalk() {
+    initAudio();
+    const todayKey = getDateKey();
+    const archive = getArchive();
+    if (!archive[todayKey]) {
+      const todayData = getEffectiveDayData(todayVirtualDay);
+      const totalExpected = todayData.am.exercises.length + todayData.pm.exercises.length;
+      archive[todayKey] = { expected: totalExpected, isRestDay: todayData.type === 'rest', walk: false, items: [] };
+    }
+    archive[todayKey].walk = !archive[todayKey].walk;
+    saveArchive(archive);
+    renderToday();
+    if (session) renderSession();
+  }
+
+  // --- SATURDAY RUN (replaces that day's walk) ---
+  const RUN_DAY = 'SAT';
+  const RUN_DEFAULT_KM = 5;
+  // Follows the plan's day (the one on screen), like the rest of the Today view
+  const isRunDay = (dayKey) => dayKey === RUN_DAY;
+  let runFormOpen = false;
+
+  const runPaceSecs = (r) => r.secs / r.km;
+  function fmtClock(total) {
+    const t = Math.round(total);
+    const h = Math.floor(t / 3600);
+    const m = Math.floor((t % 3600) / 60);
+    const s = String(t % 60).padStart(2, '0');
+    return h ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+  }
+  const fmtPace = (secsPerKm) => `${fmtClock(secsPerKm)} /km`;
+  const runText = (r) => `${fmtNum(r.km)} km · ${fmtClock(r.secs)} · ${fmtPace(runPaceSecs(r))}`;
+
+  // "31:30" → 1890 s, "31" → 31 min, "1:02:10" → h:mm:ss
+  function parseRunTime(text) {
+    const parts = String(text).trim().split(':');
+    if (!parts[0] || parts.length > 3 || parts.some(p => !/^\d+(\.\d+)?$/.test(p.trim()))) return null;
+    const n = parts.map(Number);
+    if (n.length === 1) return Math.round(n[0] * 60);
+    if (n.length === 2) return n[0] * 60 + n[1];
+    return n[0] * 3600 + n[1] * 60 + n[2];
+  }
+
+  function runRowHtml(run) {
+    if (!runFormOpen) {
+      return `<li><button class="ex-row ${run ? 'done' : ''}" onclick="openRun()">
+        <span class="ex-txt"><span class="ex-name">${run ? `${fmtNum(run.km)} km run` : 'Run'}</span><span class="ex-sub num">${run ? `${fmtClock(run.secs)} · ${fmtPace(runPaceSecs(run))}` : `${RUN_DEFAULT_KM} km · tap to log distance and time`}</span></span>
+        <span class="chk">${CHECK_SVG}</span>
+      </button></li>`;
+    }
+    return `<li><div class="run-form">
+      <div class="run-grid">
+        <label>Distance (km)<input id="run-km" type="number" inputmode="decimal" step="0.01" min="0.5" value="${run ? run.km : RUN_DEFAULT_KM}" oninput="updateRunPace()" autocomplete="off"></label>
+        <label>Time<input id="run-time" type="text" inputmode="numeric" placeholder="e.g. 31:30…" value="${run ? fmtClock(run.secs) : ''}" oninput="updateRunPace()" onkeydown="if (event.key === 'Enter') saveRun()" autocomplete="off" spellcheck="false"></label>
+        <div class="run-pace"><small>Pace</small><b id="run-pace" class="num">${run ? fmtPace(runPaceSecs(run)) : '–'}</b></div>
+      </div>
+      <p class="read-status err" id="run-msg" aria-live="polite"></p>
+      <div class="row2">
+        <button class="btn sec" onclick="toggleRunForm(false)">Cancel</button>
+        <button class="btn" onclick="saveRun()">Save Run</button>
+      </div>
+      ${run ? '<button class="link" style="margin-top:6px" onclick="removeRun()">Remove this run</button>' : ''}
+    </div></li>`;
+  }
+
+  function openRun() {
+    const today = getArchive()[getDateKey()];
+    if (today && today.readiness) {
+      toggleRunForm(true);
+      return;
+    }
+    session = {
+      runOnly: true, phase: 'ready', ready: {}, dayKey: activeVirtualDay, blockKey: activeBlock,
+      list: [], vals: {}, steps: [], idx: 0, results: {},
+      activeMs: 0, lastTick: Date.now(), worked: false, timeSaved: false
+    };
+    renderSession();
+  }
+
+  function toggleRunForm(open) {
+    runFormOpen = open;
+    renderToday();
+    if (open) document.getElementById('run-time').focus();
+  }
+
+  function updateRunPace() {
+    const km = parseFloat(document.getElementById('run-km').value);
+    const secs = parseRunTime(document.getElementById('run-time').value);
+    document.getElementById('run-pace').textContent = km > 0 && secs ? fmtPace(secs / km) : '–';
+  }
+
+  function todayRecord(archive) {
+    const todayKey = getDateKey();
+    if (!archive[todayKey]) {
+      const d = getEffectiveDayData(todayVirtualDay);
+      archive[todayKey] = { expected: d.am.exercises.length + d.pm.exercises.length, isRestDay: d.type === 'rest', walk: false, items: [] };
+    }
+    return archive[todayKey];
+  }
+
+  function saveRun() {
+    const kmEl = document.getElementById('run-km');
+    const timeEl = document.getElementById('run-time');
+    const msg = document.getElementById('run-msg');
+    const km = parseFloat(kmEl.value);
+    const secs = parseRunTime(timeEl.value);
+    if (!(km >= 0.5 && km <= 60)) {
+      msg.textContent = 'Enter the distance in km, e.g. 5.';
+      kmEl.focus();
+      return;
+    }
+    if (!secs) {
+      msg.textContent = 'Enter your time as minutes:seconds, e.g. 31:30.';
+      timeEl.focus();
+      return;
+    }
+    // Faster than 2:30 /km or slower than 20:00 /km is almost certainly a typo
+    const pace = secs / km;
+    if (pace < 150 || pace > 1200) {
+      msg.textContent = `That works out to ${fmtPace(pace)}. Check the distance and time.`;
+      timeEl.focus();
+      return;
+    }
+    const archive = getArchive();
+    const cleanKm = Math.round(km * 100) / 100;
+    const previous = todayRecord(archive).run;
+    todayRecord(archive).run = { km: cleanKm, secs, source: 'manual' };
+    saveArchive(archive);
+    if (window.IronHealth && !(previous && previous.source === 'hc')) {
+      const endMs = Date.now();
+      window.IronHealth.logRun(`iron-protocol-run-${getDateKey()}`, endMs - secs * 1000, endMs, cleanKm);
+    }
+    runFormOpen = false;
+    renderToday();
+  }
+
+  function removeRun() {
+    if (!confirm('Remove today’s run?')) return;
+    const archive = getArchive();
+    delete todayRecord(archive).run;
+    saveArchive(archive);
+    runFormOpen = false;
+    renderToday();
+  }
+
+  // Every logged run, oldest first
+  function runList() {
+    const archive = getArchive();
+    return Object.keys(archive).sort().filter(k => archive[k].run).map(k => ({ date: k, ...archive[k].run }));
+  }
+
+  // --- TODAY OVERVIEW ---
+  function renderToday() {
+    renderDayStrip();
+    updateBackupBadge();
+    const dayKey = activeVirtualDay;
+    const dayData = getEffectiveDayData(dayKey);
+    const block = dayData[activeBlock];
+    const exs = block.exercises;
+    const logs = getLogs();
+    const archive = getArchive();
+    const isToday = dayKey === todayVirtualDay;
+    const walkDone = !!(archive[getDateKey()] && archive[getDateKey()].walk);
+    const rec = recoveryState();
+    const countDone = (b) => dayData[b].exercises.filter(ex => isDoneToday(ex, logs)).length;
+    const segSub = (b) => dayData[b].exercises.length ? `${countDone(b)}/${dayData[b].exercises.length}` : 'Rest';
+    const doneN = countDone(activeBlock);
+    const nextEx = exs.find(ex => !isDoneToday(ex, logs));
+
+    // Recovery only earns space on this screen when it needs attention
+    let html = `
+      <div class="eyebrow">
+          <span>${isToday ? 'Today' : DAY_NAMES[dayKey]}</span>
+          ${rec.cls ? `<button class="rec" onclick="switchView('guide')" aria-label="Recovery: ${rec.text}. Show details"><span class="dot ${rec.cls}"></span>${rec.text}</button>` : ''}
+        </div>
+        <h1 class="ov-title">${escapeHtml(dayData.title)}</h1>`;
+
+    if (isDeloadWeek()) {
+      html += '<p class="notice calm"><b>Lighter week.</b> Weights one step down, one set fewer.</p>';
+    } else if (isLightDay()) {
+      html += '<p class="notice calm"><b>Lighter today.</b> Weights one step down for every session.</p>';
+    }
+
+    if (isDynamicRestToday && isToday) {
+      html += '<p class="notice"><b>Recovery day.</b> Heavy session moved to tomorrow.</p>';
+    }
+
+    html += `
+      <div class="seg" role="tablist" aria-label="Session">
+        <button role="tab" aria-selected="${activeBlock === 'am'}" onclick="setBlockTab('am')">Morning<small class="num">${segSub('am')}</small></button>
+        <button role="tab" aria-selected="${activeBlock === 'pm'}" onclick="setBlockTab('pm')">Evening<small class="num">${segSub('pm')}</small></button>
+      </div>`;
+
+    if (!exs.length) {
+      html += `
+        <div class="rest-panel">
+          <h3>Rest</h3>
+          <p>No lifting this evening. Eat, hydrate, sleep and walk.</p>
+        </div>`;
+    } else {
+      html += `
+        <ul class="ex-list">${exs.map(ex => {
+          const log = logs[ex.id] || {};
+          const done = isDoneToday(ex, logs);
+          const w = ex.noWeight ? '' : todayWeight(ex, log);
+          let up = '';
+          if (!done && !isLighter() && log.recommendIncrease) up = '<span class="up" aria-label="heavier than last time"> ↑</span>';
+          else if (!done && !isLighter() && log.stepBack) up = '<span style="color:var(--muted)" aria-label="one step lighter"> ↓</span>';
+          const weight = w ? `${ex.optionalWeight ? '+' : ''}${escapeHtml(w)} kg${up} · ` : '';
+          return `<li><button class="ex-row ${done ? 'done' : ''} ${ex === nextEx ? 'next' : ''}" onclick="startSession('${ex.id}')" aria-label="${escapeHtml(ex.name)}${done ? ', done' : ''}">
+              <span class="ex-txt"><span class="ex-name">${escapeHtml(ex.name)}</span><span class="ex-sub num">${weight}${escapeHtml(targetSummary(ex))}</span></span>
+              <span class="chk">${CHECK_SVG}</span>
+            </button></li>`;
+        }).join('')}</ul>`;
+    }
+
+    // Saturdays the run takes the walk's place
+    const todayRun = archive[getDateKey()] && archive[getDateKey()].run;
+    html += `
+      <ul class="ex-list" style="margin-top:14px">${isRunDay(dayKey) ? runRowHtml(todayRun) : `<li><button class="ex-row ${walkDone ? 'done' : ''}" aria-pressed="${walkDone}" onclick="toggleDailyWalk()">
+        <span class="ex-txt"><span class="ex-name">5 km walk</span><span class="ex-sub">${walkDone ? 'Done today' : 'Daily'}</span></span>
+        <span class="chk">${CHECK_SVG}</span>
+      </button></li>`}${weighInDue() ? `
+      <li><button class="ex-row" onclick="openWeighIn()">
+        <span class="ex-txt"><span class="ex-name">${getReminders().weigh.freq === 'weekly' ? 'Weekly' : 'Monthly'} body scan</span><span class="ex-sub">Tap to log your scale numbers</span></span>
+        <span class="chk"></span>
+      </button></li>` : ''}</ul>
+
+      <details class="add">
+        <summary>+ Add exercise</summary>
+        <div class="form">
+          <label>Name<input type="text" id="custom-name" name="exercise-name" placeholder="e.g. DB Shrugs…" autocomplete="off"></label>
+          <div class="form-row">
+            <label>Session<select id="custom-block">
+              <option value="am" ${activeBlock === 'am' ? 'selected' : ''}>Morning</option>
+              <option value="pm" ${activeBlock === 'pm' ? 'selected' : ''}>Evening</option>
+            </select></label>
+            <label>Type<select id="custom-mode">
+              <option value="rp">Myo-reps</option>
+              <option value="straight">Straight</option>
+              <option value="pyramid">Pyramid</option>
+              <option value="hit">Top set</option>
+            </select></label>
+            <label>Kit<select id="custom-kit">${Object.entries(KIT_NAMES).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
+          </div>
+          <button class="btn sec" onclick="addCustomExercise('${dayKey}')">Add Exercise</button>
+        </div>
+      </details>`;
+
+    if (exs.length) {
+      const label = doneN === exs.length ? 'Review Session' : (doneN ? 'Continue Session' : 'Start Session');
+      html += `
+        <div class="cta-wrap"><div>
+          <button class="btn" onclick="startSession()">${label}</button>
+          ${isToday ? '' : '<div class="cta-note">Sets you log are saved to today</div>'}
+        </div></div>`;
+    }
+
+    document.getElementById('today').innerHTML = html;
+  }
+
+  function addCustomExercise(dayKey) {
+    const name = document.getElementById('custom-name').value.trim();
+    const block = document.getElementById('custom-block').value;
+    const mode = document.getElementById('custom-mode').value;
+    const kit = document.getElementById('custom-kit').value;
+    if (!name) {
+      document.getElementById('custom-name').focus();
+      return;
+    }
+
+    const customId = `custom_${dayKey.toLowerCase()}_${block}_${Date.now()}`;
+    runtimeSchedule[dayKey][block].exercises.push({
+      id: customId,
+      name: name,
+      ss: "Z",
+      mode: mode,
+      kit: kit,
+      optionalWeight: kit === 'BW' || kit === 'Bar',
+      cue: "Custom exercise"
+    });
+    if (!runtimeSchedule[dayKey][block].kit.includes(kit)) {
+      runtimeSchedule[dayKey][block].kit.push(kit);
+    }
+    activeBlock = block;
+    renderToday();
+  }
+
+  // --- GUIDED SESSION ---
+  const exById = (id) => session.list.find(e => e.id === id);
+
+  function startSession(fromExId) {
+    initAudio();
+    const dayData = getEffectiveDayData(activeVirtualDay);
+    const list = dayData[activeBlock].exercises;
+    if (!list.length) return;
+    const logs = getLogs();
+    const vals = {};
+    list.forEach(ex => {
+      const log = logs[ex.id] || {};
+      // Reviewing a finished exercise shows what you did; otherwise use the current default
+      const doneToday = log.lastDate === getDateKey();
+      const base = todayWeight(ex, log);
+      vals[ex.id] = {
+        weight: doneToday ? String(log.lastWeight || '') : base,
+        w1: doneToday ? String(log.lastWeightTop || '') : base,
+        w2: String(log.lastWeightBack || ''),
+        reps: Array.from({ length: setCount(ex) }, (_, i) => defaultReps(ex, i, log)),
+        touched: false
+      };
+    });
+
+    const archive = getArchive();
+    const askReadiness = !(archive[getDateKey()] && archive[getDateKey()].readiness);
+    session = {
+      dayKey: activeVirtualDay, blockKey: activeBlock, list, vals, fromExId, results: {},
+      steps: [], idx: 0, phase: askReadiness ? 'ready' : 'set', ready: {},
+      startedAt: Date.now(), activeMs: 0, lastTick: Date.now(), worked: false, timeSaved: false, hcLogged: false
+    };
+    planSteps();
+    requestWakeLock();
+    renderSession();
+  }
+
+  // Lays out the steps (warm-ups follow the working weights, so this re-runs if a
+  // readiness check lowers them) and finds where to start
+  function planSteps() {
+    const { list, vals, fromExId } = session;
+    const logs = getLogs();
+    const warm = {};
+    list.forEach(ex => {
+      if (!isDoneToday(ex, logs)) warm[ex.id] = warmupSets(ex, ex.mode === 'hit' ? vals[ex.id].w1 : vals[ex.id].weight);
+    });
+    const steps = buildSteps(list, warm);
+    let idx = 0;
+    if (fromExId) {
+      idx = Math.max(0, steps.findIndex(st => st.exId === fromExId));
+    } else {
+      const firstOpen = steps.findIndex(st => !isDoneToday(list.find(e => e.id === st.exId), logs));
+      idx = firstOpen === -1 ? 0 : firstOpen;
+    }
+    session.steps = steps;
+    session.idx = idx;
+  }
+
+  // --- READINESS CHECK (once a day, before the first session) ---
+  const READINESS_QUESTIONS = [
+    { key: 'sleep', label: 'Sleep', options: ['Poor', 'OK', 'Good'] },
+    { key: 'soreness', label: 'Soreness', options: ['Very sore', 'A bit', 'Fresh'] },
+    { key: 'energy', label: 'Energy', options: ['Low', 'OK', 'High'] }
+  ];
+  const LOW_READINESS = 5; // of 9
+
+  function readinessText(r) {
+    return `${r.score}/9 · ` + READINESS_QUESTIONS.map(q => `${q.label.toLowerCase()} ${q.options[r[q.key] - 1].toLowerCase()}`).join(', ')
+      + (r.light ? ' · went lighter' : '');
+  }
+
+  function pickReady(key, value) {
+    session.ready[key] = value;
+    renderSession();
+  }
+
+  function readinessHtml() {
+    const r = session.ready;
+    const answered = READINESS_QUESTIONS.every(q => r[q.key]);
+    const score = answered ? READINESS_QUESTIONS.reduce((n, q) => n + r[q.key], 0) : 0;
+    const low = answered && score <= LOW_READINESS;
+    return `
+      <div class="ss-top"><button class="link" style="justify-self:start" onclick="endSession()">✕ Close</button><span>Before you start</span><button class="link" onclick="saveReadiness(false, true)">Skip</button></div>
+      <div style="padding:20px 0 8px">
+        <h2 class="ss-ex">How do you feel today?</h2>
+        <div class="ss-cue">Three taps. It goes into your monthly report.</div>
+      </div>
+      <div style="flex:1">
+        ${READINESS_QUESTIONS.map(q => `
+          <div class="ready-q">
+            <div class="ss-cap">${q.label}</div>
+            <div class="seg seg3" role="radiogroup" aria-label="${q.label}" style="margin:6px 0 0">
+              ${q.options.map((o, i) => `<button role="radio" aria-checked="${r[q.key] === i + 1}" aria-selected="${r[q.key] === i + 1}" onclick="pickReady('${q.key}', ${i + 1})">${o}</button>`).join('')}
+            </div>
+          </div>`).join('')}
+        ${low ? (session.runOnly
+          ? '<p class="notice calm" style="margin-top:18px"><b>Take it easier today?</b> Keep the run at an easy, chatty pace (around 6:30–7:00 /km), or shorten it.</p>'
+          : '<p class="notice calm" style="margin-top:18px"><b>Take it easier today?</b> Lighter-week weights (one plate step down) keep the session useful without digging a deeper hole.</p>') : ''}
+      </div>
+      ${low
+        ? `<button class="btn sec" style="margin-bottom:10px" onclick="saveReadiness(false)">${session.runOnly ? 'Run as Planned' : 'Train as Planned'}</button>
+           <button class="btn" onclick="saveReadiness(true)">${session.runOnly ? 'Keep It Easy' : 'Go Lighter Today'}</button>`
+        : `<button class="btn" ${answered ? '' : 'disabled'} onclick="saveReadiness(false)">${session.runOnly ? 'Log Run' : 'Start Session'}</button>`}`;
+  }
+
+  function saveReadiness(light, skipped) {
+    if (!skipped) {
+      const r = { ...session.ready };
+      r.score = READINESS_QUESTIONS.reduce((n, q) => n + r[q.key], 0);
+      r.light = !!light;
+      const todayKey = getDateKey();
+      const archive = getArchive();
+      if (!archive[todayKey]) {
+        const d = getEffectiveDayData(todayVirtualDay);
+        archive[todayKey] = { expected: d.am.exercises.length + d.pm.exercises.length, isRestDay: d.type === 'rest', walk: false, items: [] };
+      }
+      archive[todayKey].readiness = r;
+      saveArchive(archive);
+    }
+    if (session.runOnly) {
+      session = null;
+      renderSession();
+      toggleRunForm(true);
+      return;
+    }
+    if (light) {
+      // Re-read the weights through todayWeight, which now sees the lighter day.
+      // During a lighter week they were already one step down, so nothing changes.
+      const logs = getLogs();
+      session.list.forEach(ex => {
+        if (ex.noWeight || isDoneToday(ex, logs)) return;
+        const v = session.vals[ex.id];
+        v.weight = todayWeight(ex, logs[ex.id] || {});
+        v.w1 = v.weight;
+      });
+      session.light = true;
+      planSteps();
+    }
+    session.phase = 'set';
+    session.lastTick = Date.now();
+    renderSession();
+  }
+
+  // --- SESSION TIMING ---
+  // Counts active time only: a gap over 15 minutes (phone put down) counts as 15
+  const MAX_GAP_MS = 15 * 60000;
+
+  function tickSessionClock() {
+    const now = Date.now();
+    session.activeMs += Math.min(now - session.lastTick, MAX_GAP_MS);
+    session.lastTick = now;
+  }
+
+  const sessionMinutes = () => Math.round((session.activeMs + Math.min(Date.now() - session.lastTick, MAX_GAP_MS)) / 60000);
+
+  function saveSessionTime() {
+    if (!session.worked || session.timeSaved) return;
+    tickSessionClock();
+    session.timeSaved = true;
+    const todayKey = getDateKey();
+    const archive = getArchive();
+    if (!archive[todayKey]) return;
+    archive[todayKey].minutes = archive[todayKey].minutes || {};
+    archive[todayKey].minutes[session.blockKey] = (archive[todayKey].minutes[session.blockKey] || 0) + Math.max(1, Math.round(session.activeMs / 60000));
+    saveArchive(archive);
+  }
+
+  function weightVal(ex, set) {
+    const v = session.vals[ex.id];
+    if (ex.mode === 'hit') return set === 0 ? v.w1 : v.w2;
+    return v.weight;
+  }
+
+  function setWeight(ex, set, val) {
+    const v = session.vals[ex.id];
+    if (ex.mode === 'hit') v[set === 0 ? 'w1' : 'w2'] = val;
+    else v.weight = val;
+  }
+
+  function currentStep() {
+    const step = session.steps[session.idx];
+    return { step, ex: exById(step.exId) };
+  }
+
+  function setWeightVal(val) {
+    const { step, ex } = currentStep();
+    setWeight(ex, step.set, val);
+  }
+
+  // +/- jumps along the real plate ladder for the kit; bodyweight/bar moves add 1.25 kg
+  function stepWeight(dir) {
+    const { step, ex } = currentStep();
+    const cur = parseFloat(weightVal(ex, step.set)) || 0;
+    const ladder = plateLadder(ex);
+
+    let next;
+    if (ladder) {
+      next = dir > 0
+        ? (ladder.find(x => x > cur + 0.001) ?? cur)
+        : ([...ladder].reverse().find(x => x < cur - 0.001) ?? 0);
+    } else {
+      next = Math.max(0, Math.round((cur + dir * 1.25) * 100) / 100);
+    }
+    setWeight(ex, step.set, next ? String(next) : '');
+    document.getElementById('ss-weight').value = next || '';
+  }
+
+  function setRepVal(val) {
+    const { step, ex } = currentStep();
+    session.vals[ex.id].reps[step.set] = val === '' ? 0 : Math.max(0, parseInt(val, 10) || 0);
+  }
+
+  function stepReps(d) {
+    const { step, ex } = currentStep();
+    const reps = session.vals[ex.id].reps;
+    reps[step.set] = Math.max(0, (parseInt(reps[step.set], 10) || 0) + d);
+    document.getElementById('ss-reps').value = reps[step.set];
+  }
+
+  function upNext() {
+    const { step, ex } = currentStep();
+    const next = session.steps[session.idx + 1];
+    if (!next) return { text: 'Last set of the session', rest: null, last: true };
+    const nex = exById(next.exId);
+    return {
+      text: `Next: ${nex.id === ex.id ? setName(nex, next.set) : nex.name}`,
+      rest: restBetween(ex, step.set, nex, session.blockKey),
+      last: false
+    };
+  }
+
+  function renderSession() {
+    const el = document.getElementById('session');
+    document.body.classList.toggle('in-session', !!session);
+    if (!session) {
+      el.hidden = true;
+      el.innerHTML = '';
+      return;
+    }
+    el.hidden = false;
+
+    if (session.phase === 'done' || session.phase === 'ready') {
+      el.innerHTML = `<div class="ss-inner">${session.phase === 'done' ? summaryHtml() : readinessHtml()}</div>`;
+      el.scrollTop = 0;
+      return;
+    }
+
+    const { step, ex } = currentStep();
+    const labels = exLabels(session.list);
+    const total = session.steps.length;
+    const top = `
+      <div class="ss-top">
+        <button class="link" style="justify-self:start" onclick="endSession()">✕ End</button>
+        <span class="num">${session.phase === 'rest' ? 'Resting' : `Set ${session.idx + 1} of ${total}`} · ${sessionMinutes()} min</span>
+        ${session.idx > 0 ? '<button class="link" onclick="prevStep()">‹ Back</button>' : '<span></span>'}
+      </div>
+      <div class="ss-prog" role="progressbar" aria-label="Session progress" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${session.idx}"><i style="transform:scaleX(${session.idx / total})"></i></div>`;
+
+    let body;
+    if (session.phase === 'rest') body = restHtml(ex, step, labels);
+    else if (step.warmup !== undefined) body = warmupHtml(ex, step, labels);
+    else if (ex.mode === 'stretch') body = holdHtml(ex, step, labels);
+    else body = setHtml(ex, step, labels);
+
+    el.innerHTML = `<div class="ss-inner">${top}${body}</div>`;
+    el.scrollTop = 0;
+    if (timer.interval) tickTimer();
+  }
+
+  function exHeader(ex, step, labels) {
+    const detail = cueDetail(ex);
+    return `
+      <div class="eyebrow">${labels[ex.id]} · ${setName(ex, step.set)}</div>
+      <h2 class="ss-ex">${escapeHtml(ex.name)}</h2>
+      ${detail ? `<div class="ss-cue">${escapeHtml(detail)}</div>` : ''}`;
+  }
+
+  function setHtml(ex, step, labels) {
+    const v = session.vals[ex.id];
+    const log = getLogs()[ex.id] || {};
+    const w = weightVal(ex, step.set);
+    const nx = upNext();
+    const fresh = log.lastDate !== getDateKey();
+    let weightNote = '';
+    if (isDeloadWeek()) weightNote = '<div class="ss-last">Lighter week: one plate step down</div>';
+    else if (isLightDay()) weightNote = '<div class="ss-last">Lighter today: one plate step down</div>';
+    else if (fresh && log.recommendIncrease) weightNote = '<div class="ss-last up">↑ New weight, earned last session</div>';
+    else if (fresh && log.stepBack) weightNote = '<div class="ss-last">↓ One step lighter after 3 tough sessions</div>';
+    const doneLabel = nx.last ? 'Finish Session' : (nx.rest ? `Done · Rest ${fmtTime(nx.rest.secs)}` : 'Done');
+    return `${exHeader(ex, step, labels)}
+      <div class="ss-center">
+        <label class="ss-cap" for="ss-reps">${repCaption(ex, step.set)}</label>
+        <div class="ss-reps">
+          <button class="step" onclick="stepReps(-1)" aria-label="One less rep">−</button>
+          <input id="ss-reps" class="big-input num" type="number" inputmode="numeric" min="0" value="${v.reps[step.set]}" oninput="setRepVal(this.value)" autocomplete="off">
+          <button class="step" onclick="stepReps(1)" aria-label="One more rep">+</button>
+        </div>
+        ${ex.noWeight ? '' : `
+        <div class="ss-weight">
+          <button class="step sm" onclick="stepWeight(-1)" aria-label="Lighter">−</button>
+          <label class="w-field">
+            <input id="ss-weight" class="w-input num" type="number" inputmode="decimal" step="0.25" min="0" value="${escapeHtml(w)}" placeholder="${ex.optionalWeight ? 'BW' : '0'}" oninput="setWeightVal(this.value)" aria-label="Weight in kilograms" autocomplete="off">
+            <span>${ex.optionalWeight ? 'kg added' : 'kg'}</span>
+          </label>
+          <button class="step sm" onclick="stepWeight(1)" aria-label="Heavier">+</button>
+        </div>
+        ${weightNote}`}
+      </div>
+      <div class="ss-next"><span></span><button class="link" style="padding:6px 0" onclick="completeStep(true)">Skip set</button></div>
+      <button class="btn" onclick="completeStep(false)">${doneLabel}</button>`;
+  }
+
+  function holdHtml(ex, step, labels) {
+    const secs = ex.holdSec || 60;
+    const nx = upNext();
+    const holding = session.phase === 'hold';
+    return `${exHeader(ex, step, labels)}
+      <div class="ss-center">
+        <div class="ss-cap">${holding ? 'Hold' : 'Hold for'}</div>
+        <div class="ss-big num" ${holding ? 'data-timer' : ''}>${fmtTime(secs)}</div>
+        ${holding ? '<div class="restbar"><i id="ss-rest-bar"></i></div>' : ''}
+      </div>
+      <div class="ss-next"><span></span><button class="link" style="padding:6px 0" onclick="completeStep(true)">Skip</button></div>
+      ${holding
+        ? '<button class="btn sec" onclick="completeStep(false)">Done Early</button>'
+        : `<button class="btn" onclick="startHold()">Start ${secs}s Hold</button>`}`;
+  }
+
+  // Warm-up: fixed easy reps at a lighter plate step; nothing is logged
+  function warmupHtml(ex, step, labels) {
+    const next = session.steps[session.idx + 1];
+    return `
+      <div class="eyebrow">${labels[ex.id]} · Warm-up ${step.warmup + 1} of ${step.warmTotal}</div>
+      <h2 class="ss-ex">${escapeHtml(ex.name)}</h2>
+      <div class="ss-cue">Easy reps to get ready. Not logged.</div>
+      <div class="ss-center">
+        <div class="ss-cap">Reps</div>
+        <div class="ss-big num">${step.reps}</div>
+        <div class="w-field" style="margin-top:22px;cursor:default"><span class="num" style="font-size:22px;font-weight:700;color:var(--ink)">${fmtNum(step.kg)}</span><span>kg</span></div>
+      </div>
+      <div class="ss-next"><span></span><button class="link" style="padding:6px 0" onclick="completeStep(true)">Skip warm-up</button></div>
+      <button class="btn" onclick="completeStep(false)">${next ? 'Done · Rest 0:45' : 'Done'}</button>`;
+  }
+
+  function restHtml(ex, step, labels) {
+    const w = weightVal(ex, step.set);
+    const isWarm = step.warmup !== undefined;
+    const detail = isWarm
+      ? `${step.reps} easy reps · ${fmtNum(step.kg)} kg`
+      : ex.mode === 'stretch'
+        ? `${ex.holdSec || 60}s hold`
+        : `${repCaption(ex, step.set).replace('Reps · ', '')}${!ex.noWeight && w ? ` · ${w} kg` : ''}`;
+    return `
+      <div class="ss-center">
+        <div class="ss-cap">${escapeHtml(timer.label)}</div>
+        <div class="ss-big num" data-timer>0:00</div>
+        <div class="restbar"><i id="ss-rest-bar"></i></div>
+        <div class="row2">
+          <button class="pill-btn" onclick="addTime(-15)">−15s</button>
+          <button class="pill-btn" onclick="addTime(15)">+15s</button>
+        </div>
+      </div>
+      <div class="next-card">
+        <small>Up next · ${labels[ex.id]} · ${isWarm ? `Warm-up ${step.warmup + 1} of ${step.warmTotal}` : setName(ex, step.set)}</small>
+        <div>${escapeHtml(ex.name)}</div>
+        <p class="num">${escapeHtml(detail)}</p>
+      </div>
+      <button class="btn sec" onclick="skipRest()">Skip Rest</button>`;
+  }
+
+  function startHold() {
+    const { ex } = currentStep();
+    session.phase = 'hold';
+    startTimer(ex.holdSec || 60, 'Hold', () => { if (session) completeStep(false); });
+    renderSession();
+  }
+
+  function skipRest() {
+    stopTimer();
+    session.phase = 'set';
+    renderSession();
+  }
+
+  function completeStep(skip) {
+    stopTimer();
+    tickSessionClock();
+    session.worked = true;
+    const { step, ex } = currentStep();
+    const isWarm = step.warmup !== undefined;
+    if (!isWarm) {
+      const v = session.vals[ex.id];
+      // A skipped set or hold is not "done": only real work marks the exercise for logging
+      if (skip) {
+        if (ex.mode !== 'stretch') v.reps[step.set] = 0;
+      } else {
+        v.touched = true;
+      }
+
+      const isLastForEx = !session.steps.slice(session.idx + 1).some(st => st.exId === ex.id);
+      if (isLastForEx && v.touched) {
+        const result = commitExercise(session.dayKey, session.blockKey, ex.id, v);
+        if (result) session.results[ex.id] = result;
+        v.touched = false;
+      }
+    }
+
+    const next = session.steps[session.idx + 1];
+    if (!next) {
+      session.phase = 'done';
+      saveSessionTime();
+      hcPushCurrentSession();
+      renderSession();
+      return;
+    }
+
+    let rest = null;
+    if (!skip) rest = isWarm ? { secs: 45, label: 'Warm-up rest' } : restBetween(ex, step.set, exById(next.exId), session.blockKey);
+    session.idx++;
+    session.phase = rest ? 'rest' : 'set';
+    if (rest) {
+      startTimer(rest.secs, rest.label, () => {
+        if (!session) return;
+        session.phase = 'set';
+        renderSession();
+      });
+    }
+    renderSession();
+  }
+
+  function prevStep() {
+    stopTimer();
+    tickSessionClock();
+    session.idx = Math.max(0, session.idx - 1);
+    session.phase = 'set';
+    renderSession();
+  }
+
+  // Leaving early still saves any exercise you started
+  function endSession() {
+    if (!session) return;
+    stopTimer();
+    Object.keys(session.vals).forEach(id => {
+      if (!session.vals[id].touched) return;
+      const result = commitExercise(session.dayKey, session.blockKey, id, session.vals[id]);
+      if (result) session.results[id] = result;
+    });
+    saveSessionTime();
+    hcPushCurrentSession();
+    session = null;
+    releaseWakeLock();
+    renderSession();
+    renderToday();
+  }
+
+  function summaryHtml() {
+    const results = session.list.filter(ex => session.results[ex.id]);
+    const stepUps = results.filter(ex => session.results[ex.id].pr).length;
+    const records = personalRecords().prDays[getDateKey()] || [];
+    const newPRs = results.filter(ex => records.includes(ex.name)).length;
+    const archive = getArchive();
+    const walkDone = !!(archive[getDateKey()] && archive[getDateKey()].walk);
+    const planned = getEffectiveDayData(session.dayKey)[session.blockKey].estMins;
+    const mins = Math.max(1, Math.round(session.activeMs / 60000));
+    return `
+      <div style="padding:48px 0 16px">
+        <div class="eyebrow">${session.blockKey === 'am' ? 'Morning' : 'Evening'} session</div>
+        <h2 class="ss-ex">Session complete</h2>
+        <div class="ss-cue num">${mins} min (planned ${planned}) · ${results.length} exercise${results.length === 1 ? '' : 's'} logged</div>
+        ${newPRs ? `<div class="ss-cue" style="color:var(--gold);font-weight:700">${newPRs} new personal record${newPRs === 1 ? '' : 's'}</div>` : ''}
+        ${stepUps ? `<div class="ss-cue"><span class="d-up">↑</span> ${stepUps} ready for a heavier weight next time</div>` : ''}
+      </div>
+      <div style="flex:1">${results.map(ex => {
+        const r = session.results[ex.id];
+        const mark = records.includes(ex.name) ? '<span class="pr-tag">PR</span>' : (r.pr ? ' <span class="d-up" aria-label="target hit">↑</span>' : '');
+        return `<div class="log-item"><span>${escapeHtml(ex.name)}${mark}</span><span class="num">${escapeHtml(r.desc)}</span></div>`;
+      }).join('')}</div>
+      ${walkDone || isRunDay(session.dayKey) ? '' : '<button class="btn sec" style="margin:16px 0 10px" onclick="toggleDailyWalk()">Log Today\'s 5 km Walk</button>'}
+      <button class="btn" style="margin-top:10px" onclick="endSession()">Back to Today</button>`;
+  }
+
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen');
+    } catch (_) {}
+  }
+
+  function releaseWakeLock() {
+    try { if (wakeLock) wakeLock.release(); } catch (_) {}
+    wakeLock = null;
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible' || !session) return;
+    requestWakeLock();
+    if (timer.interval) tickTimer();
+  });
+
+  // --- LOGGING & PLATE-REALISTIC OVERLOAD ENGINE ---
+  // vals: { weight, w1, w2, reps[] } collected by the session screen
+  function commitExercise(dayKey, blockKey, exId, vals) {
+    const dayData = getEffectiveDayData(dayKey);
+    const ex = dayData[blockKey].exercises.find(e => e.id === exId);
+    if (!ex) return null;
+
+    const logs = getLogs();
+    const archive = getArchive();
+    const todayKey = getDateKey();
+
+    const entry = { lastDate: todayKey };
+    const histItem = { id: exId, name: ex.name, mode: ex.mode, block: blockKey, kit: ex.kit || 'BW', pr: false, desc: '' };
+
+    const isLeg = isLegEx(ex);
+    const isIso = !!ex.iso;
+    const reps = Array.from({ length: setCount(ex) }, (_, i) => parseInt(vals.reps[i], 10) || 0);
+    let increaseAmt = 0;
+    let recommendNote = '';
+    let loggedLoadForSnap = null;
+
+    if (ex.mode === 'stretch') {
+      histItem.desc = `${ex.holdSec || 60}s mobility hold`;
+    } else if (ex.mode === 'hit') {
+      const w1 = vals.w1 || '';
+      const w2 = vals.w2 || '';
+      const [r1, r2] = reps;
+      entry.lastWeightTop = w1;
+      entry.lastWeightBack = w2;
+      entry.lastReps = reps; // one set on a lighter week
+      loggedLoadForSnap = w1;
+      histItem.desc = reps.length > 1
+        ? `Top: ${w1 || 0}kg ×${r1} • Back: ${w2 || 0}kg ×${r2}`
+        : `Top: ${w1 || 0}kg ×${r1}`;
+
+      if (r1 >= 8) increaseAmt = 2.5;
+      else if (r1 >= 6) increaseAmt = 1.25;
+    } else if (ex.mode === 'pyramid') {
+      const wVal = parseFloat(vals.weight) || 0;
+      if (wVal > 0) {
+        entry.lastWeight = String(wVal);
+        loggedLoadForSnap = wVal;
+      }
+
+      const total = reps.reduce((a, b) => a + b, 0);
+      const amrap = reps[3] || 0;
+      entry.lastReps = reps;
+      histItem.desc = `${wVal > 0 ? `+${wVal}kg ` : 'BW '}[${reps.join('-')}] (${total} reps)`;
+
+      // Scaled to 6-rep baseline (1-2-3-AMRAP): 5+ on final rung or 11+ total = PR
+      if (amrap >= 5 || total >= 11) {
+        histItem.pr = true;
+        if (wVal > 0) {
+          increaseAmt = 1.25;
+        } else {
+          recommendNote = "PR! Advance to 1-2-3-4-AMRAP or +1.25 kg";
+        }
+      }
+    } else {
+      const wVal = parseFloat(vals.weight) || 0;
+      if (wVal > 0) {
+        entry.lastWeight = String(wVal);
+        loggedLoadForSnap = wVal;
+      }
+
+      const sum = reps.reduce((a, b) => a + b, 0);
+      const filled = reps.filter(v => v > 0);
+      const minNonZero = filled.length ? Math.min(...filled) : 999;
+      entry.lastReps = reps;
+      histItem.desc = wVal > 0 ? `${wVal}kg × [${reps.join(', ')}]` : `BW × [${reps.join(', ')}]`;
+
+      if (ex.mode === 'rp') {
+        const rpHigh = isLeg ? 25 : 15;
+        const rpLow = isLeg ? 20 : 12;
+        const sumHigh = isLeg ? 45 : 30;
+        const sumLow = isLeg ? 35 : 25;
+
+        if (reps[0] >= rpHigh && sum >= sumHigh) {
+          increaseAmt = isIso ? 1.25 : 2.5;
+        } else if (reps[0] >= rpLow && sum >= sumLow) {
+          increaseAmt = 1.25;
+        }
+      } else if (ex.mode === 'straight') {
+        const target = isLeg ? 15 : 12;
+        if (filled.length >= 3 && minNonZero >= target) {
+          increaseAmt = (ex.kit === 'BB' || isLeg) ? 2.5 : 1.25;
+        }
+      }
+    }
+
+    // Lighter weeks and lighter days never count toward progression or stalls
+    const deload = isLighter();
+    if (deload) {
+      increaseAmt = 0;
+      recommendNote = '';
+      histItem.pr = false;
+    }
+
+    if (increaseAmt > 0) {
+      histItem.pr = true;
+      if (!ex.noWeight && !(ex.optionalWeight && !entry.lastWeight)) {
+        entry.recommendIncrease = increaseAmt;
+        const snapped = getNextPlateLoad(loggedLoadForSnap, increaseAmt, ex.kit, ex.singleDB);
+        if (snapped) entry.recommendNextLoad = snapped;
+      } else {
+        entry.recommendNote = ex.optionalWeight ? "PR! Add +1.25 kg or deepen tempo" : "PR! Rep target cleared";
+      }
+    } else if (recommendNote) {
+      entry.recommendNote = recommendNote;
+    }
+
+    // Default weight for next time: the next plate step once earned, one step back after
+    // STALL_LIMIT misses in a row at the same weight, otherwise what you just used.
+    // A lighter week leaves the default and the stall count untouched.
+    const usedLoad = parseFloat(loggedLoadForSnap) || 0;
+    const prevLog = logs[exId] || {};
+    // Re-saving the same exercise later today must not count as another session
+    const dayBase = prevLog.lastDate === todayKey && prevLog.dayBase
+      ? prevLog.dayBase
+      : { stallCount: prevLog.stallCount || 0, stallWeight: prevLog.stallWeight, targetWeight: prevLog.targetWeight };
+    entry.dayBase = dayBase;
+    if (deload) {
+      if (!dayBase.targetWeight) entry.targetWeight = defaultWeight(ex, prevLog);
+    } else {
+      let stallCount = 0;
+      if (entry.recommendIncrease) {
+        entry.targetWeight = String(entry.recommendNextLoad || Math.round((usedLoad + entry.recommendIncrease) * 100) / 100);
+      } else if (usedLoad > 0) {
+        entry.targetWeight = String(usedLoad);
+        stallCount = dayBase.stallWeight === usedLoad ? dayBase.stallCount + 1 : 1;
+        if (stallCount >= STALL_LIMIT) {
+          const lower = plateBelow(ex, usedLoad);
+          if (lower < usedLoad) {
+            entry.targetWeight = lower ? String(lower) : '';
+            entry.stepBack = true;
+          }
+          stallCount = 0;
+        }
+      } else if (ex.optionalWeight && ex.mode !== 'hit') {
+        entry.targetWeight = '';
+      }
+      entry.stallCount = stallCount;
+      entry.stallWeight = usedLoad;
+    }
+
+    // Replace (not merge) recommendation fields so stale hints never linger
+    const prev = { ...logs[exId] };
+    delete prev.recommendIncrease;
+    delete prev.recommendNextLoad;
+    delete prev.recommendNote;
+    delete prev.stepBack;
+    if (!entry.lastWeight) delete prev.lastWeight;
+    logs[exId] = { ...prev, ...entry };
+    saveLogs(logs);
+
+    // Numbers for the progress charts (older entries only have the desc text)
+    histItem.kg = ex.mode === 'hit' ? (parseFloat(vals.w1) || 0) : (parseFloat(vals.weight) || 0);
+    histItem.reps = ex.mode === 'stretch' ? [] : reps;
+
+    const expectedTotal = dayData.am.exercises.length + dayData.pm.exercises.length;
+    if (!archive[todayKey]) {
+      archive[todayKey] = { expected: expectedTotal, isRestDay: dayData.type === 'rest', walk: false, items: [] };
+    } else {
+      archive[todayKey].expected = Math.max(archive[todayKey].expected || 0, expectedTotal);
+    }
+    archive[todayKey].items = archive[todayKey].items.filter(x => x.id !== exId);
+    archive[todayKey].items.push(histItem);
+    saveArchive(archive);
+
+    currentStrainScore = compute3DayStrain();
+    return histItem;
+  }
+
+  // --- 28-DAY HEATMAP & HISTORY ---
+  function renderCalendar() {
+    const grid = document.getElementById('heatmap');
+    const head = document.getElementById('hm-head');
+    const archive = getArchive();
+    const { prDays } = personalRecords();
+    grid.innerHTML = '';
+    head.innerHTML = '';
+
+    for (let i = 27; i >= 0; i--) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const k = getDateKey(d);
+      if (i >= 21) head.innerHTML += `<span>${d.toLocaleDateString(undefined, { weekday: 'narrow' })}</span>`;
+
+      const dataObj = archive[k];
+      const items = dataObj && Array.isArray(dataObj.items) ? dataObj.items : [];
+      const expected = dataObj ? (dataObj.expected || items.length) : 0;
+      // Walks are a dot, runs a short bar, so the two never look alike
+      const hasWalk = !!(dataObj && dataObj.walk);
+      const hasRun = !!(dataObj && dataObj.run);
+      const hasItems = items.length > 0;
+
+      let colorClass = '';
+      if (hasItems) {
+        if (prDays[k]) colorClass = 'gold';
+        else if (items.length >= expected || dataObj.isRestDay) colorClass = 'green';
+        else colorClass = 'red';
+      } else if (hasWalk || hasRun) {
+        colorClass = 'walk-only';
+      }
+
+      const clickable = hasItems || hasWalk || hasRun;
+      const dot = document.createElement(clickable ? 'button' : 'div');
+      dot.className = `h-dot num ${colorClass} ${hasWalk ? 'has-walk' : ''} ${hasRun ? 'has-run' : ''} ${i === 0 ? 'today' : ''}`;
+      dot.textContent = d.getDate();
+      if (clickable) {
+        dot.setAttribute('aria-label', `${formatDisplayDate(k)}${hasWalk ? ', walk' : ''}${hasRun ? ', run' : ''}`);
+        dot.onclick = () => {
+          grid.querySelectorAll('.h-dot').forEach(el => el.classList.remove('selected'));
+          dot.classList.add('selected');
+          showLog(k, dataObj);
+        };
+      }
+      grid.appendChild(dot);
+    }
+  }
+
+  function showLog(dateKey, dataObj) {
+    const area = document.getElementById('log-detail');
+    document.getElementById('log-date').textContent = formatDisplayDate(dateKey);
+    const records = personalRecords().prDays[dateKey] || [];
+    let html = '';
+    if (dataObj.minutes) {
+      html += `<div class="log-item"><span>Session time</span><span class="num">${['am', 'pm'].filter(b => dataObj.minutes[b]).map(b => `${b === 'am' ? 'AM' : 'PM'} ${dataObj.minutes[b]} min`).join(' · ')}</span></div>`;
+    }
+    if (dataObj.readiness) html += `<div class="log-item"><span>Readiness</span><span class="num">${readinessText(dataObj.readiness)}</span></div>`;
+    if (dataObj.walk) html += '<div class="log-item"><span>5 km walk</span><span>Done</span></div>';
+    if (dataObj.run) html += `<div class="log-item"><span>Run</span><span class="num">${runText(dataObj.run)}</span></div>`;
+    (dataObj.items || []).forEach(item => {
+      const name = currentName(item);
+      const tag = item.block ? `<span class="tagb">${item.block === 'am' ? 'AM' : 'PM'}</span>` : '';
+      const mark = records.includes(name) ? '<span class="pr-tag">PR</span>' : (item.pr ? ' <span class="d-up" aria-label="target hit">↑</span>' : '');
+      html += `<div class="log-item"><span>${tag}${escapeHtml(name)}${mark}</span><span class="num">${escapeHtml(item.desc)}</span></div>`;
+    });
+    document.getElementById('log-items').innerHTML = html;
+    area.hidden = false;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    area.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+  }
+
+  // --- HISTORY TABS ---
+  let histTab = 'days';
+  let openLift = null;
+
+  function setHistTab(tab) {
+    histTab = tab;
+    openLift = null;
+    renderHistory();
+  }
+
+  function renderHistory() {
+    document.querySelectorAll('[data-hist]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.hist === histTab)));
+    ['days', 'lifts', 'body', 'report'].forEach(t => { document.getElementById(`hist-${t}`).hidden = t !== histTab; });
+    if (histTab === 'report') renderReport();
+    if (histTab === 'days') renderCalendar();
+    if (histTab === 'lifts') renderLifts();
+    if (histTab === 'body') renderBody();
+  }
+
+  const dateMs = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
+  const shortDate = (k) => new Date(dateMs(k)).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  const fmtNum = (v) => String(Math.round(v * 10) / 10);
+
+  // Entries saved before the charts existed only carry desc text, e.g. "23kg × [12, 5, 4, 3]"
+  function histNumbers(item) {
+    if (Array.isArray(item.reps)) return { kg: item.kg || 0, reps: item.reps };
+    const d = item.desc || '';
+    const kg = parseFloat((/([\d.]+)\s*kg/.exec(d) || [])[1]) || 0;
+    const br = /\[([^\]]*)\]/.exec(d);
+    const reps = br
+      ? br[1].split(/[,-]/).map(n => parseInt(n, 10) || 0)
+      : [...d.matchAll(/×\s*(\d+)/g)].map(m => parseInt(m[1], 10));
+    return { kg, reps };
+  }
+
+  // One series per exercise name, so Monday's and Friday's pull-up pyramids share a chart.
+  // Plotted as weight when every session was loaded, otherwise as total reps.
+  // History stores the name at the time it was logged; show the schedule's current name instead
+  const NAME_BY_ID = {};
+  Object.values(rawSchedule).forEach(day => ['am', 'pm'].forEach(b => day[b].exercises.forEach(ex => { NAME_BY_ID[ex.id] = ex.name; })));
+  const currentName = (item) => NAME_BY_ID[item.id] || item.name;
+
+  function liftSeries() {
+    const archive = getArchive();
+    const byName = {};
+    Object.keys(archive).sort().forEach(date => {
+      (archive[date].items || []).forEach(item => {
+        if (item.mode === 'stretch') return;
+        const { kg, reps } = histNumbers(item);
+        const name = currentName(item);
+        if (!byName[name]) byName[name] = { name, sessions: [], best: null };
+        const s = byName[name];
+        const total = reps.reduce((a, b) => a + b, 0);
+        // Personal record: beats every earlier session. Heavier wins; at the same
+        // weight, more total reps wins. A lift's first session is only the baseline.
+        const better = total > 0 && (!s.best || kg > s.best.kg || (kg === s.best.kg && total > s.best.total));
+        const record = better && !!s.best;
+        if (better) s.best = { kg, total, date };
+        s.sessions.push({ date, kg, total, desc: item.desc, pr: item.pr, record });
+      });
+    });
+    const lastDate = (s) => s.sessions[s.sessions.length - 1].date;
+    return Object.values(byName).map(s => {
+      s.unit = s.sessions.every(x => x.kg > 0) ? 'kg' : 'reps';
+      s.points = s.sessions.map(x => ({ date: x.date, y: s.unit === 'kg' ? x.kg : x.total }));
+      return s;
+    }).sort((a, b) => lastDate(b).localeCompare(lastDate(a)) || a.name.localeCompare(b.name));
+  }
+
+  function personalRecords() {
+    const prDays = {};
+    const list = [];
+    liftSeries().forEach(s => s.sessions.forEach(x => {
+      if (!x.record) return;
+      (prDays[x.date] = prDays[x.date] || []).push(s.name);
+      list.push({ name: s.name, date: x.date, kg: x.kg, total: x.total });
+    }));
+    return { prDays, list };
+  }
+
+  const recordText = (r) => (r.kg > 0 ? `${fmtNum(r.kg)} kg · ${r.total} reps` : `${r.total} reps`);
+
+  // Pace chart and recent runs; lower pace is better, so the axis is flipped
+  function runsCardHtml() {
+    const runs = runList();
+    if (!runs.length) return '';
+    const last = runs[runs.length - 1];
+    const best = runs.reduce((b, r) => (runPaceSecs(r) < runPaceSecs(b) ? r : b));
+    return `
+      <div class="card">
+        <div class="eyebrow">Runs · pace per km, lower is faster</div>
+        <div class="hero num">${fmtClock(runPaceSecs(last))}<small>/km</small></div>
+        <p class="sub num" style="margin:2px 0 0">Best ${fmtPace(runPaceSecs(best))} on ${shortDate(best.date)} · ${runs.length} run${runs.length === 1 ? '' : 's'}</p>
+        ${runs.length > 1 ? lineChart('run', runs.map(r => ({ date: r.date, y: runPaceSecs(r) })), { unit: '/km', invert: true, fmt: fmtClock }) : ''}
+        <div style="margin-top:8px">${runs.slice(-6).reverse().map(r => `<div class="log-item"><span>${shortDate(r.date)}</span><span class="num">${runText(r)}</span></div>`).join('')}</div>
+      </div>`;
+  }
+
+  function renderLifts() {
+    const el = document.getElementById('hist-lifts');
+    const series = liftSeries();
+    const runs = runsCardHtml();
+    const drawRuns = () => { if (runs && charts.run && document.getElementById('run-read')) pickPoint('run', charts.run.pts.length - 1); };
+    if (!series.length) {
+      el.innerHTML = runs || '<div class="card"><p class="sub" style="margin:0">Finish an exercise and its progress shows up here.</p></div>';
+      drawRuns();
+      return;
+    }
+    const open = openLift && series.find(s => s.name === openLift);
+    if (open) {
+      el.innerHTML = liftDetailHtml(open);
+      pickPoint('lift', open.points.length - 1);
+      return;
+    }
+    el.innerHTML = runs + `<div class="card" style="padding:2px 16px">${series.map(s => {
+      const last = s.points[s.points.length - 1].y;
+      const delta = last - s.points[0].y;
+      const n = s.sessions.length;
+      return `<button class="lift-row" data-name="${escapeHtml(s.name)}" onclick="openLiftDetail(this.dataset.name)">
+          <span class="ex-txt"><span class="ex-name">${escapeHtml(s.name)}${s.sessions[n - 1].record ? '<span class="pr-tag">PR</span>' : ''}</span><span class="ex-sub">${n} session${n === 1 ? '' : 's'} · last ${shortDate(s.sessions[n - 1].date)}</span></span>
+          <span class="lift-val num">${fmtNum(last)} ${s.unit}${delta ? `<small class="${deltaClass(delta)}">${delta > 0 ? '↑ +' : '↓ −'}${fmtNum(Math.abs(delta))}</small>` : ''}</span>
+        </button>`;
+    }).join('')}</div>`;
+    drawRuns();
+  }
+
+  function openLiftDetail(name) {
+    openLift = name;
+    renderLifts();
+    window.scrollTo(0, 0);
+  }
+
+  function liftDetailHtml(s) {
+    const pts = s.points;
+    const last = pts[pts.length - 1].y;
+    const delta = last - pts[0].y;
+    let change = 'First session logged';
+    if (pts.length > 1) {
+      change = delta
+        ? `${delta > 0 ? 'Up' : 'Down'} ${fmtNum(Math.abs(delta))} ${s.unit} since ${shortDate(pts[0].date)}`
+        : `Same as ${shortDate(pts[0].date)}`;
+    }
+    return `
+      <button class="link" onclick="openLiftDetail(null)">‹ All lifts</button>
+      <div class="card">
+        <div class="eyebrow">${s.unit === 'kg' ? 'Weight per session' : 'Total reps per session'}</div>
+        <h2 style="font-size:18px;margin:2px 0 0">${escapeHtml(s.name)}</h2>
+        <div class="hero num">${fmtNum(last)}<small>${s.unit}</small></div>
+        <p class="sub" style="margin:2px 0 0">${change}</p>
+        ${s.best ? `<p class="sub num" style="margin:2px 0 0">Best: ${recordText(s.best)} on ${shortDate(s.best.date)}</p>` : ''}
+        ${lineChart('lift', pts, { unit: s.unit, marks: s.sessions.map((x, i) => (x.record ? i : -1)).filter(i => i >= 0) })}
+      </div>
+      <div class="card">
+        <h2>Sessions</h2>
+        ${[...s.sessions].reverse().slice(0, 10).map(x => `<div class="log-item"><span>${shortDate(x.date)}${x.record ? '<span class="pr-tag">PR</span>' : (x.pr ? ' <span class="d-up" aria-label="target hit">↑</span>' : '')}</span><span class="num">${escapeHtml(x.desc)}</span></div>`).join('')}
+      </div>`;
+  }
+
+  // --- LINE CHART ---
+  // Single series. Tapping or focusing a point updates the readout above the plot,
+  // which stands in for a floating tooltip on touch screens.
+  const charts = {};
+
+  // marks: point indexes drawn gold (personal records)
+  // invert: lower values drawn higher (pace); fmt: how values are written
+  function lineChart(id, pts, { unit, goal, marks = [], invert = false, fmt = fmtNum } = {}) {
+    const W = 320, H = 150, L = 34, R = 10, T = 12, B = 22;
+    const ys = pts.map(p => p.y).concat(goal != null ? [goal] : []);
+    let lo = Math.min(...ys);
+    let hi = Math.max(...ys);
+    const pad = Math.max((hi - lo) * 0.15, unit === 'reps' ? 2 : (unit === '/km' ? 10 : 1));
+    lo = Math.max(0, lo - pad);
+    hi += pad;
+    const ts = pts.map(p => dateMs(p.date));
+    const t0 = Math.min(...ts), t1 = Math.max(...ts);
+    const xs = ts.map(t => t1 === t0 ? (L + W - R) / 2 : L + (t - t0) / (t1 - t0) * (W - L - R));
+    const y = (v) => T + (invert ? v - lo : hi - v) / (hi - lo) * (H - T - B);
+    charts[id] = { pts, unit, xs, marks, fmt };
+
+    const grid = [lo, (lo + hi) / 2, hi].map(v => `
+      <line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/>
+      <text class="axis" x="${L - 6}" y="${y(v) + 3.5}" text-anchor="end">${fmt(v)}</text>`).join('');
+    const goalLine = goal == null ? '' : `
+      <line class="goal" x1="${L}" x2="${W - R}" y1="${y(goal)}" y2="${y(goal)}"/>
+      <text class="axis" x="${W - R}" y="${y(goal) - 5}" text-anchor="end">Goal ${fmtNum(goal)}</text>`;
+    const n = pts.length;
+    const xLabels = `<text class="axis" x="${xs[0]}" y="${H - 6}" text-anchor="${n > 1 ? 'start' : 'middle'}">${shortDate(pts[0].date)}</text>`
+      + (n > 1 ? `<text class="axis" x="${xs[n - 1]}" y="${H - 6}" text-anchor="end">${shortDate(pts[n - 1].date)}</text>` : '');
+    const path = n > 1 ? `<path class="line" d="${pts.map((p, i) => `${i ? 'L' : 'M'}${xs[i].toFixed(1)},${y(p.y).toFixed(1)}`).join('')}"/>` : '';
+    const dots = pts.map((p, i) => `<circle class="pt${marks.includes(i) ? ' pr' : ''}" id="${id}-pt-${i}" cx="${xs[i]}" cy="${y(p.y)}" r="4"/>`).join('');
+    const hits = pts.map((p, i) => `<circle class="hit" cx="${xs[i]}" cy="${y(p.y)}" r="14" tabindex="0" role="button" aria-label="${shortDate(p.date)}: ${fmt(p.y)} ${unit}${marks.includes(i) ? ', personal record' : ''}" onclick="pickPoint('${id}', ${i})" onmouseenter="pickPoint('${id}', ${i})" onfocus="pickPoint('${id}', ${i})"/>`).join('');
+    return `
+      <div class="readout num" id="${id}-read" aria-live="polite"></div>
+      <svg class="chart" viewBox="0 0 ${W} ${H}" role="group" aria-label="${n} entries in ${unit}">
+        ${grid}${goalLine}${xLabels}
+        <line class="xhair" id="${id}-x" y1="${T}" y2="${H - B}"/>
+        ${path}${dots}${hits}
+      </svg>`;
+  }
+
+  function pickPoint(id, i) {
+    const c = charts[id];
+    const read = document.getElementById(`${id}-read`);
+    if (!c || !read) return;
+    read.innerHTML = `<span>${formatDisplayDate(c.pts[i].date)}${c.marks.includes(i) ? '<span class="pr-tag">PR</span>' : ''}</span><b>${c.fmt(c.pts[i].y)}${c.unit === '%' ? '%' : ` ${c.unit}`}</b>`;
+    const x = document.getElementById(`${id}-x`);
+    x.setAttribute('x1', c.xs[i]);
+    x.setAttribute('x2', c.xs[i]);
+    c.pts.forEach((_, j) => document.getElementById(`${id}-pt-${j}`).setAttribute('r', j === i ? 6 : 4));
+  }
+
+  // --- BODYWEIGHT ---
+  const GOAL_KG = 68.6;
+
+  // Seeded with the two scale readings from the 23 Nov body scan until you log your own
+  function getBodyweight() {
+    const list = safeRead(KEYS.bodyweight, null);
+    return Array.isArray(list) ? list : [{ date: '2026-08-25', kg: 59.9 }, { date: '2026-11-23', kg: 60.9 }];
+  }
+
+  function saveBodyweight(list) {
+    list.sort((a, b) => a.date.localeCompare(b.date));
+    localStorage.setItem(KEYS.bodyweight, JSON.stringify(list));
+  }
+
+  function weighInDue() {
+    const list = getBodyweight();
+    if (!list.length) return true;
+    const everyDays = getReminders().weigh.freq === 'weekly' ? 7 : 30;
+    return (dateMs(getDateKey()) - dateMs(list[list.length - 1].date)) / 86400000 >= everyDays;
+  }
+
+  function openWeighIn() {
+    histTab = 'body';
+    switchView('history');
+    toggleScanForm(true);
+  }
+
+  const BODY_METRICS = {
+    weight: { label: 'Weight', unit: 'kg' },
+    fat: { label: 'Body fat', unit: '%' },
+    muscle: { label: 'Muscle', unit: 'kg' }
+  };
+
+  // Weight, fat and muscle on one shared axis: each line is the change in kg since the
+  // first scan, with body fat turned into fat mass (weight × body fat %), so the lines
+  // show how each kilo of weight split. Colours are the first three categorical slots,
+  // validated as a set on the dark card; text stays in text colours.
+  const COMP_SERIES = [
+    { key: 'weight', label: 'Weight', color: '#3987e5', value: s => s.weight, show: s => `${fmtNum(s.weight)} kg` },
+    { key: 'fat', label: 'Fat', color: '#d95926', value: s => (s.fat != null ? s.weight * s.fat / 100 : null), show: s => `${fmtNum(s.fat)}%` },
+    { key: 'muscle', label: 'Muscle', color: '#199e70', value: s => s.muscle, show: s => `${fmtNum(s.muscle)} kg` }
+  ];
+
+  function compositionChart(scans) {
+    const base = scans[0];
+    const series = COMP_SERIES.map(c => {
+      const b = c.value(base);
+      const pts = b == null ? [] : scans.map(s => {
+        const v = c.value(s);
+        return v == null ? null : { date: s.date, y: v - b };
+      }).filter(Boolean);
+      return { ...c, pts };
+    }).filter(c => c.pts.length > 1);
+    if (!series.length) return '';
+
+    const W = 320, H = 170, L = 34, R = 78, T = 12, B = 22;
+    const ys = series.flatMap(c => c.pts.map(p => p.y)).concat([0]);
+    let lo = Math.min(...ys);
+    let hi = Math.max(...ys);
+    const pad = Math.max((hi - lo) * 0.15, 0.3);
+    lo -= pad;
+    hi += pad;
+    const dates = scans.map(s => s.date);
+    const t0 = dateMs(dates[0]);
+    const span = dateMs(dates[dates.length - 1]) - t0 || 1;
+    const x = (d) => L + (dateMs(d) - t0) / span * (W - L - R);
+    const y = (v) => T + (hi - v) / (hi - lo) * (H - T - B);
+    const xs = dates.map(x);
+    charts.comp = { scans, series, xs };
+
+    const sign = (v) => (Math.abs(v) < 0.05 ? '0' : `${v > 0 ? '+' : '−'}${fmtNum(Math.abs(v))}`);
+    const grid = [lo, 0, hi].map(v => `
+      <line class="${v === 0 ? 'zero' : 'grid'}" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/>
+      <text class="axis" x="${L - 6}" y="${y(v) + 3.5}" text-anchor="end">${sign(v)}</text>`).join('');
+    const xLabels = `<text class="axis" x="${xs[0]}" y="${H - 6}" text-anchor="start">${shortDate(dates[0])}</text>`
+      + `<text class="axis" x="${xs[xs.length - 1]}" y="${H - 6}" text-anchor="end">${shortDate(dates[dates.length - 1])}</text>`;
+    const lines = series.map((c, si) => `
+      <path class="line" style="stroke:${c.color}" d="${c.pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.date).toFixed(1)},${y(p.y).toFixed(1)}`).join('')}"/>
+      ${c.pts.map((p, i) => `<circle class="pt" style="fill:${c.color}" id="comp-pt-${si}-${dates.indexOf(p.date)}" cx="${x(p.date)}" cy="${y(p.y)}" r="4"/>`).join('')}`).join('');
+
+    // Direct labels at the line ends, nudged apart so close values don't overlap
+    const ends = series.map(c => ({ c, v: c.pts[c.pts.length - 1].y, ly: y(c.pts[c.pts.length - 1].y) })).sort((a, b) => a.ly - b.ly);
+    ends.forEach((e, i) => { if (i && e.ly - ends[i - 1].ly < 12) e.ly = ends[i - 1].ly + 12; });
+    const overflow = ends.length ? ends[ends.length - 1].ly - (H - B) : 0;
+    if (overflow > 0) ends.forEach(e => { e.ly -= overflow; });
+    const labels = ends.map(e => `
+      <line x1="${W - R + 6}" x2="${W - R + 14}" y1="${e.ly}" y2="${e.ly}" style="stroke:${e.c.color};stroke-width:3;stroke-linecap:round"/>
+      <text class="end-label" x="${W - R + 18}" y="${e.ly + 3.5}">${e.c.label} ${sign(e.v)}</text>`).join('');
+
+    // Tap targets: one full-height band per scan date
+    const bands = xs.map((cx, i) => {
+      const left = i ? (xs[i - 1] + cx) / 2 : L - 6;
+      const right = i < xs.length - 1 ? (cx + xs[i + 1]) / 2 : W - R + 4;
+      return `<rect class="band" x="${left}" y="${T}" width="${right - left}" height="${H - T - B}" tabindex="0" role="button" aria-label="Scan ${formatDisplayDate(dates[i])}" onclick="pickComp(${i})" onmouseenter="pickComp(${i})" onfocus="pickComp(${i})"/>`;
+    }).join('');
+
+    return `
+      <div class="legend comp-legend">${series.map(c => `<span><i style="background:${c.color}"></i>${c.label}</span>`).join('')}</div>
+      <div class="comp-read num" id="comp-read" aria-live="polite"></div>
+      <svg class="chart" viewBox="0 0 ${W} ${H}" role="group" aria-label="Change in weight, fat and muscle since ${formatDisplayDate(dates[0])}, in kilograms">
+        ${grid}${xLabels}
+        <line class="xhair" id="comp-x" y1="${T}" y2="${H - B}"/>
+        ${lines}${labels}${bands}
+      </svg>`;
+  }
+
+  function pickComp(i) {
+    const c = charts.comp;
+    const read = document.getElementById('comp-read');
+    if (!c || !read) return;
+    const s = c.scans[i];
+    read.innerHTML = `<span>${formatDisplayDate(s.date)}</span>` + c.series.map(se => {
+      const p = se.pts.find(pt => pt.date === s.date);
+      return p ? `<span class="rd"><i style="background:${se.color}"></i>${se.label} ${se.show(s)} <b class="${deltaClass(p.y)}">${signed(p.y, ' kg')}</b></span>` : '';
+    }).join('');
+    const xh = document.getElementById('comp-x');
+    xh.setAttribute('x1', c.xs[i]);
+    xh.setAttribute('x2', c.xs[i]);
+    c.series.forEach((_, si) => c.scans.forEach((__, j) => {
+      const dot = document.getElementById(`comp-pt-${si}-${j}`);
+      if (dot) dot.setAttribute('r', j === i ? 6 : 4);
+    }));
+  }
+
+  function renderBody() {
+    const el = document.getElementById('hist-body');
+    const scans = getScans();
+    const last = scans[scans.length - 1];
+    const prev = scans[scans.length - 2];
+    const unitOf = (m) => (BODY_METRICS[m].unit === '%' ? '%' : ` ${BODY_METRICS[m].unit}`);
+
+    // Headline: latest scan, with each measure's change since the scan before it
+    const stats = last ? Object.keys(BODY_METRICS).filter(k => last[k] != null).map(k => {
+      const diff = prev && prev[k] != null ? last[k] - prev[k] : 0;
+      return `<div><dt>${BODY_METRICS[k].label}</dt><dd>${fmtNum(last[k])}${unitOf(k)}${deltaClass(diff) ? `<small class="${deltaClass(diff)}">${signed(diff)}</small>` : ''}</dd></div>`;
+    }).join('') : '';
+
+    const chart = scans.length > 1 ? compositionChart(scans) : '';
+    let below = 'Log a body scan once a month, before eating.';
+    if (chart) {
+      const months = (dateMs(last.date) - dateMs(scans[0].date)) / (30.44 * 86400000);
+      below = `${compositionText(scans[0], last)}`
+        + (months >= 1 ? ` · weight about ${signedHtml((last.weight - scans[0].weight) / months, ' kg')} a month` : '')
+        + '<br>Fat is fat mass (weight × body fat %), so all three lines are in kg.';
+    } else if (last) {
+      below = 'Log another body scan to see how your weight splits into muscle and fat over time.';
+    }
+
+    el.innerHTML = `
+      <div class="card">
+        <div class="eyebrow">Body trends${last ? ` · ${shortDate(last.date)}` : ''}</div>
+        ${stats ? `<dl class="facts num" style="grid-template-columns:repeat(3, 1fr);margin:12px 0 0">${stats}</dl>` : ''}
+        ${chart ? `<h3 class="chart-title">Change since ${shortDate(scans[0].date)}</h3>${chart}` : ''}
+        <p class="sub num" style="margin:10px 0 0">${below}</p>
+      </div>
+      ${scanSectionHtml()}`;
+    if (chart) pickComp(scans.length - 1);
+  }
+
+  // --- BODY SCANS (numbers copied from the smart-scale app) ---
+  const SCAN_FIELDS = [
+    { key: 'weight', label: 'Weight', unit: 'kg', step: '0.1' },
+    { key: 'fat', label: 'Body fat', unit: '%', step: '0.1' },
+    { key: 'skm', label: 'Skeletal muscle', unit: 'kg', step: '0.1' },
+    { key: 'muscle', label: 'Muscle mass', unit: 'kg', step: '0.1' },
+    { key: 'water', label: 'Body water', unit: '%', step: '0.1' },
+    { key: 'visceral', label: 'Visceral fat', unit: '', step: '0.5' },
+    { key: 'bmr', label: 'Resting burn', unit: 'kcal', step: '1' }
+  ];
+  let scanFormOpen = false;
+  let scanImage = null; // in-memory copy of the screenshot picked in the form
+
+  // Seeded with the 23 Nov scan until you log your own
+  function getScans() {
+    const list = safeRead(KEYS.scans, null);
+    return Array.isArray(list) ? list : [{ date: '2026-11-23', weight: 60.9, fat: 10.0, skm: 29.8, muscle: 51.8, water: 59.4, visceral: 1.5, bmr: 1546 }];
+  }
+
+  function saveScans(list) {
+    list.sort((a, b) => a.date.localeCompare(b.date));
+    localStorage.setItem(KEYS.scans, JSON.stringify(list));
+  }
+
+  const signed = (v, unit = '') => `${v >= 0 ? '+' : '−'}${fmtNum(Math.abs(v))}${unit}`;
+  // Changes too small to show at one decimal count as unchanged and stay uncoloured
+  const deltaClass = (v) => (Math.abs(v) < 0.05 ? '' : (v > 0 ? 'd-up' : 'd-down'));
+  const signedHtml = (v, unit = '') => `<span class="${deltaClass(v)}">${signed(v, unit)}</span>`;
+  const scanValue = (f, v) => `${f.key === 'bmr' ? Math.round(v).toLocaleString() : fmtNum(v)}${f.unit === '%' ? '%' : f.unit ? ` ${f.unit}` : ''}`;
+
+  // Splits a weight change into lean and fat using each scan's body-fat %
+  function compositionChange(a, b) {
+    if (a.fat == null || b.fat == null) return null;
+    const fatA = a.weight * a.fat / 100;
+    const fatB = b.weight * b.fat / 100;
+    return { total: b.weight - a.weight, lean: (b.weight - fatB) - (a.weight - fatA), fat: fatB - fatA };
+  }
+
+  function compositionText(a, b) {
+    const c = compositionChange(a, b);
+    if (!c) return `${signedHtml(b.weight - a.weight, ' kg')} since ${shortDate(a.date)}`;
+    return `${signedHtml(c.total, ' kg')} since ${shortDate(a.date)}: ${signedHtml(c.lean, ' kg')} lean, ${signedHtml(c.fat, ' kg')} fat`;
+  }
+
+  function scanSectionHtml() {
+    const scans = getScans();
+    const last = scans[scans.length - 1];
+    const prev = scans[scans.length - 2];
+
+    if (scanFormOpen) {
+      const today = getDateKey();
+      return `
+        <div class="card">
+          <h2>New body scan</h2>
+          <p class="sub">Copy the numbers from your scale app. Only weight is required.</p>
+          <div class="scan-grid">
+            <label>Date<input type="date" id="scan-date" value="${today}" max="${today}"></label>
+            ${SCAN_FIELDS.map(f => `<label>${f.label}${f.unit ? ` (${f.unit})` : ''}<input type="number" inputmode="decimal" step="${f.step}" min="0" id="scan-${f.key}" placeholder="${last && last[f.key] != null ? `${last[f.key]}…` : ''}" autocomplete="off"></label>`).join('')}
+            <label class="full">Screenshot (kept on this device)<input type="file" id="scan-img" accept="image/*" onchange="pickScanImage(this)"></label>
+            <button class="btn sec full" id="scan-read-btn" onclick="readScanScreenshot()">Read Screenshot</button>
+            <p class="read-status" id="scan-read-status" aria-live="polite">${getGeminiKey() ? 'Pick a screenshot and the numbers fill in by themselves.' : 'Add a Gemini key in Settings to fill these in from a screenshot.'}</p>
+          </div>
+          <div class="row2" style="margin-top:14px">
+            <button class="btn sec" onclick="toggleScanForm(false)">Cancel</button>
+            <button class="btn" onclick="saveScan()">Save Scan</button>
+          </div>
+        </div>`;
+    }
+
+    if (!last) {
+      return `
+        <div class="card">
+          <h2>Body scan</h2>
+          <p class="sub">Log your smart-scale numbers once a month to see whether you're gaining muscle or fat.</p>
+          <button class="btn sec" onclick="toggleScanForm(true)">Log Body Scan</button>
+        </div>`;
+    }
+
+    return `
+      <div class="card">
+        <div class="eyebrow">More from your ${shortDate(last.date)} scan</div>
+        <dl class="facts num" style="margin:12px 0 14px">
+          ${SCAN_FIELDS.filter(f => !BODY_METRICS[f.key] && last[f.key] != null).map(f => {
+            const diff = prev && prev[f.key] != null ? last[f.key] - prev[f.key] : 0;
+            return `<div><dt>${f.label}</dt><dd>${scanValue(f, last[f.key])}${Math.abs(diff) >= 0.05 ? `<small class="${deltaClass(diff)}">${signed(diff)}</small>` : ''}</dd></div>`;
+          }).join('')}
+        </dl>
+        <button class="btn sec" onclick="toggleScanForm(true)">Log Body Scan</button>
+      </div>
+      <div class="card">
+        <h2>Scans</h2>
+        ${[...scans].reverse().map(s => `
+          <div class="log-item">
+            <span>${formatDisplayDate(s.date)}${s.hasImg ? ` <button class="link" style="padding:0 4px" onclick="viewScanImage('${s.date}')">Screenshot</button>` : ''}</span>
+            <span class="num">${fmtNum(s.weight)} kg${s.fat != null ? ` · ${fmtNum(s.fat)}%` : ''}<button class="x-btn" onclick="removeScan('${s.date}')" aria-label="Remove scan from ${formatDisplayDate(s.date)}">✕</button></span>
+          </div>`).join('')}
+      </div>`;
+  }
+
+  // Phones can withdraw access to a picked file after the first read (photo pickers,
+  // cloud folders), so copy it into memory at once and use the copy from then on
+  async function pickScanImage(input) {
+    scanImage = null;
+    const file = input.files[0];
+    if (!file) return;
+    try {
+      scanImage = new Blob([await file.arrayBuffer()], { type: file.type || 'image/png' });
+    } catch (err) {
+      const status = document.getElementById('scan-read-status');
+      status.textContent = `Could not open that image (${err.name || 'read error'}). If it's in a cloud folder, save it to the phone first, then pick it again.`;
+      status.className = 'read-status err';
+      return;
+    }
+    if (getGeminiKey()) readScanScreenshot();
+  }
+
+  function toggleScanForm(open) {
+    scanFormOpen = open;
+    scanImage = null;
+    renderBody();
+    if (open) {
+      const first = document.getElementById('scan-weight');
+      first.scrollIntoView({ block: 'center' });
+    }
+  }
+
+  async function saveScan() {
+    const num = (k) => {
+      const v = parseFloat(document.getElementById(`scan-${k}`).value);
+      return isNaN(v) ? null : v;
+    };
+    const date = document.getElementById('scan-date').value || getDateKey();
+    const scan = { date };
+    SCAN_FIELDS.forEach(f => { scan[f.key] = num(f.key); });
+    if (!(scan.weight >= 30 && scan.weight <= 200)) {
+      document.getElementById('scan-weight').focus();
+      return;
+    }
+
+    const existing = getScans().find(s => s.date === date);
+    if (scanImage) {
+      try {
+        await putScanImage(date, scanImage);
+        scan.hasImg = true;
+      } catch (_) {
+        alert('The screenshot could not be stored on this device. The numbers were saved.');
+      }
+    } else if (existing && existing.hasImg) {
+      scan.hasImg = true;
+    }
+
+    saveScans(getScans().filter(s => s.date !== date).concat(scan));
+    // A scan is also a weigh-in, so the weight chart stays in step
+    saveBodyweight(getBodyweight().filter(e => e.date !== date).concat({ date, kg: Math.round(scan.weight * 10) / 10 }));
+    scanFormOpen = false;
+    scanImage = null;
+    renderBody();
+  }
+
+  async function removeScan(date) {
+    if (!confirm(`Remove the ${formatDisplayDate(date)} body scan?`)) return;
+    saveScans(getScans().filter(s => s.date !== date));
+    saveBodyweight(getBodyweight().filter(e => e.date !== date));
+    try { await deleteScanImage(date); } catch (_) {}
+    renderBody();
+  }
+
+  // Screenshots are too big for localStorage, so they live in IndexedDB keyed by scan date
+  function scanDb() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('iron-protocol', 1);
+      req.onupgradeneeded = () => req.result.createObjectStore('scanImages');
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  async function scanStore(mode, fn) {
+    const db = await scanDb();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('scanImages', mode);
+      const req = fn(tx.objectStore('scanImages'));
+      tx.oncomplete = () => { db.close(); resolve(req.result); };
+      tx.onerror = () => { db.close(); reject(tx.error); };
+    });
+  }
+
+  const putScanImage = (date, blob) => scanStore('readwrite', s => s.put(blob, date));
+  const getScanImage = (date) => scanStore('readonly', s => s.get(date));
+  const deleteScanImage = (date) => scanStore('readwrite', s => s.delete(date));
+
+  async function viewScanImage(date) {
+    let blob = null;
+    try { blob = await getScanImage(date); } catch (_) {}
+    if (!blob) {
+      alert('That screenshot is no longer on this device.');
+      return;
+    }
+    const viewer = document.getElementById('viewer');
+    const url = URL.createObjectURL(blob);
+    viewer.innerHTML = `
+      <div class="ss-inner">
+        <div class="ss-top"><button class="link" style="justify-self:start" onclick="closeViewer()">✕ Close</button><span>${formatDisplayDate(date)}</span><span></span></div>
+        <img src="${url}" alt="Scale screenshot from ${formatDisplayDate(date)}" style="width:100%;height:auto;border-radius:12px;margin-top:8px">
+      </div>`;
+    viewer.dataset.url = url;
+    viewer.hidden = false;
+    document.body.classList.add('in-session');
+  }
+
+  function closeViewer() {
+    const viewer = document.getElementById('viewer');
+    if (viewer.dataset.url) URL.revokeObjectURL(viewer.dataset.url);
+    viewer.innerHTML = '';
+    viewer.hidden = true;
+    document.body.classList.remove('in-session');
+  }
+
+
+  // --- SCREENSHOT READER (Gemini) ---
+  // The key lives only in this browser's storage: never in the file, never in backups
+  const GEMINI_DEFAULT_MODEL = 'gemini-3.8-flash';
+  // Other stable Flash models, tried in order when the chosen one is overloaded
+  const GEMINI_FALLBACK_MODELS = ['gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+  const getGeminiKey = () => localStorage.getItem(KEYS.geminiKey) || '';
+  const getGeminiModel = () => localStorage.getItem(KEYS.geminiModel) || GEMINI_DEFAULT_MODEL;
+
+  function fillGeminiSettings() {
+    const key = getGeminiKey();
+    document.getElementById('gem-key').value = '';
+    document.getElementById('gem-model').value = getGeminiModel();
+    document.getElementById('gem-status').textContent = key ? `Key saved on this device (ends in ${key.slice(-4)}).` : 'No key saved.';
+  }
+
+  function saveGeminiSettings() {
+    const key = document.getElementById('gem-key').value.trim();
+    const model = document.getElementById('gem-model').value.trim();
+    if (key) localStorage.setItem(KEYS.geminiKey, key);
+    if (model && model !== GEMINI_DEFAULT_MODEL) localStorage.setItem(KEYS.geminiModel, model);
+    else localStorage.removeItem(KEYS.geminiModel);
+    fillGeminiSettings();
+  }
+
+  function removeGeminiKey() {
+    if (!getGeminiKey() || !confirm('Remove the Gemini key from this device?')) return;
+    localStorage.removeItem(KEYS.geminiKey);
+    fillGeminiSettings();
+  }
+
+  const SCAN_PROMPT = `This is a screenshot from a smart-scale app. Read these values exactly as shown. Use null for anything not shown.
+- date: the measurement date, as YYYY-MM-DD
+- weight: body weight in kg
+- fat: body fat percentage (the "Fat(%)" row, not body fat weight in kg)
+- skm: skeletal muscle weight in kg (not the skeletal muscle percentage)
+- muscle: muscle weight in kg (not "Muscle(%)")
+- water: body water percentage (not water weight in kg)
+- visceral: visceral fat level
+- bmr: metabolism / basal metabolic rate in kcal
+If the app shows pounds, convert them to kg.`;
+
+  // Anything outside these is treated as a misread and left for you to type
+  const SCAN_LIMITS = { weight: [30, 200], fat: [2, 60], skm: [10, 60], muscle: [20, 120], water: [30, 80], visceral: [0, 30], bmr: [800, 4000] };
+
+  async function extractScanValues(image, key, onProgress = () => {}) {
+    const data = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(',')[1]);
+      reader.onerror = () => reject(new Error(`Could not open that image (${(reader.error && reader.error.name) || 'read error'}). Pick it again.`));
+      reader.readAsDataURL(image);
+    });
+    const num = { type: ['number', 'null'] };
+    const body = {
+      contents: [{
+        role: 'user',
+        parts: [
+          { inlineData: { mimeType: image.type || 'image/png', data } },
+          { text: SCAN_PROMPT }
+        ]
+      }],
+      generationConfig: {
+        responseMimeType: 'application/json',
+        responseJsonSchema: {
+          type: 'object',
+          properties: {
+            date: { type: ['string', 'null'], description: 'Measurement date as YYYY-MM-DD' },
+            weight: num, fat: num, skm: num, muscle: num, water: num, visceral: num, bmr: num
+          },
+          required: ['date', 'weight', 'fat', 'skm', 'muscle', 'water', 'visceral', 'bmr']
+        }
+      }
+    };
+
+    const json = await geminiGenerate(body, key, onProgress);
+
+    const cand = json.candidates && json.candidates[0];
+    const text = cand && cand.content && Array.isArray(cand.content.parts) ? cand.content.parts.map(p => p.text || '').join('') : '';
+    if (!text) {
+      const blocked = json.promptFeedback && json.promptFeedback.blockReason;
+      throw new Error(blocked ? `Gemini declined the image (${blocked}).` : 'Gemini returned no answer. Type the numbers in instead.');
+    }
+    try {
+      return JSON.parse(text);
+    } catch (_) {
+      throw new Error('Gemini returned something unreadable. Try again, or type the numbers in.');
+    }
+  }
+
+  // One generateContent call shared by the screenshot reader and the monthly review.
+  // Busy or overloaded models (429 / 5xx) get a second try after a pause, then the
+  // next model in line takes over; key and request errors stop straight away.
+  async function geminiGenerate(body, key, onProgress = () => {}) {
+    const chosen = getGeminiModel();
+    const models = [chosen, ...GEMINI_FALLBACK_MODELS.filter(m => m !== chosen)];
+    let json = null;
+    let lastBusy = '';
+    for (const model of models) {
+      for (let attempt = 0; attempt < 2 && !json; attempt++) {
+        if (attempt) {
+          onProgress(`Gemini is busy, trying again…`);
+          await new Promise(r => setTimeout(r, 4000));
+        } else if (model !== chosen) {
+          onProgress(`Gemini is busy, trying ${model}…`);
+        }
+        let res;
+        try {
+          res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
+            body: JSON.stringify(body)
+          });
+        } catch (_) {
+          throw new Error('Could not reach Gemini. Check your connection and try again.');
+        }
+        const out = await res.json().catch(() => ({}));
+        if (res.ok) {
+          json = out;
+          break;
+        }
+        const msg = (out.error && out.error.message) || `HTTP ${res.status}`;
+        if (res.status === 401 || res.status === 403 || /api key/i.test(msg)) throw new Error(`Gemini rejected the key: ${msg}`);
+        if (res.status === 404) {
+          if (model === chosen) throw new Error(`Model "${model}" wasn't found. Change it in Settings.`);
+          break; // a retired fallback: move on to the next one
+        }
+        if (res.status === 429 || res.status >= 500) {
+          lastBusy = msg;
+          continue;
+        }
+        throw new Error(`Gemini error: ${msg}`);
+      }
+      if (json) break;
+    }
+    if (!json) {
+      throw new Error(`Gemini is busy right now (${lastBusy}). Try again in a few minutes.`);
+    }
+    return json;
+  }
+
+  async function readScanScreenshot() {
+    const status = document.getElementById('scan-read-status');
+    const btn = document.getElementById('scan-read-btn');
+    const say = (text, cls = '') => { status.textContent = text; status.className = `read-status ${cls}`; };
+    const key = getGeminiKey();
+    if (!key) return say('Add your Gemini key in Settings first.', 'err');
+    if (!scanImage) return say('Choose the screenshot first.', 'err');
+    if (!navigator.onLine) return say('No internet connection. Type the numbers in instead.', 'err');
+
+    btn.disabled = true;
+    say('Reading screenshot…');
+    try {
+      const values = await extractScanValues(scanImage, key, (text) => say(text));
+      let filled = 0;
+      SCAN_FIELDS.forEach(f => {
+        const v = values[f.key];
+        const [lo, hi] = SCAN_LIMITS[f.key];
+        if (typeof v === 'number' && v >= lo && v <= hi) {
+          document.getElementById(`scan-${f.key}`).value = v;
+          filled++;
+        }
+      });
+      if (/^\d{4}-\d{2}-\d{2}$/.test(values.date || '') && values.date <= getDateKey()) {
+        document.getElementById('scan-date').value = values.date;
+      }
+      if (filled) say(`Filled ${filled} of ${SCAN_FIELDS.length} numbers. Check them, then save.`, 'ok');
+      else say('No numbers found in that image. Type them in instead.', 'err');
+    } catch (err) {
+      say(err.message || 'Could not read the screenshot. Type the numbers in instead.', 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
+  // --- MONTHLY REPORT ---
+  let reportMonth = null; // 'YYYY-MM'
+
+  // Early in a month (when the reminder fires) the report opens on the month just finished
+  function defaultReportMonth() {
+    const d = new Date();
+    if (d.getDate() <= 3) d.setMonth(d.getMonth() - 1, 1);
+    return getDateKey(d).slice(0, 7);
+  }
+
+  function shiftReportMonth(n) {
+    const [y, m] = reportMonth.split('-').map(Number);
+    reportMonth = getDateKey(new Date(y, m - 1 + n, 1)).slice(0, 7);
+    renderReport();
+  }
+
+  // Everything the report shows (and the AI review reads) for one month
+  function monthStats(month) {
+    const [y, m] = month.split('-').map(Number);
+    const first = new Date(y, m - 1, 1);
+    const last = new Date(y, m, 0);
+    const firstKey = getDateKey(first);
+    const lastKey = getDateKey(last);
+    const todayKey = getDateKey();
+    const archive = getArchive();
+    const st = {
+      month, firstKey, lastKey,
+      label: first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }),
+      planned: 0, trained: 0, complete: 0, walks: 0, elapsed: 0, hits: 0, deloadFrom: null,
+      sessions: 0, minutes: 0, plannedMinutes: 0, readiness: []
+    };
+
+    // Day-by-day counts up to today; planned lift days follow the weekday plan
+    const startMs = dateMs(programStart());
+    for (const d = new Date(first); d <= last && getDateKey(d) <= todayKey; d.setDate(d.getDate() + 1)) {
+      const k = getDateKey(d);
+      const rec = archive[k];
+      const items = rec && Array.isArray(rec.items) ? rec.items : [];
+      const plan = rawSchedule[days[d.getDay()]];
+      st.elapsed++;
+      if (plan.type === 'lift') st.planned++;
+      if (items.some(it => it.mode !== 'stretch')) st.trained++; // mobility holds are not lift days
+      if (items.length && items.length >= (rec.expected || items.length)) st.complete++;
+      if (rec && rec.walk) st.walks++;
+      st.hits += items.filter(it => it.pr).length;
+      if (rec && rec.minutes) {
+        ['am', 'pm'].forEach(b => {
+          if (!rec.minutes[b]) return;
+          st.sessions++;
+          st.minutes += rec.minutes[b];
+          st.plannedMinutes += plan[b].estMins || 0;
+        });
+      }
+      if (rec && rec.readiness) st.readiness.push(rec.readiness);
+      const week = Math.floor(Math.round((dateMs(k) - startMs) / 86400000) / 7);
+      if (!st.deloadFrom && week >= 0 && week % DELOAD_EVERY === DELOAD_EVERY - 1) st.deloadFrom = k;
+    }
+
+    st.records = personalRecords().list.filter(r => r.date >= firstKey && r.date <= lastKey);
+    st.runs = runList().filter(r => r.date >= firstKey && r.date <= lastKey);
+
+    // Each lift: last value before this month (or its first this month) against its last this month
+    st.lifts = liftSeries().map(s => {
+      const inMonth = s.points.filter(p => p.date >= firstKey && p.date <= lastKey);
+      if (!inMonth.length) return null;
+      const before = s.points.filter(p => p.date < firstKey).pop();
+      const from = (before || inMonth[0]).y;
+      const to = inMonth[inMonth.length - 1].y;
+      return { name: s.name, unit: s.unit, from, to, delta: to - from };
+    }).filter(Boolean).sort((a, b) => b.delta - a.delta || a.name.localeCompare(b.name));
+
+    const bw = getBodyweight();
+    st.bwEnd = bw.filter(e => e.date <= lastKey && e.date >= firstKey).pop();
+    st.bwStart = bw.filter(e => e.date < firstKey).pop() || bw.find(e => e.date >= firstKey);
+    const scans = getScans();
+    st.scanEnd = scans.filter(s => s.date >= firstKey && s.date <= lastKey).pop();
+    st.scanStart = scans.filter(s => s.date < firstKey).pop() || scans.find(s => s.date >= firstKey);
+    return st;
+  }
+
+  const average = (arr) => (arr.length ? Math.round(arr.reduce((a, b) => a + b, 0) / arr.length * 10) / 10 : null);
+
+  function renderReport() {
+    if (!reportMonth) reportMonth = defaultReportMonth();
+    const el = document.getElementById('hist-report');
+    const st = monthStats(reportMonth);
+    const isCurrentOrLater = reportMonth >= getDateKey().slice(0, 7);
+
+    const nav = `
+      <div class="month-nav">
+        <button onclick="shiftReportMonth(-1)" aria-label="Previous month">‹</button>
+        <h2>${st.label}</h2>
+        <button onclick="shiftReportMonth(1)" aria-label="Next month" ${isCurrentOrLater ? 'disabled' : ''}>›</button>
+      </div>`;
+
+    if (!st.elapsed || (!st.trained && !st.walks && !st.runs.length && !st.bwEnd && !st.scanEnd && !st.readiness.length)) {
+      el.innerHTML = `${nav}<div class="card"><p class="sub" style="margin:0">Nothing logged in ${st.label}${st.elapsed ? ' yet' : ''}.</p></div>`;
+      return;
+    }
+
+    const arrow = (d) => d > 0 ? ' ↑' : (d < 0 ? ' ↓' : '');
+    const avgMin = st.sessions ? Math.round(st.minutes / st.sessions) : null;
+    const avgPlanned = st.sessions ? Math.round(st.plannedMinutes / st.sessions) : null;
+    const avgReady = average(st.readiness.map(r => r.score));
+    const lighter = st.readiness.filter(r => r.light).length;
+
+    let bodyHtml = '';
+    if (st.bwEnd) {
+      const change = st.bwStart && st.bwStart.date !== st.bwEnd.date ? st.bwEnd.kg - st.bwStart.kg : null;
+      bodyHtml = `
+        <div class="card">
+          <h2>Bodyweight</h2>
+          <div class="hero num">${fmtNum(st.bwEnd.kg)}<small>kg</small></div>
+          <p class="sub num" style="margin:2px 0 0">${change !== null ? `${signedHtml(change, ' kg')} since ${shortDate(st.bwStart.date)}` : `Weighed ${shortDate(st.bwEnd.date)}`}</p>
+        </div>`;
+    }
+
+    // Body composition: the month's last scan against the one before the month began
+    if (st.scanEnd) {
+      const from = st.scanStart && st.scanStart.date !== st.scanEnd.date ? st.scanStart : null;
+      const rows = SCAN_FIELDS.filter(f => f.key !== 'weight' && st.scanEnd[f.key] != null).map(f => {
+        const before = from && from[f.key] != null ? from[f.key] : null;
+        const diff = before !== null ? st.scanEnd[f.key] - before : 0;
+        const value = deltaClass(diff)
+          ? `<span class="${deltaClass(diff)}">${scanValue(f, before)} → ${scanValue(f, st.scanEnd[f.key])} (${signed(diff)})</span>`
+          : scanValue(f, st.scanEnd[f.key]);
+        return `<div class="log-item"><span>${f.label}</span><span class="num">${value}</span></div>`;
+      }).join('');
+      bodyHtml += `
+        <div class="card">
+          <h2>Body composition</h2>
+          <p class="sub num" style="margin:0 0 4px">${from ? compositionText(from, st.scanEnd) : `Scan on ${shortDate(st.scanEnd.date)}`}</p>
+          ${rows}
+        </div>`;
+    }
+
+    const recordsHtml = st.records.length ? `
+      <div class="card">
+        <h2>Personal records</h2>
+        ${st.records.map(r => `<div class="log-item"><span>${escapeHtml(r.name)}<span class="pr-tag">PR</span></span><span class="num">${shortDate(r.date)} · ${recordText(r)}</span></div>`).join('')}
+      </div>` : '';
+
+    const key = getGeminiKey();
+    const review = getReviews()[st.month];
+    const reviewHtml = `
+      <div class="card">
+        <h2>AI review</h2>
+        ${review
+          ? `<div class="review">${formatReview(review.text)}</div><p class="sub" style="margin:10px 0 0">Written ${formatDisplayDate(review.at.slice(0, 10))} by Gemini</p>`
+          : `<p class="sub">${key ? 'Gemini reads this month’s numbers (no photos) and writes a short review with changes for next month.' : 'Add a Gemini key in Settings to get a short review of this month.'}</p>`}
+        <p class="read-status" id="review-status" aria-live="polite"></p>
+        ${key ? `<button class="btn sec" id="review-btn" onclick="runReview()">${review ? 'Refresh Review' : 'Get AI Review'}</button>` : ''}
+      </div>`;
+
+    el.innerHTML = `${nav}
+      <div class="card">
+        <dl class="facts num" style="margin:0">
+          <div><dt>Lift days</dt><dd>${st.trained} / ${st.planned}</dd></div>
+          <div><dt>Full days</dt><dd>${st.complete}</dd></div>
+          <div><dt>Walks</dt><dd>${st.walks} / ${st.elapsed}</dd></div>
+          <div><dt>PRs</dt><dd${st.records.length ? ' style="color:var(--gold)"' : ''}>${st.records.length}</dd></div>
+          <div><dt>Targets hit</dt><dd>${st.hits}</dd></div>
+          <div><dt>Avg session</dt><dd>${avgMin !== null ? `${avgMin} min<small>of ${avgPlanned}</small>` : '–'}</dd></div>
+          <div><dt>Readiness</dt><dd>${avgReady !== null ? `${avgReady}/9<small>${st.readiness.length} day${st.readiness.length === 1 ? '' : 's'}</small>` : '–'}</dd></div>
+          <div><dt>Went lighter</dt><dd>${lighter}</dd></div>
+          <div><dt>Runs</dt><dd>${st.runs.length}${st.runs.length ? `<small>${fmtNum(st.runs.reduce((n, r) => n + r.km, 0))} km</small>` : ''}</dd></div>
+          <div><dt>Best pace</dt><dd>${st.runs.length ? `${fmtClock(Math.min(...st.runs.map(runPaceSecs)))}<small>/km</small>` : '–'}</dd></div>
+        </dl>
+        ${st.deloadFrom ? `<p class="sub" style="margin:12px 0 0">Lighter week from ${shortDate(st.deloadFrom)}</p>` : ''}
+      </div>
+      ${reviewHtml}
+      ${recordsHtml}
+      ${bodyHtml}
+      <div class="card">
+        <h2>Lifts</h2>
+        ${st.lifts.length
+          ? st.lifts.map(l => `<div class="log-item"><span>${escapeHtml(l.name)}</span><span class="num">${l.from === l.to ? `${fmtNum(l.to)} ${l.unit}` : `<span class="${deltaClass(l.delta)}">${fmtNum(l.from)} → ${fmtNum(l.to)} ${l.unit}${arrow(l.delta)}</span>`}</span></div>`).join('')
+          : '<p class="sub" style="margin:0">No lifts logged this month.</p>'}
+      </div>`;
+  }
+
+  // --- AI MONTHLY REVIEW (Gemini) ---
+  // Only numbers are sent, never photos or screenshots. Reviews are kept per month.
+  const getReviews = () => safeRead(KEYS.reviews, {}) || {};
+
+  // Bullet lines ("- " / "* ") become a list; **bold** markers are dropped
+  function formatReview(text) {
+    const lines = String(text).split('\n').map(l => l.trim()).filter(Boolean);
+    let html = '';
+    let inList = false;
+    lines.forEach(l => {
+      const bullet = /^[-*•]\s+/.test(l);
+      const body = escapeHtml(l.replace(/^[-*•]\s+/, '').replace(/\*\*/g, ''));
+      if (bullet && !inList) { html += '<ul>'; inList = true; }
+      if (!bullet && inList) { html += '</ul>'; inList = false; }
+      html += bullet ? `<li>${body}</li>` : `<p>${body}</p>`;
+    });
+    return html + (inList ? '</ul>' : '');
+  }
+
+  function reviewPayload(st) {
+    const r = st.readiness;
+    const answer = (key) => average(r.map(x => x[key]));
+    const scanOut = (s) => (s ? Object.fromEntries(SCAN_FIELDS.filter(f => s[f.key] != null).map(f => [`${f.label}${f.unit ? ` (${f.unit})` : ''}`, s[f.key]]).concat([['date', s.date]])) : null);
+    return {
+      month: st.label,
+      daysSoFar: st.elapsed,
+      goal: `steady lean muscle gain toward about ${GOAL_KG} kg bodyweight`,
+      dailyTargets: { calories: '2,600–2,850 kcal', protein: '100–125 g', sleep: '7–9 h', walk: '5 km' },
+      training: {
+        liftDays: `${st.trained} of ${st.planned} planned`,
+        fullDaysCompleted: st.complete,
+        walks: `${st.walks} of ${st.elapsed} days (Saturdays are runs instead)`,
+        runs: st.runs.length ? st.runs.map(r => `${r.date}: ${fmtNum(r.km)} km in ${fmtClock(r.secs)} (${fmtPace(runPaceSecs(r))})`) : 'none logged',
+        targetsHitForHeavierWeight: st.hits,
+        personalRecords: st.records.map(x => `${x.name}: ${recordText(x)} (${x.date})`),
+        lighterWeekStarted: st.deloadFrom,
+        averageSessionMinutes: st.sessions ? Math.round(st.minutes / st.sessions) : null,
+        averagePlannedMinutes: st.sessions ? Math.round(st.plannedMinutes / st.sessions) : null
+      },
+      readiness: r.length ? {
+        daysChecked: r.length,
+        averageScoreOutOf9: average(r.map(x => x.score)),
+        averageSleep_1poor_3good: answer('sleep'),
+        averageSoreness_1verySore_3fresh: answer('soreness'),
+        averageEnergy_1low_3high: answer('energy'),
+        sessionsTakenLighter: r.filter(x => x.light).length
+      } : 'not recorded',
+      lifts: st.lifts.map(l => ({ name: l.name, from: l.from, to: l.to, unit: l.unit })),
+      bodyweight: st.bwEnd ? { start: st.bwStart, end: st.bwEnd } : 'not recorded',
+      bodyScan: st.scanEnd ? { previous: scanOut(st.scanStart && st.scanStart.date !== st.scanEnd.date ? st.scanStart : null), latest: scanOut(st.scanEnd) } : 'not recorded'
+    };
+  }
+
+  const REVIEW_PROMPT = `You are a strength coach reviewing one month of data from a home-gym lifter (40 kg plate kit, five lifting days and two mobility days a week, morning and evening sessions, a daily 5 km walk). Their goal is steady lean muscle gain.
+Write the review in plain, encouraging language, under 120 words, as 4 or 5 bullet points that each start with "- ":
+1. what went well; 2. what held progress back; 3–4. specific changes for next month (training, food, sleep or recovery); 5. the single top priority.
+Base every point on the numbers below and say when something wasn't recorded. No medical advice.
+DATA:
+`;
+
+  async function runReview() {
+    const st = monthStats(reportMonth);
+    const status = document.getElementById('review-status');
+    const btn = document.getElementById('review-btn');
+    const say = (text, cls = '') => { status.textContent = text; status.className = `read-status ${cls}`; };
+    if (!navigator.onLine) return say('No internet connection. Try again when you’re online.', 'err');
+    btn.disabled = true;
+    say('Writing your review…');
+    try {
+      const json = await geminiGenerate({
+        contents: [{ role: 'user', parts: [{ text: REVIEW_PROMPT + JSON.stringify(reviewPayload(st), null, 1) }] }]
+      }, getGeminiKey(), say);
+      const cand = json.candidates && json.candidates[0];
+      const text = cand && cand.content && Array.isArray(cand.content.parts) ? cand.content.parts.map(p => p.text || '').join('').trim() : '';
+      if (!text) throw new Error('Gemini returned no review. Try again.');
+      const reviews = getReviews();
+      reviews[st.month] = { text, at: new Date().toISOString() };
+      localStorage.setItem(KEYS.reviews, JSON.stringify(reviews));
+      renderReport();
+    } catch (err) {
+      say(err.message || 'Could not get a review. Try again later.', 'err');
+      btn.disabled = false;
+    }
+  }
+
+  // --- CALENDAR REMINDERS ---
+  // Delivered as an .ics file so the phone's own calendar raises the alerts, even with the app closed
+  const REMINDER_DEFAULTS = {
+    am: { on: true, time: '07:00' },
+    pm: { on: true, time: '18:00' },
+    weigh: { on: true, time: '07:30', freq: 'monthly' },
+    report: { on: true, time: '19:00' }
+  };
+
+  function getReminders() {
+    const saved = safeRead(KEYS.reminders, {}) || {};
+    const r = {};
+    Object.keys(REMINDER_DEFAULTS).forEach(k => { r[k] = { ...REMINDER_DEFAULTS[k], ...(saved[k] || {}) }; });
+    return r;
+  }
+
+  function fillReminders() {
+    const r = getReminders();
+    Object.keys(r).forEach(k => {
+      document.getElementById(`rem-${k}-on`).checked = r[k].on;
+      document.getElementById(`rem-${k}-time`).value = r[k].time;
+    });
+    document.getElementById('rem-weigh-freq').value = r.weigh.freq;
+  }
+
+  function saveReminders() {
+    const r = {};
+    Object.keys(REMINDER_DEFAULTS).forEach(k => {
+      r[k] = {
+        on: document.getElementById(`rem-${k}-on`).checked,
+        time: document.getElementById(`rem-${k}-time`).value || REMINDER_DEFAULTS[k].time
+      };
+    });
+    r.weigh.freq = document.getElementById('rem-weigh-freq').value;
+    localStorage.setItem(KEYS.reminders, JSON.stringify(r));
+  }
+
+  const icsEscape = (s) => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+
+  // RFC 5545: lines over 75 octets continue on the next line after a single space
+  function icsFold(line) {
+    const out = [];
+    while (line.length > 70) {
+      out.push(line.slice(0, 70));
+      line = ' ' + line.slice(70);
+    }
+    out.push(line);
+    return out;
+  }
+
+  function nextDateMatching(byDays) {
+    const d = new Date();
+    do { d.setDate(d.getDate() + 1); } while (!byDays.includes(d.getDay()));
+    return d;
+  }
+
+  // Floating local time, so the alert follows the phone's own time zone
+  function icsEvent(uid, start, time, mins, rrule, title, desc) {
+    const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    return [
+      'BEGIN:VEVENT',
+      `UID:${uid}@iron-protocol`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART:${getDateKey(start).replace(/-/g, '')}T${time.replace(':', '')}00`,
+      `DURATION:PT${mins}M`,
+      `RRULE:${rrule}`,
+      `SUMMARY:${icsEscape(title)}`,
+      `DESCRIPTION:${icsEscape(desc)}`,
+      'BEGIN:VALARM',
+      'ACTION:DISPLAY',
+      `DESCRIPTION:${icsEscape(title)}`,
+      'TRIGGER:PT0M',
+      'END:VALARM',
+      'END:VEVENT'
+    ];
+  }
+
+  function exportReminders() {
+    saveReminders();
+    const r = getReminders();
+    const BYDAY = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+    // Evening sessions follow the week as it stands now, including any recovery-day shift
+    const offset = parseInt(localStorage.getItem(KEYS.offset) || '0', 10) || 0;
+    const pmDays = [0, 1, 2, 3, 4, 5, 6].filter(d => rawSchedule[days[((d - offset) % 7 + 7) % 7]].pm.exercises.length);
+    const firstOfNext = new Date();
+    firstOfNext.setMonth(firstOfNext.getMonth() + 1, 1);
+
+    const events = [];
+    if (r.am.on) {
+      events.push(...icsEvent('morning', nextDateMatching([0, 1, 2, 3, 4, 5, 6]), r.am.time, 20, 'FREQ=DAILY',
+        'Morning workout', "Open Iron Protocol for today's morning session. Rest days: mobility and your 5 km walk."));
+    }
+    if (r.pm.on && pmDays.length) {
+      events.push(...icsEvent('evening', nextDateMatching(pmDays), r.pm.time, 45, `FREQ=WEEKLY;BYDAY=${pmDays.map(d => BYDAY[d]).join(',')}`,
+        'Evening workout', "Open Iron Protocol for today's evening session."));
+    }
+    if (r.weigh.on) {
+      const weekly = r.weigh.freq === 'weekly';
+      events.push(...icsEvent('weigh-in', weekly ? nextDateMatching([1]) : firstOfNext, r.weigh.time, 5,
+        weekly ? 'FREQ=WEEKLY;BYDAY=MO' : 'FREQ=MONTHLY;BYMONTHDAY=1',
+        'Weigh-in', 'Step on the scale before eating, then log the body scan in Iron Protocol under History, Body.'));
+    }
+    if (r.report.on) {
+      events.push(...icsEvent('report', firstOfNext, r.report.time, 10, 'FREQ=MONTHLY;BYMONTHDAY=1',
+        'Monthly progress report', 'Open Iron Protocol, History, Report to review last month.'));
+    }
+    if (!events.length) {
+      alert('Turn on at least one reminder first.');
+      return;
+    }
+
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Iron Protocol//Reminders//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', ...events, 'END:VCALENDAR'];
+    const text = lines.flatMap(icsFold).join('\r\n') + '\r\n';
+    if (window.IronHealth && window.IronHealth.saveTextFile) {
+      window.IronHealth.saveTextFile('iron-protocol-reminders.ics', 'text/calendar', text);
+    } else {
+      const url = URL.createObjectURL(new Blob([text], { type: 'text/calendar' }));
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'iron-protocol-reminders.ics';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+  }
+
+  // --- BACKUP REMINDER ---
+  function backupAgeDays() {
+    const last = localStorage.getItem(KEYS.lastBackup);
+    return last ? Math.floor((Date.now() - new Date(last).getTime()) / 86400000) : null;
+  }
+
+  function backupDue() {
+    const age = backupAgeDays();
+    return Object.keys(getArchive()).length > 0 && (age === null || age >= 14);
+  }
+
+  function updateBackupBadge() {
+    const due = backupDue();
+    document.getElementById('backup-badge').hidden = !due;
+    document.querySelector('.tab[data-view="settings"]').setAttribute('aria-label', due ? 'Settings, backup due' : 'Settings');
+  }
+
+  function renderSettings() {
+    fillReminders();
+    fillGeminiSettings();
+    const age = backupAgeDays();
+    let text = 'Never backed up';
+    if (age !== null) {
+      text = 'Last backup ' + (age === 0 ? 'today' : age === 1 ? 'yesterday' : age < 14 ? `${age} days ago` : `${Math.round(age / 7)} weeks ago`);
+    }
+    const el = document.getElementById('backup-age');
+    el.textContent = text;
+    el.classList.toggle('due', backupDue());
+    updateBackupBadge();
+  }
+
+  // --- GUIDE (live recovery score) ---
+  function renderGuide() {
+    // "Your body" follows the latest body scan
+    const HEIGHT_M = 1.78;
+    const scan = getScans().slice(-1)[0];
+    const facts = [['Height', '178 cm']];
+    if (scan) {
+      facts.unshift(['Weight', `${fmtNum(scan.weight)} kg`]);
+      SCAN_FIELDS.filter(f => ['fat', 'skm', 'bmr'].includes(f.key) && scan[f.key] != null).forEach(f => facts.push([f.label, scanValue(f, scan[f.key])]));
+      facts.push(['BMI', fmtNum(scan.weight / (HEIGHT_M * HEIGHT_M))]);
+    }
+    document.getElementById('guide-body').innerHTML = facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+    document.getElementById('guide-body-note').textContent =
+      `${scan ? `From your ${formatDisplayDate(scan.date)} scan. ` : ''}Your scale puts a healthy weight near ${GOAL_KG} kg, so the aim is a steady lean gain.`;
+
+    const week = trainingWeek();
+    const deloadText = document.getElementById('deload-text');
+    if (isDeloadWeek()) {
+      deloadText.textContent = 'This is a lighter week: weights one plate step down and one set fewer. Normal weights return next week.';
+    } else {
+      const next = new Date(dateMs(programStart()));
+      next.setDate(next.getDate() + (week + DELOAD_EVERY - 1 - (week % DELOAD_EVERY)) * 7);
+      deloadText.textContent = `Week ${(week % DELOAD_EVERY) + 1} of ${DELOAD_EVERY}. The next one starts ${formatDisplayDate(getDateKey(next))}.`;
+    }
+
+    currentStrainScore = compute3DayStrain();
+    const rec = recoveryState();
+    const pct = Math.min(100, Math.round((currentStrainScore / STRAIN_THRESHOLD) * 100));
+    const fill = document.getElementById('strain-fill');
+    fill.style.width = `${pct}%`;
+    fill.style.background = rec.cls === 'bad' ? 'var(--bad)' : (rec.cls === 'warn' ? 'var(--warn)' : 'var(--ok)');
+    document.getElementById('rec-label').innerHTML = `<span class="dot ${rec.cls}"></span>${rec.text}`;
+    document.getElementById('strain-text').textContent = `${currentStrainScore} / ${STRAIN_THRESHOLD}`;
+
+    const offset = parseInt(localStorage.getItem(KEYS.offset) || '0', 10) || 0;
+    const lastRest = localStorage.getItem(KEYS.lastRest);
+    document.getElementById('offset-text').textContent =
+      `Schedule shifted by ${offset} day${offset === 1 ? '' : 's'} · Last recovery day: ${lastRest ? formatDisplayDate(lastRest) : 'none'}`;
+  }
+
+
+  function exportBackup() {
+    const payload = {
+      app: "Iron Protocol v2",
+      schemaVersion: "v8",
+      exportedAt: new Date().toISOString(),
+      logs: getLogs(),
+      archive: getArchive(),
+      offset: localStorage.getItem(KEYS.offset) || '0',
+      lastDynamicRest: localStorage.getItem(KEYS.lastRest) || null,
+      bodyweight: getBodyweight(),
+      programStart: programStart(),
+      reminders: getReminders(),
+      bodyScans: getScans(),
+      aiReviews: getReviews()
+    };
+    const jsonText = JSON.stringify(payload, null, 2);
+    const filename = `iron-protocol-v2-${getDateKey()}.json`;
+    if (window.IronHealth && window.IronHealth.saveTextFile) {
+      window.IronHealth.saveTextFile(filename, 'application/json', jsonText);
+    } else {
+      const blob = new Blob([jsonText], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+    localStorage.setItem(KEYS.lastBackup, payload.exportedAt);
+    renderSettings();
+  }
+
+  function importBackup(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const data = JSON.parse(e.target.result);
+        if (!data || typeof data.logs !== 'object' || typeof data.archive !== 'object') {
+          alert('Invalid Iron Protocol backup file.');
+          return;
+        }
+        saveLogs(data.logs);
+        saveArchive(data.archive);
+        localStorage.setItem(KEYS.offset, String(data.offset || '0'));
+        if (data.lastDynamicRest) localStorage.setItem(KEYS.lastRest, data.lastDynamicRest);
+        else localStorage.removeItem(KEYS.lastRest);
+        if (Array.isArray(data.bodyweight)) saveBodyweight(data.bodyweight);
+        if (data.programStart) localStorage.setItem(KEYS.programStart, data.programStart);
+        if (data.reminders) localStorage.setItem(KEYS.reminders, JSON.stringify(data.reminders));
+        if (Array.isArray(data.bodyScans)) saveScans(data.bodyScans);
+        if (data.aiReviews) localStorage.setItem(KEYS.reviews, JSON.stringify(data.aiReviews));
+        if (data.exportedAt) localStorage.setItem(KEYS.lastBackup, data.exportedAt);
+        location.reload();
+      } catch (_) {
+        alert('Could not parse backup JSON.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function resetOffsetState() {
+    if (!confirm('Reset schedule offset to 0 and clear any active Dynamic Rest override?')) return;
+    localStorage.setItem(KEYS.offset, '0');
+    localStorage.removeItem(KEYS.lastRest);
+    location.reload();
+  }
+
+  function clearAllData() {
+    if (!confirm('Permanently delete all v8 workout logs and history? Export a backup first if needed.')) return;
+    Object.values(KEYS).forEach(k => localStorage.removeItem(k));
+    try { indexedDB.deleteDatabase('iron-protocol'); } catch (_) {}
+    location.reload();
+  }
+
+  // --- TIMER (wall-clock based so it stays right when the phone sleeps) ---
+  function startTimer(secs, label, onDone) {
+    stopTimer();
+    timer.total = secs;
+    timer.endAt = Date.now() + secs * 1000;
+    timer.label = label || 'Rest';
+    timer.onDone = onDone || null;
+    timer.interval = setInterval(tickTimer, 250);
+  }
+
+  function tickTimer() {
+    const left = Math.max(0, Math.ceil((timer.endAt - Date.now()) / 1000));
+    document.querySelectorAll('[data-timer]').forEach(el => { el.textContent = fmtTime(left); });
+    const bar = document.getElementById('ss-rest-bar');
+    if (bar) bar.style.transform = `scaleX(${timer.total ? left / timer.total : 0})`;
+    if (left <= 0 && timer.interval) {
+      const cb = timer.onDone;
+      playBeep();
+      try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (_) {}
+      stopTimer();
+      if (cb) cb();
+    }
+  }
+
+  function addTime(s) {
+    if (!timer.interval) return;
+    timer.endAt += s * 1000;
+    timer.total = Math.max(1, timer.total + s);
+    tickTimer();
+  }
+
+  function stopTimer() {
+    clearInterval(timer.interval);
+    timer.interval = null;
+    timer.onDone = null;
+  }
+
+  // --- HEALTH CONNECT / GOOGLE FIT BRIDGE (ANDROID APK) ---
+  // Every call checks window.IronHealth, so a plain browser never sees any of this
+  let hcState = 'unknown';
+
+  function hcInitUi() {
+    const card = document.getElementById('hc-card');
+    if (!card || !window.IronHealth) return;
+    card.hidden = false;
+    window.IronHealth.checkStatus();
+  }
+
+  function hcConnect() {
+    if (window.IronHealth) window.IronHealth.requestPermissions();
+  }
+
+  function hcSyncRuns() {
+    if (!window.IronHealth) return;
+    const st = document.getElementById('hc-status');
+    if (st) st.textContent = 'Syncing runs from Health Connect…';
+    window.IronHealth.syncRuns(30);
+  }
+
+  function hcPushCurrentSession() {
+    if (!window.IronHealth || !session || !session.worked || session.hcLogged || session.runOnly) return;
+    const results = session.list.filter(ex => session.results[ex.id]);
+    if (!results.length) return;
+
+    session.hcLogged = true;
+    const todayKey = getDateKey();
+    const dayData = getEffectiveDayData(session.dayKey);
+    const blockLabel = session.blockKey === 'am' ? 'AM' : 'PM';
+    const title = `Iron Protocol · ${dayData.title} (${blockLabel})`;
+    const isMobility = results.every(ex => ex.mode === 'stretch');
+    const notes = results.map(ex => `${ex.name}: ${session.results[ex.id].desc}`).join('\n');
+    const endMs = Date.now();
+    const durMs = Math.max(60000, session.activeMs || (endMs - (session.startedAt || endMs)));
+    const startMs = endMs - durMs;
+
+    window.IronHealth.logWorkout(
+      `iron-protocol-${todayKey}-${session.blockKey}`,
+      title,
+      notes,
+      startMs,
+      endMs,
+      isMobility
+    );
+  }
+
+  window.onHealthStatus = function(payload) {
+    hcState = (payload && payload.status) || 'unknown';
+    const card = document.getElementById('hc-card');
+    const st = document.getElementById('hc-status');
+    const btn = document.getElementById('hc-connect-btn');
+    if (!card || !st) return;
+    card.hidden = false;
+    if (hcState === 'connected') {
+      st.textContent = 'Connected. Workouts log automatically and runs sync on open.';
+      if (btn) btn.textContent = 'Permissions';
+    } else if (hcState === 'permissions_needed') {
+      st.textContent = 'Tap Connect to allow reading runs and logging workouts.';
+      if (btn) btn.textContent = 'Connect';
+    } else if (hcState === 'update_required') {
+      st.textContent = 'Install or update Health Connect from the Play Store first.';
+    } else {
+      st.textContent = 'Health Connect is unavailable on this device.';
+    }
+  };
+
+  window.onHealthRunsSynced = function(payload) {
+    const runs = (payload && payload.runs) || [];
+    const archive = getArchive();
+    let imported = 0;
+
+    runs.forEach(r => {
+      if (!r.date || !(r.km >= 0.5) || !(r.secs >= 60)) return;
+      if (!archive[r.date]) {
+        archive[r.date] = { expected: 0, isRestDay: false, walk: false, items: [] };
+      }
+      const existing = archive[r.date].run;
+      // Keep manual runs intact; overwrite only if empty or if Health Connect found a longer run
+      if (!existing || (existing.source === 'hc' && r.km >= existing.km)) {
+        archive[r.date].run = { km: r.km, secs: r.secs, source: 'hc' };
+        imported++;
+      }
+    });
+
+    if (imported > 0) {
+      saveArchive(archive);
+      currentStrainScore = compute3DayStrain();
+      renderToday();
+      if (document.getElementById('view-history').classList.contains('active')) renderHistory();
+    }
+
+    if (!payload || !payload.silent) {
+      const st = document.getElementById('hc-status');
+      if (st) st.textContent = imported ? `Synced ${imported} run${imported === 1 ? '' : 's'} from Health Connect.` : 'Connected. No new runs found in the last 30 days.';
+    }
+  };
+
+  window.onHealthWorkoutLogged = function(payload) {
+    if (!payload || payload.ok) return;
+    const st = document.getElementById('hc-status');
+    if (st) st.textContent = `Workout sync failed: ${payload.error}`;
+  };
+
+  window.onNativeBack = function() {
+    const viewer = document.getElementById('viewer');
+    if (viewer && !viewer.hidden) { closeViewer(); return true; }
+    if (session) { endSession(); return true; }
+    if (!document.getElementById('view-today').classList.contains('active')) {
+      switchView('today');
+      return true;
+    }
+    return false;
+  };
+
+  document.addEventListener('DOMContentLoaded', hcInitUi);
+</script>
+</body>
+</html>
