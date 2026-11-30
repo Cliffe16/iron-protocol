@@ -1,9 +1,13 @@
 package com.ironprotocol.app
 
+import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -44,7 +48,17 @@ import java.time.format.DateTimeFormatter
 
 class MainActivity : AppCompatActivity() {
 
+    companion object {
+        /** True while the app is on screen; rest-over alerts are only needed when it isn't. */
+        @Volatile
+        var isVisible = false
+    }
+
     private lateinit var webView: WebView
+
+    private val requestNotificationPermission = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { emitNotificationStatus() }
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
     private var pendingSaveContent: String? = null
 
@@ -93,6 +107,7 @@ class MainActivity : AppCompatActivity() {
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
         )
         super.onCreate(savedInstanceState)
+        IronNotifications.ensureChannels(this)
 
         val assetLoader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
@@ -161,11 +176,38 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
+    override fun onStart() {
+        super.onStart()
+        isVisible = true
+        IronNotifications.cancelCountdown(this)
+    }
+
+    override fun onStop() {
+        super.onStop()
+        isVisible = false
+        // Leaving mid-rest: show the time left on the lock screen until the alarm fires
+        IronAlarms.activeRest(this)?.let { (endAt, title, text) ->
+            IronNotifications.countdown(this, endAt, title, text)
+        }
+    }
+
     override fun onResume() {
         super.onResume()
         if (::webView.isInitialized) {
             checkAndEmitStatus(autoSync = true)
+            // Back from system settings: the user may have changed notification permissions
+            emitNotificationStatus()
         }
+    }
+
+    private fun emitNotificationStatus() {
+        callWeb(
+            "window.onNotificationStatus",
+            JSONObject()
+                .put("granted", IronNotifications.enabled(this))
+                .put("exact", IronAlarms.canExact(this))
+                .toString()
+        )
     }
 
     private fun getHcClient(): HealthConnectClient? {
@@ -380,6 +422,61 @@ class MainActivity : AppCompatActivity() {
                     client.insertRecords(listOf(sessionRec, distRec))
                 } catch (_: Exception) { }
             }
+        }
+
+        // --- Notifications ---
+
+        @JavascriptInterface
+        fun notificationStatus() {
+            emitNotificationStatus()
+        }
+
+        /** Android 13+ asks the user; older versions allow notifications by default. */
+        @JavascriptInterface
+        fun requestNotifications() {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                runOnUiThread { requestNotificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS) }
+            } else {
+                emitNotificationStatus()
+            }
+        }
+
+        /** For when notifications were blocked: the app's own notification settings page. */
+        @JavascriptInterface
+        fun openNotificationSettings() {
+            runOnUiThread {
+                startActivity(
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                )
+            }
+        }
+
+        /** Android 12+: the "Alarms & reminders" switch that lets rest alerts fire on time. */
+        @JavascriptInterface
+        fun openExactAlarmSettings() {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                runOnUiThread {
+                    startActivity(
+                        Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:$packageName"))
+                    )
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun startRestAlert(endAtMs: Double, title: String, text: String) {
+            IronAlarms.scheduleRest(this@MainActivity, endAtMs.toLong(), title, text)
+        }
+
+        @JavascriptInterface
+        fun cancelRestAlert() {
+            IronAlarms.cancelRest(this@MainActivity)
+        }
+
+        @JavascriptInterface
+        fun setReminders(json: String) {
+            IronAlarms.saveReminders(this@MainActivity, json)
         }
 
         @JavascriptInterface

@@ -557,7 +557,7 @@
   </div>
   <div class="card">
     <h2>Reminders</h2>
-    <p class="sub">Your phone’s calendar sends these, so they arrive even when the app is closed. After changing a time, delete the old events and add them again.</p>
+    <p class="sub" id="rem-intro">Your phone’s calendar sends these, so they arrive even when the app is closed. After changing a time, delete the old events and add them again.</p>
     <div class="rem-row">
       <label><input type="checkbox" id="rem-am-on" onchange="saveReminders()"><span>Morning session<small>Every day</small></span></label>
       <input type="time" id="rem-am-time" onchange="saveReminders()" aria-label="Morning reminder time">
@@ -578,7 +578,13 @@
       <label><input type="checkbox" id="rem-report-on" onchange="saveReminders()"><span>Monthly report<small>1st of the month</small></span></label>
       <input type="time" id="rem-report-time" onchange="saveReminders()" aria-label="Monthly report reminder time">
     </div>
-    <button class="btn" style="margin-top:12px" onclick="exportReminders()">Add to Calendar</button>
+    <div id="notif-box" hidden>
+      <p class="sub" id="notif-status" style="margin:12px 0 0" aria-live="polite"></p>
+      <button class="btn" style="margin-top:12px" id="notif-btn" onclick="toggleNotifications()">Turn On Notifications</button>
+      <button class="link" id="notif-settings-btn" hidden onclick="IronHealth.openNotificationSettings()">Open notification settings</button>
+      <button class="link" id="exact-btn" hidden onclick="IronHealth.openExactAlarmSettings()">Allow on-time rest alerts</button>
+    </div>
+    <button class="btn" style="margin-top:12px" id="rem-ics-btn" onclick="exportReminders()">Add to Calendar</button>
   </div>
   <div class="card">
     <h2>Screenshot reader</h2>
@@ -678,7 +684,8 @@
     scans: 'bodyscans_v1',
     geminiKey: 'geminiKey_v1',
     geminiModel: 'geminiModel_v1',
-    reviews: 'aiReviews_v1'
+    reviews: 'aiReviews_v1',
+    notifications: 'notifications_v1'
   };
 
   function safeRead(key, fallback) {
@@ -3394,6 +3401,7 @@ DATA:
     });
     r.weigh.freq = document.getElementById('rem-weigh-freq').value;
     localStorage.setItem(KEYS.reminders, JSON.stringify(r));
+    syncNativeReminders();
   }
 
   const icsEscape = (s) => String(s).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
@@ -3505,6 +3513,8 @@ DATA:
 
   function renderSettings() {
     fillReminders();
+    renderNotifUi();
+    if (window.IronHealth && window.IronHealth.notificationStatus) window.IronHealth.notificationStatus();
     fillGeminiSettings();
     const age = backupAgeDays();
     let text = 'Never backed up';
@@ -3644,6 +3654,7 @@ DATA:
     timer.label = label || 'Rest';
     timer.onDone = onDone || null;
     timer.interval = setInterval(tickTimer, 250);
+    nativeRestAlert();
   }
 
   function tickTimer() {
@@ -3665,13 +3676,90 @@ DATA:
     timer.endAt += s * 1000;
     timer.total = Math.max(1, timer.total + s);
     tickTimer();
+    if (timer.interval) nativeRestAlert();
   }
 
   function stopTimer() {
     clearInterval(timer.interval);
     timer.interval = null;
     timer.onDone = null;
+    if (timer.nativeAlert) {
+      timer.nativeAlert = false;
+      if (window.IronHealth && window.IronHealth.cancelRestAlert) window.IronHealth.cancelRestAlert();
+    }
   }
+
+  // --- PHONE NOTIFICATIONS (Android app only) ---
+  // Off until turned on in Settings. Then reminders and rest-over alerts come from the phone,
+  // so they arrive with the app closed or the screen locked.
+  let notifState = { granted: false, exact: true };
+  const notificationsOn = () => !!window.IronHealth && localStorage.getItem(KEYS.notifications) === 'on';
+
+  function nativeRestAlert() {
+    if (!notificationsOn() || !window.IronHealth.startRestAlert) return;
+    let next = '';
+    const step = session && session.steps && session.steps[session.idx];
+    if (step) {
+      const ex = exById(step.exId);
+      if (ex) next = `Next: ${ex.name}`;
+    }
+    window.IronHealth.startRestAlert(timer.endAt, timer.label === 'Hold' ? 'Hold done' : 'Rest over', next);
+    timer.nativeAlert = true;
+  }
+
+  // Same reminder settings as the calendar file, plus which weekdays have an evening session
+  function syncNativeReminders() {
+    if (!window.IronHealth || !window.IronHealth.setReminders) return;
+    const r = getReminders();
+    const on = notificationsOn();
+    const offset = parseInt(localStorage.getItem(KEYS.offset) || '0', 10) || 0;
+    const pmDays = [0, 1, 2, 3, 4, 5, 6].filter(d => rawSchedule[days[((d - offset) % 7 + 7) % 7]].pm.exercises.length);
+    window.IronHealth.setReminders(JSON.stringify({
+      am: { ...r.am, on: on && r.am.on },
+      pm: { ...r.pm, on: on && r.pm.on, days: pmDays },
+      weigh: { ...r.weigh, on: on && r.weigh.on },
+      report: { ...r.report, on: on && r.report.on }
+    }));
+  }
+
+  function toggleNotifications() {
+    const turningOn = !notificationsOn();
+    localStorage.setItem(KEYS.notifications, turningOn ? 'on' : 'off');
+    if (turningOn) {
+      window.IronHealth.requestNotifications(); // the answer comes back in onNotificationStatus
+    } else if (window.IronHealth.cancelRestAlert) {
+      window.IronHealth.cancelRestAlert();
+    }
+    syncNativeReminders();
+    renderNotifUi();
+  }
+
+  function renderNotifUi() {
+    const box = document.getElementById('notif-box');
+    if (!box) return;
+    const native = !!(window.IronHealth && window.IronHealth.setReminders);
+    box.hidden = !native;
+    document.getElementById('rem-ics-btn').hidden = native;
+    if (!native) return;
+    document.getElementById('rem-intro').textContent =
+      'Iron Protocol sends these as phone notifications, plus an alert when a rest ends while your screen is off.';
+    const on = notificationsOn();
+    const status = document.getElementById('notif-status');
+    if (!on) status.textContent = 'Notifications are off.';
+    else if (!notifState.granted) status.textContent = 'Notifications are blocked for Iron Protocol. Allow them in your phone’s settings.';
+    else if (!notifState.exact) status.textContent = 'Notifications are on. Rest alerts may arrive a little late until you allow on-time alerts.';
+    else status.textContent = 'Notifications are on.';
+    const btn = document.getElementById('notif-btn');
+    btn.textContent = on ? 'Turn Off Notifications' : 'Turn On Notifications';
+    btn.classList.toggle('sec', on);
+    document.getElementById('notif-settings-btn').hidden = !(on && !notifState.granted);
+    document.getElementById('exact-btn').hidden = !(on && notifState.granted && !notifState.exact);
+  }
+
+  window.onNotificationStatus = function(payload) {
+    notifState = { granted: !!(payload && payload.granted), exact: !(payload && payload.exact === false) };
+    renderNotifUi();
+  };
 
   // --- HEALTH CONNECT / GOOGLE FIT BRIDGE (ANDROID APK) ---
   // Every call checks window.IronHealth, so a plain browser never sees any of this
@@ -3682,6 +3770,8 @@ DATA:
     if (!card || !window.IronHealth) return;
     card.hidden = false;
     window.IronHealth.checkStatus();
+    syncNativeReminders();
+    if (window.IronHealth.notificationStatus) window.IronHealth.notificationStatus();
   }
 
   function hcConnect() {
