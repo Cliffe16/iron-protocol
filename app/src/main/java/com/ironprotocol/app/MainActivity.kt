@@ -12,10 +12,14 @@ import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.FrameLayout
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.WindowCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.health.connect.client.HealthConnectClient
 import androidx.health.connect.client.PermissionController
 import androidx.health.connect.client.permission.HealthPermission
@@ -82,14 +86,13 @@ class MainActivity : AppCompatActivity() {
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Android 15 always draws apps behind the system bars when they target SDK 35, so
+        // do it on every version (light bar icons on the dark page) and pad the page below
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        )
         super.onCreate(savedInstanceState)
-
-        window.statusBarColor = Color.parseColor("#09090b")
-        window.navigationBarColor = Color.parseColor("#09090b")
-        WindowCompat.getInsetsController(window, window.decorView).apply {
-            isAppearanceLightStatusBars = false
-            isAppearanceLightNavigationBars = false
-        }
 
         val assetLoader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
@@ -131,7 +134,19 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        setContentView(webView)
+        // Keep the page clear of the status bar, the gesture bar, a notch and the keyboard
+        val root = FrameLayout(this).apply {
+            setBackgroundColor(Color.parseColor("#09090b"))
+            addView(webView)
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            val ime = insets.getInsets(WindowInsetsCompat.Type.ime())
+            view.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
+            WindowInsetsCompat.CONSUMED
+        }
+
+        setContentView(root)
         webView.loadUrl("https://appassets.androidplatform.net/assets/index.html")
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -210,6 +225,9 @@ class MainActivity : AppCompatActivity() {
 
                 for (rec in response.records) {
                     if (rec.exerciseType !in runTypes) continue
+                    // Runs this app wrote itself are already in its history; importing them
+                    // back would revive runs you deleted in the app
+                    if (rec.metadata.dataOrigin.packageName == packageName) continue
                     val secs = Duration.between(rec.startTime, rec.endTime).seconds
                     if (secs < 60) continue
 

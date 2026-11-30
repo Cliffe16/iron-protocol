@@ -8,6 +8,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # only to commit the signing key on the very first run
     steps:
       - uses: actions/checkout@v4
 
@@ -16,6 +18,23 @@ jobs:
         with:
           java-version: '17'
           distribution: 'temurin'
+
+      # Every build must be signed with the same key, or Android refuses to install it
+      # over the previous one and the only way through is an uninstall that wipes the
+      # app's data. The first run creates the key and commits it; later runs reuse it.
+      # Pushes made with the workflow token don't start another run.
+      - name: Create the signing key once
+        run: |
+          if [ ! -f app/debug.keystore ]; then
+            keytool -genkeypair -keystore app/debug.keystore -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+              -dname "CN=Iron Protocol Debug"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add app/debug.keystore
+            git commit -m "Add fixed signing key for builds [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4

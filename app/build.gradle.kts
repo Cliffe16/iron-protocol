@@ -15,6 +15,17 @@ android {
         versionName = "2.0"
     }
 
+    // One fixed key (created by CI on its first run, see build-apk.yml) so each new
+    // APK installs over the old one instead of needing an uninstall that wipes data
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false

@@ -15,15 +15,19 @@ class PermissionsRationaleActivity : AppCompatActivity() {
             setPadding(48, 96, 48, 48)
         }
         val title = TextView(this).apply {
-            text = "Iron Protocol — Health Connect"
+            text = "How Iron Protocol uses Health Connect"
             textSize = 22f
             setTextColor(Color.parseColor("#f7f7f8"))
         }
+        // Keep this accurate: Health Connect data stays on the phone, but the optional
+        // Gemini features do send data to Google when you use them
         val body = TextView(this).apply {
-            text = "\nIron Protocol stays 100% local on your device.\n\n" +
-                "- Write Exercise & Distance: logs completed strength, mobility, and run sessions to Health Connect so they appear in Google Fit.\n" +
-                "- Read Exercise & Distance: pulls runs tracked in Google Fit into Iron Protocol automatically.\n\n" +
-                "No health data is sent to any external server."
+            text = "\nWrite exercise and distance: your finished workouts and runs are saved to Health Connect, so they show in Google Fit.\n\n" +
+                "Read exercise and distance: runs you record in Google Fit or another app are copied into Iron Protocol.\n\n" +
+                "Iron Protocol never sends your Health Connect data anywhere. It stays on this phone.\n\n" +
+                "Two optional features use Google Gemini and only run when you tap them. Reading a scale screenshot sends that image to Google. " +
+                "The monthly AI review sends that month's numbers (sessions, lifts, runs, readiness and body measurements) to Google. " +
+                "Without a Gemini key, nothing is sent."
             textSize = 15f
             setTextColor(Color.parseColor("#a6a6ae"))
         }
