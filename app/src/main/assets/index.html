@@ -12,8 +12,8 @@
   <meta name="apple-mobile-web-app-title" content="Iron Protocol">
   <meta name="mobile-web-app-capable" content="yes">
 
-  <link rel="icon" type="image/png" href="Icon.png">
-  <link rel="apple-touch-icon" href="Icon.png">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+
 
   <style>
     :root {
@@ -87,10 +87,10 @@
     body.in-session .tabbar { display: none; }
 
     /* DAY STRIP */
-    .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin: 4px 0 20px; }
+    .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin: 4px 0 20px; }
     .day {
       display: flex; flex-direction: column; align-items: center; gap: 3px;
-      padding: 8px 0 7px; border-radius: 12px;
+      padding: 8px 0 7px; border-radius: 12px; min-height: 48px; justify-content: center;
       font-size: 12.5px; font-weight: 600; color: var(--muted);
       transition: background-color 0.15s, color 0.15s;
     }
@@ -121,6 +121,16 @@
     .notice b { color: var(--bad); }
     .notice.calm { background: var(--accent-soft); color: var(--muted); }
     .ready-q { margin-top: 18px; }
+    #app-dialog { background: var(--s1); color: var(--ink); border: 1px solid var(--edge); border-radius: 18px; padding: 20px; width: min(340px, calc(100vw - 32px)); }
+    #app-dialog p { margin: 0 0 18px; font-size: 15.5px; line-height: 1.45; }
+    dialog:modal { overscroll-behavior: contain; }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.62); overflow: hidden; overscroll-behavior: contain; }
+    .btn.danger { background: var(--bad); color: #1f0505; box-shadow: none; }
+    /* Touch has no hover, so taps need their own feedback */
+    .ex-row:active, .lift-row:active, .list-btn:active { background: rgba(255, 255, 255, 0.06); }
+    .day:active { background: var(--s2); }
+    .seg button:active { background: var(--s2); }
+    .link:active, .x-btn:active { opacity: 0.6; }
     .run-form { padding: 12px 4px 14px; border-bottom: 1px solid var(--line); }
     .run-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; align-items: end; }
     .run-grid label { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted); font-weight: 600; min-width: 0; }
@@ -134,7 +144,7 @@
     .notice.calm b { color: var(--accent); }
 
     .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--s1); border-radius: 12px; padding: 3px; margin: 18px 0 22px; }
-    .seg button { padding: 9px 0; font-size: 14.5px; font-weight: 600; color: var(--muted); border-radius: 9px; transition: background-color 0.15s, color 0.15s; }
+    .seg button { min-height: 44px; padding: 9px 0; font-size: 14.5px; font-weight: 600; color: var(--muted); border-radius: 9px; transition: background-color 0.15s, color 0.15s; }
     .seg button:hover { color: var(--ink); }
     .seg button[aria-selected="true"] { background: var(--s3); color: var(--ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.4); }
     .seg small { color: var(--faint); font-weight: 500; margin-left: 6px; font-size: 12.5px; }
@@ -401,7 +411,7 @@
     .bw-form { display: flex; gap: 8px; margin-top: 14px; }
     .bw-form input { flex: 1; min-width: 0; background: var(--s2); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-size: 16px; }
     .bw-form .btn { width: auto; padding: 12px 20px; font-size: 15px; }
-    .x-btn { color: var(--faint); padding: 2px 6px; margin-left: 8px; border-radius: 6px; transition: color 0.15s; }
+    .x-btn { color: var(--faint); min-width: 44px; min-height: 44px; display: inline-grid; place-items: center; margin: -12px -10px -12px 0; border-radius: 10px; transition: color 0.15s; }
     .x-btn:hover { color: var(--bad); }
     .tab { position: relative; }
     .tab .badge { position: absolute; top: 4px; left: calc(50% + 8px); width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
@@ -594,6 +604,13 @@
 </section>
 
 <div class="session" id="session" role="dialog" aria-modal="true" aria-label="Workout session" hidden></div>
+<dialog id="app-dialog" aria-labelledby="app-dialog-msg">
+  <p id="app-dialog-msg"></p>
+  <form method="dialog" class="row2">
+    <button class="btn sec" value="cancel" id="app-dialog-cancel" autofocus>Cancel</button>
+    <button class="btn" value="ok" id="app-dialog-ok">OK</button>
+  </form>
+</dialog>
 <div class="session" id="viewer" role="dialog" aria-modal="true" aria-label="Scale screenshot" hidden></div>
 
 <nav class="tabbar" aria-label="Main">
@@ -1108,7 +1125,8 @@
   function cueDetail(ex) {
     const parts = cueParts(ex).filter(p => !/^start\b/i.test(p));
     if (parts.length > 1 && /×|\bRP\b|Rungs/i.test(parts[0])) parts.shift();
-    return parts.join(' · ');
+    const text = parts.join(' · ');
+    return text.charAt(0).toUpperCase() + text.slice(1);
   }
 
   function setName(ex, set) {
@@ -1390,8 +1408,8 @@
     renderToday();
   }
 
-  function removeRun() {
-    if (!confirm('Remove today’s run?')) return;
+  async function removeRun() {
+    if (!(await askDialog('Remove today’s run?', { ok: 'Remove Run', danger: true }))) return;
     const archive = getArchive();
     delete todayRecord(archive).run;
     saveArchive(archive);
@@ -1541,6 +1559,25 @@
     activeBlock = block;
     renderToday();
   }
+
+  // --- DIALOGS ---
+  // Replaces alert()/confirm(), which inside the Android app are titled with the page's
+  // web address. Resolves true only when the main button is chosen (Esc/back cancels).
+  function askDialog(message, { ok = 'OK', cancel = 'Cancel', danger = false } = {}) {
+    const dlg = document.getElementById('app-dialog');
+    const okBtn = document.getElementById('app-dialog-ok');
+    const cancelBtn = document.getElementById('app-dialog-cancel');
+    document.getElementById('app-dialog-msg').textContent = message;
+    okBtn.textContent = ok;
+    okBtn.classList.toggle('danger', danger);
+    cancelBtn.hidden = !cancel;
+    if (cancel) cancelBtn.textContent = cancel;
+    dlg.returnValue = '';
+    dlg.showModal();
+    return new Promise(resolve => dlg.addEventListener('close', () => resolve(dlg.returnValue === 'ok'), { once: true }));
+  }
+
+  const notify = (message) => askDialog(message, { cancel: null });
 
   // --- GUIDED SESSION ---
   const exById = (id) => session.list.find(e => e.id === id);
@@ -1793,7 +1830,7 @@
     const total = session.steps.length;
     const top = `
       <div class="ss-top">
-        <button class="link" style="justify-self:start" onclick="endSession()">✕ End</button>
+        <button class="link" style="justify-self:start" onclick="requestEndSession()">✕ End</button>
         <span class="num">${session.phase === 'rest' ? 'Resting' : `Set ${session.idx + 1} of ${total}`} · ${sessionMinutes()} min</span>
         ${session.idx > 0 ? '<button class="link" onclick="prevStep()">‹ Back</button>' : '<span></span>'}
       </div>
@@ -1976,6 +2013,17 @@
     session.idx = Math.max(0, session.idx - 1);
     session.phase = 'set';
     renderSession();
+  }
+
+  // The ✕ and the back button are easy to hit by accident, so once a set is done, ask
+  // before ending. Finished or untouched sessions just close.
+  async function requestEndSession() {
+    if (!session) return;
+    if (session.phase === 'done' || session.phase === 'ready' || !session.worked) {
+      endSession();
+      return;
+    }
+    if (await askDialog('End this workout? The sets you’ve done are saved.', { ok: 'End Workout', cancel: 'Keep Going' })) endSession();
   }
 
   // Leaving early still saves any exercise you started
@@ -2248,7 +2296,8 @@
       dot.className = `h-dot num ${colorClass} ${hasWalk ? 'has-walk' : ''} ${hasRun ? 'has-run' : ''} ${i === 0 ? 'today' : ''}`;
       dot.textContent = d.getDate();
       if (clickable) {
-        dot.setAttribute('aria-label', `${formatDisplayDate(k)}${hasWalk ? ', walk' : ''}${hasRun ? ', run' : ''}`);
+        const status = { gold: ', personal record', green: ', complete', red: ', partly done' }[colorClass] || '';
+        dot.setAttribute('aria-label', `${formatDisplayDate(k)}${status}${hasWalk ? ', walk' : ''}${hasRun ? ', run' : ''}`);
         dot.onclick = () => {
           grid.querySelectorAll('.h-dot').forEach(el => el.classList.remove('selected'));
           dot.classList.add('selected');
@@ -2797,7 +2846,7 @@
         await putScanImage(date, scanImage);
         scan.hasImg = true;
       } catch (_) {
-        alert('The screenshot could not be stored on this device. The numbers were saved.');
+        notify('The screenshot couldn’t be stored on this device. The numbers were saved.');
       }
     } else if (existing && existing.hasImg) {
       scan.hasImg = true;
@@ -2812,7 +2861,7 @@
   }
 
   async function removeScan(date) {
-    if (!confirm(`Remove the ${formatDisplayDate(date)} body scan?`)) return;
+    if (!(await askDialog(`Remove the ${formatDisplayDate(date)} body scan?`, { ok: 'Remove Scan', danger: true }))) return;
     saveScans(getScans().filter(s => s.date !== date));
     saveBodyweight(getBodyweight().filter(e => e.date !== date));
     try { await deleteScanImage(date); } catch (_) {}
@@ -2847,7 +2896,7 @@
     let blob = null;
     try { blob = await getScanImage(date); } catch (_) {}
     if (!blob) {
-      alert('That screenshot is no longer on this device.');
+      notify('That screenshot is no longer on this device.');
       return;
     }
     const viewer = document.getElementById('viewer');
@@ -2895,8 +2944,8 @@
     fillGeminiSettings();
   }
 
-  function removeGeminiKey() {
-    if (!getGeminiKey() || !confirm('Remove the Gemini key from this device?')) return;
+  async function removeGeminiKey() {
+    if (!getGeminiKey() || !(await askDialog('Remove the Gemini key from this device?', { ok: 'Remove Key', danger: true }))) return;
     localStorage.removeItem(KEYS.geminiKey);
     fillGeminiSettings();
   }
@@ -3417,7 +3466,7 @@ DATA:
         'Monthly progress report', 'Open Iron Protocol, History, Report to review last month.'));
     }
     if (!events.length) {
-      alert('Turn on at least one reminder first.');
+      notify('Turn on at least one reminder first.');
       return;
     }
 
@@ -3551,7 +3600,7 @@ DATA:
       try {
         const data = JSON.parse(e.target.result);
         if (!data || typeof data.logs !== 'object' || typeof data.archive !== 'object') {
-          alert('Invalid Iron Protocol backup file.');
+          notify('That file isn’t an Iron Protocol backup. Choose a .json file made with Export backup.');
           return;
         }
         saveLogs(data.logs);
@@ -3567,21 +3616,21 @@ DATA:
         if (data.exportedAt) localStorage.setItem(KEYS.lastBackup, data.exportedAt);
         location.reload();
       } catch (_) {
-        alert('Could not parse backup JSON.');
+        notify('That backup couldn’t be read. The file may be damaged; try another export.');
       }
     };
     reader.readAsText(file);
   }
 
-  function resetOffsetState() {
-    if (!confirm('Reset schedule offset to 0 and clear any active Dynamic Rest override?')) return;
+  async function resetOffsetState() {
+    if (!(await askDialog('Reset the schedule offset to 0 and cancel any automatic recovery day?', { ok: 'Reset' }))) return;
     localStorage.setItem(KEYS.offset, '0');
     localStorage.removeItem(KEYS.lastRest);
     location.reload();
   }
 
-  function clearAllData() {
-    if (!confirm('Permanently delete all v8 workout logs and history? Export a backup first if needed.')) return;
+  async function clearAllData() {
+    if (!(await askDialog('Delete all workout logs, history, scans and settings on this device? This can’t be undone, so export a backup first if you might need them.', { ok: 'Delete Everything', danger: true }))) return;
     Object.values(KEYS).forEach(k => localStorage.removeItem(k));
     try { indexedDB.deleteDatabase('iron-protocol'); } catch (_) {}
     location.reload();
@@ -3730,9 +3779,11 @@ DATA:
   };
 
   window.onNativeBack = function() {
+    const dlg = document.getElementById('app-dialog');
+    if (dlg && dlg.open) { dlg.close(); return true; }
     const viewer = document.getElementById('viewer');
     if (viewer && !viewer.hidden) { closeViewer(); return true; }
-    if (session) { endSession(); return true; }
+    if (session) { requestEndSession(); return true; }
     if (!document.getElementById('view-today').classList.contains('active')) {
       switchView('today');
       return true;
