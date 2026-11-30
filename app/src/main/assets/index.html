@@ -1388,7 +1388,9 @@
   async function removeRun() {
     if (!(await askDialog('Remove today’s run?', { ok: 'Remove Run', danger: true }))) return;
     const archive = getArchive();
-    delete todayRecord(archive).run;
+    const rec = todayRecord(archive);
+    if (rec.run && rec.run.source === 'hc') rec.runDismissed = true;
+    delete rec.run;
     saveArchive(archive);
     runFormOpen = false;
     renderToday();
@@ -3515,6 +3517,18 @@ DATA:
   }
 
 
+  let pendingBackup = null;
+
+  window.onFileSaved = function(payload) {
+    const p = pendingBackup;
+    if (!p || !payload || payload.name !== p.name) return;
+    pendingBackup = null;
+    if (!payload.ok) return;
+    localStorage.setItem(KEYS.lastBackup, p.at);
+    renderSettings();
+    updateBackupBadge();
+  };
+
   function exportBackup() {
     const payload = {
       app: "Iron Protocol v2",
@@ -3528,12 +3542,16 @@ DATA:
       programStart: programStart(),
       reminders: getReminders(),
       bodyScans: getScans(),
-      aiReviews: getReviews()
+      aiReviews: getReviews(),
+      notifications: localStorage.getItem(KEYS.notifications) || 'off'
     };
     const jsonText = JSON.stringify(payload, null, 2);
     const filename = `iron-protocol-v2-${getDateKey()}.json`;
     if (window.IronHealth && window.IronHealth.saveTextFile) {
+      // Android answers in onFileSaved once the file is written (or the picker is cancelled)
+      pendingBackup = { name: filename, at: payload.exportedAt };
       window.IronHealth.saveTextFile(filename, 'application/json', jsonText);
+      return;
     } else {
       const blob = new Blob([jsonText], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
@@ -3570,6 +3588,7 @@ DATA:
         if (data.reminders) localStorage.setItem(KEYS.reminders, JSON.stringify(data.reminders));
         if (Array.isArray(data.bodyScans)) saveScans(data.bodyScans);
         if (data.aiReviews) localStorage.setItem(KEYS.reviews, JSON.stringify(data.aiReviews));
+        if (data.notifications) localStorage.setItem(KEYS.notifications, data.notifications);
         if (data.exportedAt) localStorage.setItem(KEYS.lastBackup, data.exportedAt);
         location.reload();
       } catch (_) {
@@ -3734,18 +3753,24 @@ DATA:
 
   function hcPushCurrentSession() {
     if (!window.IronHealth || !session || !session.worked || session.hcLogged || session.runOnly) return;
-    const results = session.list.filter(ex => session.results[ex.id]);
-    if (!results.length) return;
+    if (!session.list.some(ex => session.results[ex.id])) return;
+
+    // The record id is per day and block, so each push replaces the last one: send
+    // everything done in this block today, not only this sitting
+    const todayKey = getDateKey();
+    const rec = getArchive()[todayKey] || {};
+    const done = (rec.items || []).filter(it => it.block === session.blockKey);
+    if (!done.length) return;
 
     session.hcLogged = true;
-    const todayKey = getDateKey();
     const dayData = getEffectiveDayData(session.dayKey);
     const blockLabel = session.blockKey === 'am' ? 'AM' : 'PM';
     const title = `Iron Protocol · ${dayData.title} (${blockLabel})`;
-    const isMobility = results.every(ex => ex.mode === 'stretch');
-    const notes = results.map(ex => `${ex.name}: ${session.results[ex.id].desc}`).join('\n');
+    const isMobility = done.every(it => it.mode === 'stretch');
+    const notes = done.map(it => `${it.name}: ${it.desc}`).join('\n');
     const endMs = Date.now();
-    const durMs = Math.max(60000, session.activeMs || (endMs - (session.startedAt || endMs)));
+    const totalMin = (rec.minutes && rec.minutes[session.blockKey]) || 0;
+    const durMs = Math.max(60000, totalMin * 60000 || session.activeMs);
     const startMs = endMs - durMs;
 
     window.IronHealth.logWorkout(
@@ -3773,6 +3798,8 @@ DATA:
       if (btn) btn.textContent = 'Connect';
     } else if (hcState === 'update_required') {
       st.textContent = 'Install or update Health Connect from the Play Store first.';
+    } else if (hcState.startsWith('error:')) {
+      st.textContent = `Health Connect error: ${hcState.slice(6) || 'unknown'}. Tap Sync Runs to try again.`;
     } else {
       st.textContent = 'Health Connect is unavailable on this device.';
     }
@@ -3783,15 +3810,25 @@ DATA:
     const archive = getArchive();
     let imported = 0;
 
+    // Two runs on the same day count as one longer run
+    const byDate = {};
     runs.forEach(r => {
       if (!r.date || !(r.km >= 0.5) || !(r.secs >= 60)) return;
-      if (!archive[r.date]) {
-        archive[r.date] = { expected: 0, isRestDay: false, walk: false, items: [] };
+      const d = byDate[r.date] || (byDate[r.date] = { km: 0, secs: 0 });
+      d.km += r.km;
+      d.secs += r.secs;
+    });
+
+    Object.keys(byDate).forEach(date => {
+      const r = { km: Math.round(byDate[date].km * 100) / 100, secs: byDate[date].secs };
+      if (archive[date] && archive[date].runDismissed) return; // removed by hand
+      if (!archive[date]) {
+        archive[date] = { expected: 0, isRestDay: false, walk: false, items: [] };
       }
-      const existing = archive[r.date].run;
-      // Keep manual runs intact; overwrite only if empty or if Health Connect found a longer run
-      if (!existing || (existing.source === 'hc' && r.km >= existing.km)) {
-        archive[r.date].run = { km: r.km, secs: r.secs, source: 'hc' };
+      const existing = archive[date].run;
+      // Manual runs stay as entered; a Health Connect run updates only when it changed
+      if (!existing || (existing.source === 'hc' && (existing.km !== r.km || existing.secs !== r.secs))) {
+        archive[date].run = { km: r.km, secs: r.secs, source: 'hc' };
         imported++;
       }
     });

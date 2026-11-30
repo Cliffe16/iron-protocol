@@ -61,6 +61,10 @@ class MainActivity : AppCompatActivity() {
     ) { emitNotificationStatus() }
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
     private var pendingSaveContent: String? = null
+    private var pendingSaveName: String? = null
+    // Health Connect auto-sync runs once the page has loaded, then at most every 5 minutes
+    private var pageReady = false
+    private var lastAutoSyncMs = 0L
 
     private val hcPermissions = setOf(
         HealthPermission.getReadPermission(ExerciseSessionRecord::class),
@@ -88,13 +92,24 @@ class MainActivity : AppCompatActivity() {
         ActivityResultContracts.CreateDocument("*/*")
     ) { uri ->
         val content = pendingSaveContent
+        val name = pendingSaveName ?: ""
         pendingSaveContent = null
-        if (uri != null && content != null) {
-            lifecycleScope.launch(Dispatchers.IO) {
+        pendingSaveName = null
+        if (uri == null || content == null) {
+            // Cancelled: the page must not count this as a backup
+            callWeb("window.onFileSaved", JSONObject().put("ok", false).put("name", name).toString())
+            return@registerForActivityResult
+        }
+        lifecycleScope.launch(Dispatchers.IO) {
+            val ok = try {
                 contentResolver.openOutputStream(uri)?.use { out ->
                     out.write(content.toByteArray(Charsets.UTF_8))
-                }
+                    true
+                } ?: false
+            } catch (e: Exception) {
+                false
             }
+            callWeb("window.onFileSaved", JSONObject().put("ok", ok).put("name", name).toString())
         }
     }
 
@@ -130,6 +145,7 @@ class MainActivity : AppCompatActivity() {
                 ): WebResourceResponse? = assetLoader.shouldInterceptRequest(request.url)
 
                 override fun onPageFinished(view: WebView?, url: String?) {
+                    pageReady = true
                     checkAndEmitStatus(autoSync = true)
                 }
             }
@@ -193,7 +209,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        if (::webView.isInitialized) {
+        // On a cold start the page isn't loaded yet; onPageFinished does the first check
+        if (::webView.isInitialized && pageReady) {
             checkAndEmitStatus(autoSync = true)
             // Back from system settings: the user may have changed notification permissions
             emitNotificationStatus()
@@ -230,7 +247,13 @@ class MainActivity : AppCompatActivity() {
                 val granted = client.permissionController.getGrantedPermissions()
                 val ok = granted.containsAll(hcPermissions)
                 emitStatusToWeb(if (ok) "connected" else "permissions_needed")
-                if (ok && autoSync) pullRunsToWeb(daysBack = 30, silent = true)
+                // Returning from a file picker or the lock screen shouldn't re-read 30 days each
+                // time; the Sync Runs button is never throttled
+                val now = System.currentTimeMillis()
+                if (ok && autoSync && now - lastAutoSyncMs > 5 * 60_000L) {
+                    lastAutoSyncMs = now
+                    pullRunsToWeb(daysBack = 30, silent = true)
+                }
             } catch (e: Exception) {
                 emitStatusToWeb("error:${e.message ?: "unknown"}")
             }
@@ -482,6 +505,7 @@ class MainActivity : AppCompatActivity() {
         @JavascriptInterface
         fun saveTextFile(filename: String, mimeType: String, content: String) {
             pendingSaveContent = content
+            pendingSaveName = filename
             runOnUiThread {
                 saveFileLauncher.launch(filename)
             }
