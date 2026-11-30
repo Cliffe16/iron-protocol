@@ -240,7 +240,13 @@ class MainActivity : AppCompatActivity() {
                     .put("silent", silent)
                     .toString()
                 callWeb("window.onHealthRunsSynced", payload)
+            } catch (e: Exception) {
+                if (!silent) {
+                    emitStatusToWeb("error:${e.message ?: "sync failed"}")
                 }
+            }
+        }
+    }
 
     private fun emitStatusToWeb(status: String) {
         callWeb("window.onHealthStatus", JSONObject().put("status", status).toString())
@@ -308,10 +314,7 @@ class MainActivity : AppCompatActivity() {
                         else
                             ExerciseSessionRecord.EXERCISE_TYPE_STRENGTH_TRAINING,
                         title = title,
-                        notes = notes.ifBlank { null },
-                        segments = emptyList(),
-                        laps = emptyList(),
-                        exerciseRoute = null
+                        notes = notes.ifBlank { null }
                     )
                     client.insertRecords(listOf(record))
                     callWeb(
@@ -346,11 +349,7 @@ class MainActivity : AppCompatActivity() {
                         endZoneOffset = offset,
                         metadata = Metadata.manualEntry(clientRecordId = clientId),
                         exerciseType = ExerciseSessionRecord.EXERCISE_TYPE_RUNNING,
-                        title = "Iron Protocol · Run",
-                        notes = null,
-                        segments = emptyList(),
-                        laps = emptyList(),
-                        exerciseRoute = null
+                        title = "Iron Protocol · Run"
                     )
                     val distRec = DistanceRecord(
                         startTime = startInst,
@@ -373,10 +372,4 @@ class MainActivity : AppCompatActivity() {
             }
         }
     }
-}            }
-        }
-    }
-            } catch (e: Exception) {
-                if (!silent) {
-                    emitStatusToWeb("error:${e.message ?: "sync failed"}")
-
+}

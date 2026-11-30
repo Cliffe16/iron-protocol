@@ -21,7 +21,14 @@ class PermissionsRationaleActivity : AppCompatActivity() {
         }
         val body = TextView(this).apply {
             text = "\nIron Protocol stays 100% local on your device.\n\n" +
-                "• Write Exercise & Distance: logs completed strength, mobility, and run sessions to Health Connect so they appear in Google Fit.\n" +
-                "• Read Exercise & Distance: pulls runs tracked in Google Fit into Iron Protocol automatically.\n\n" +
+                "- Write Exercise & Distance: logs completed strength, mobility, and run sessions to Health Connect so they appear in Google Fit.\n" +
+                "- Read Exercise & Distance: pulls runs tracked in Google Fit into Iron Protocol automatically.\n\n" +
                 "No health data is sent to any external server."
             textSize = 15f
+            setTextColor(Color.parseColor("#a6a6ae"))
+        }
+        layout.addView(title)
+        layout.addView(body)
+        setContentView(layout)
+    }
+}
