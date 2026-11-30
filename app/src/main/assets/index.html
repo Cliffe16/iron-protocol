@@ -1375,9 +1375,12 @@
     const archive = getArchive();
     const cleanKm = Math.round(km * 100) / 100;
     const previous = todayRecord(archive).run;
-    todayRecord(archive).run = { km: cleanKm, secs, source: 'manual' };
+    // A run that came from Health Connect is already there; editing it (once or many
+    // times) must never write a second copy
+    const fromHc = !!(previous && (previous.source === 'hc' || previous.fromHc));
+    todayRecord(archive).run = { km: cleanKm, secs, source: 'manual', ...(fromHc ? { fromHc: true } : {}) };
     saveArchive(archive);
-    if (window.IronHealth && !(previous && previous.source === 'hc')) {
+    if (window.IronHealth && !fromHc) {
       const endMs = Date.now();
       window.IronHealth.logRun(`iron-protocol-run-${getDateKey()}`, endMs - secs * 1000, endMs, cleanKm);
     }
@@ -1389,7 +1392,12 @@
     if (!(await askDialog('Remove today’s run?', { ok: 'Remove Run', danger: true }))) return;
     const archive = getArchive();
     const rec = todayRecord(archive);
-    if (rec.run && rec.run.source === 'hc') rec.runDismissed = true;
+    const run = rec.run;
+    if (run && (run.source === 'hc' || run.fromHc)) {
+      rec.runDismissed = true; // so the next sync doesn't bring it back
+    } else if (run && window.IronHealth && window.IronHealth.deleteRun) {
+      window.IronHealth.deleteRun(`iron-protocol-run-${getDateKey()}`); // the copy this app wrote
+    }
     delete rec.run;
     saveArchive(archive);
     runFormOpen = false;
@@ -3569,6 +3577,7 @@ DATA:
 
   function importBackup(event) {
     const file = event.target.files && event.target.files[0];
+    event.target.value = ''; // so choosing the same file again still counts
     if (!file) return;
     const reader = new FileReader();
     reader.onload = (e) => {

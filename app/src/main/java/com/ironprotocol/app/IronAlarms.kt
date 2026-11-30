@@ -50,7 +50,7 @@ object IronAlarms {
     fun cancelRest(ctx: Context) {
         alarms(ctx).cancel(pending(ctx, ACTION_REST, RC_REST))
         prefs(ctx).edit().remove("restEnd").apply()
-        IronNotifications.cancelCountdown(ctx)
+        IronNotifications.cancelRestNotifications(ctx)
     }
 
     /** The rest still running, as (end time, title, text), or null. */

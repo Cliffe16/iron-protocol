@@ -102,6 +102,13 @@ object IronNotifications {
         NotificationManagerCompat.from(ctx).cancel(ID_COUNTDOWN)
     }
 
+    /** Back in the app or rest cancelled: neither the countdown nor "Rest over" is needed. */
+    fun cancelRestNotifications(ctx: Context) {
+        val nm = NotificationManagerCompat.from(ctx)
+        nm.cancel(ID_COUNTDOWN)
+        nm.cancel(ID_REST_DONE)
+    }
+
     fun reminder(ctx: Context, kind: String) {
         val (title, text) = REMINDERS[kind] ?: return
         post(

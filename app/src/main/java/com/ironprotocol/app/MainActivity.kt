@@ -2,6 +2,7 @@ package com.ironprotocol.app
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
@@ -62,6 +63,7 @@ class MainActivity : AppCompatActivity() {
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
     private var pendingSaveContent: String? = null
     private var pendingSaveName: String? = null
+    private var pendingSaveMime = "*/*"
     // Health Connect auto-sync runs once the page has loaded, then at most every 5 minutes
     private var pageReady = false
     private var lastAutoSyncMs = 0L
@@ -88,8 +90,13 @@ class MainActivity : AppCompatActivity() {
         fileChooserCallback = null
     }
 
+    // Saves with the type the page asks for (application/json, text/calendar), so the file
+    // is labelled correctly and shows up when picking it again
     private val saveFileLauncher = registerForActivityResult(
-        ActivityResultContracts.CreateDocument("*/*")
+        object : ActivityResultContracts.CreateDocument("*/*") {
+            override fun createIntent(context: Context, input: String): Intent =
+                super.createIntent(context, input).setType(pendingSaveMime)
+        }
     ) { uri ->
         val content = pendingSaveContent
         val name = pendingSaveName ?: ""
@@ -158,8 +165,14 @@ class MainActivity : AppCompatActivity() {
                 ): Boolean {
                     fileChooserCallback?.onReceiveValue(null)
                     fileChooserCallback = callback
-                    val types = params.acceptTypes.filter { it.isNotBlank() }.toTypedArray()
-                    openFileLauncher.launch(if (types.isEmpty()) arrayOf("*/*") else types)
+                    // Only real MIME types (".json" is an extension). Anything but an image picker
+                    // shows all files: storage apps label .json backups inconsistently
+                    val types = params.acceptTypes
+                        .flatMap { it.split(",") }
+                        .map { it.trim() }
+                        .filter { "/" in it }
+                    val imagesOnly = types.isNotEmpty() && types.all { it.startsWith("image/") }
+                    openFileLauncher.launch(if (imagesOnly) types.toTypedArray() else arrayOf("*/*"))
                     return true
                 }
             }
@@ -184,8 +197,11 @@ class MainActivity : AppCompatActivity() {
             override fun handleOnBackPressed() {
                 webView.evaluateJavascript("window.onNativeBack && window.onNativeBack()") { res ->
                     if (res != "true") {
+                        // Hand this one press to Android (which only backgrounds the app on 12+),
+                        // then take Back again so the page gets it when the app comes back
                         isEnabled = false
                         onBackPressedDispatcher.onBackPressed()
+                        isEnabled = true
                     }
                 }
             }
@@ -195,7 +211,7 @@ class MainActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         isVisible = true
-        IronNotifications.cancelCountdown(this)
+        IronNotifications.cancelRestNotifications(this)
     }
 
     override fun onStop() {
@@ -447,6 +463,20 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        /** Removes a run this app logged (session and distance), when you delete it in the app. */
+        @JavascriptInterface
+        fun deleteRun(clientId: String) {
+            val client = getHcClient() ?: return
+            lifecycleScope.launch(Dispatchers.IO) {
+                try {
+                    val granted = client.permissionController.getGrantedPermissions()
+                    if (!granted.containsAll(hcPermissions)) return@launch
+                    client.deleteRecords(ExerciseSessionRecord::class, emptyList(), listOf(clientId))
+                    client.deleteRecords(DistanceRecord::class, emptyList(), listOf("${clientId}_dist"))
+                } catch (_: Exception) { }
+            }
+        }
+
         // --- Notifications ---
 
         @JavascriptInterface
@@ -506,6 +536,7 @@ class MainActivity : AppCompatActivity() {
         fun saveTextFile(filename: String, mimeType: String, content: String) {
             pendingSaveContent = content
             pendingSaveName = filename
+            pendingSaveMime = mimeType.ifBlank { "*/*" }
             runOnUiThread {
                 saveFileLauncher.launch(filename)
             }
