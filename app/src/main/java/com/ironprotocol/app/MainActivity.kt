@@ -71,6 +71,8 @@ class MainActivity : AppCompatActivity() {
     // Health Connect auto-sync runs once the page has loaded, then at most every 5 minutes
     private var pageReady = false
     private var lastAutoSyncMs = 0L
+    // A notification button (Start session, Log scan, Open report) waiting for the page
+    private var pendingAction: Pair<String, String>? = null
 
     private val hcPermissions = setOf(
         HealthPermission.getReadPermission(ExerciseSessionRecord::class),
@@ -140,6 +142,7 @@ class MainActivity : AppCompatActivity() {
         )
         super.onCreate(savedInstanceState)
         IronNotifications.ensureChannels(this)
+        takeAction(intent)
 
         val assetLoader = WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
@@ -164,6 +167,7 @@ class MainActivity : AppCompatActivity() {
                 override fun onPageFinished(view: WebView?, url: String?) {
                     pageReady = true
                     checkAndEmitStatus(autoSync = true)
+                    deliverAction()
                 }
             }
 
@@ -222,6 +226,35 @@ class MainActivity : AppCompatActivity() {
         super.onStart()
         isVisible = true
         IronNotifications.cancelRestNotifications(this)
+        // +15s may have been tapped on the lock screen; the page timer follows the alarm
+        IronAlarms.activeRest(this)?.let { (endAt, _, _) ->
+            if (pageReady) callWeb("window.onRestEnd", JSONObject().put("endAt", endAt).toString())
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        takeAction(intent)
+    }
+
+    /** Remembers the button tapped on a reminder and clears that reminder and its re-pings. */
+    private fun takeAction(intent: Intent?) {
+        val action = intent?.getStringExtra("action") ?: return
+        val kind = intent.getStringExtra("kind") ?: ""
+        intent.removeExtra("action")
+        if (kind.isNotEmpty()) {
+            IronAlarms.cancelRepings(this, kind)
+            IronNotifications.cancelReminder(this, kind)
+        }
+        pendingAction = action to kind
+        deliverAction()
+    }
+
+    private fun deliverAction() {
+        val (action, kind) = pendingAction ?: return
+        if (!pageReady) return
+        pendingAction = null
+        callWeb("window.onNotificationAction", JSONObject().put("action", action).put("kind", kind).toString())
     }
 
     override fun onStop() {
@@ -276,6 +309,8 @@ class MainActivity : AppCompatActivity() {
                 // Returning from a file picker or the lock screen shouldn't re-read 30 days each
                 // time; the Sync Runs button is never throttled
                 val now = System.currentTimeMillis()
+                // Today's walking distance is one cheap query, so it isn't throttled
+                if (ok && autoSync) pullWalkToWeb()
                 if (ok && autoSync && now - lastAutoSyncMs > 5 * 60_000L) {
                     lastAutoSyncMs = now
                     pullRunsToWeb(daysBack = 30, silent = true)
@@ -355,6 +390,34 @@ class MainActivity : AppCompatActivity() {
                     emitStatusToWeb("error:${e.message ?: "sync failed"}")
                 }
             }
+        }
+    }
+
+    /** Today's total distance (phone, watch or any app; Health Connect removes overlaps). */
+    private fun pullWalkToWeb() {
+        val client = getHcClient() ?: return
+        lifecycleScope.launch {
+            try {
+                val zone = ZoneId.systemDefault()
+                val today = java.time.LocalDate.now(zone)
+                val start = today.atStartOfDay(zone).toInstant()
+                val agg = withContext(Dispatchers.IO) {
+                    client.aggregate(
+                        AggregateRequest(
+                            metrics = setOf(DistanceRecord.DISTANCE_TOTAL),
+                            timeRangeFilter = TimeRangeFilter.between(start, Instant.now())
+                        )
+                    )
+                }
+                val km = (agg[DistanceRecord.DISTANCE_TOTAL]?.inMeters ?: 0.0) / 1000.0
+                callWeb(
+                    "window.onHealthWalk",
+                    JSONObject()
+                        .put("date", today.format(DateTimeFormatter.ofPattern("yyyy-MM-dd")))
+                        .put("km", Math.round(km * 100.0) / 100.0)
+                        .toString()
+                )
+            } catch (_: Exception) { }
         }
     }
 
@@ -451,6 +514,7 @@ class MainActivity : AppCompatActivity() {
         fun syncRuns(daysBack: Int) {
             pullRunsToWeb(daysBack.toLong().coerceIn(1, 30), silent = false)
             pullBodyToWeb(daysBack.toLong().coerceIn(1, 30), silent = false)
+            pullWalkToWeb()
         }
 
         @JavascriptInterface

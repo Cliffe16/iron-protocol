@@ -15,12 +15,23 @@ import java.time.ZonedDateTime
  */
 object IronAlarms {
     const val ACTION_REST = "com.ironprotocol.app.REST_DONE"
+    const val ACTION_REST_ADD = "com.ironprotocol.app.REST_ADD"
     const val ACTION_REMINDER = "com.ironprotocol.app.REMINDER"
+    const val ACTION_REPING = "com.ironprotocol.app.REPING"
+    const val ACTION_SNOOZE = "com.ironprotocol.app.SNOOZE"
+    const val ACTION_SNOOZE_DUE = "com.ironprotocol.app.SNOOZE_DUE"
+
+    /** An ignored reminder pings again this many times, this far apart. */
+    const val REPINGS = 3
+    private const val REPING_MS = 10 * 60_000L
+    private const val SNOOZE_MS = 10 * 60_000L
 
     private const val PREFS = "iron_alarms"
     private const val RC_REST = 10
     private const val RC_REMINDER_BASE = 20
-    private val KINDS = listOf("am", "pm", "weigh", "report")
+    private const val RC_REPING_BASE = 30
+    private const val RC_SNOOZE_BASE = 60
+    private val KINDS = IronNotifications.KINDS
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private fun alarms(ctx: Context) = ctx.getSystemService(AlarmManager::class.java)
@@ -29,9 +40,10 @@ object IronAlarms {
     fun canExact(ctx: Context) =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms(ctx).canScheduleExactAlarms()
 
-    private fun pending(ctx: Context, action: String, requestCode: Int, kind: String? = null): PendingIntent {
+    private fun pending(ctx: Context, action: String, requestCode: Int, kind: String? = null, ping: Int = 0): PendingIntent {
         val intent = Intent(ctx, AlarmReceiver::class.java).setAction(action)
         if (kind != null) intent.putExtra("kind", kind)
+        intent.putExtra("ping", ping)
         return PendingIntent.getBroadcast(ctx, requestCode, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
@@ -51,6 +63,14 @@ object IronAlarms {
         alarms(ctx).cancel(pending(ctx, ACTION_REST, RC_REST))
         prefs(ctx).edit().remove("restEnd").apply()
         IronNotifications.cancelRestNotifications(ctx)
+    }
+
+    /** +15s from the lock-screen countdown: moves the alarm and the countdown. */
+    fun addRest(ctx: Context, seconds: Int) {
+        val (end, title, text) = activeRest(ctx) ?: return
+        val newEnd = end + seconds * 1000L
+        scheduleRest(ctx, newEnd, title, text)
+        IronNotifications.countdown(ctx, newEnd, title, text)
     }
 
     /** The rest still running, as (end time, title, text), or null. */
@@ -76,18 +96,51 @@ object IronAlarms {
         rescheduleReminders(ctx)
     }
 
+    private fun config(ctx: Context) =
+        prefs(ctx).getString("reminders", null)?.let { runCatching { JSONObject(it) }.getOrNull() }
+
+    /** Today's session for a reminder, as (title, detail), from the labels the page sends. */
+    fun todayLabel(ctx: Context, kind: String): Pair<String, String>? {
+        val labels = config(ctx)?.optJSONObject(kind)?.optJSONArray("labels") ?: return null
+        val item = labels.optJSONArray(ZonedDateTime.now().dayOfWeek.value % 7) ?: return null
+        val title = item.optString(0)
+        return if (title.isBlank()) null else title to item.optString(1)
+    }
+
     /** Sets (or clears) the next alarm for each reminder. Runs after each one fires and after a reboot. */
     fun rescheduleReminders(ctx: Context) {
-        val config = prefs(ctx).getString("reminders", null)?.let { runCatching { JSONObject(it) }.getOrNull() }
+        val config = config(ctx)
         KINDS.forEachIndexed { i, kind ->
             val pi = pending(ctx, ACTION_REMINDER, RC_REMINDER_BASE + i, kind)
             alarms(ctx).cancel(pi)
-            val cfg = config?.optJSONObject(kind) ?: return@forEachIndexed
-            if (!cfg.optBoolean("on")) return@forEachIndexed
+            val cfg = config?.optJSONObject(kind)
+            if (cfg == null || !cfg.optBoolean("on")) {
+                cancelRepings(ctx, kind)
+                return@forEachIndexed
+            }
             val next = nextTime(kind, cfg) ?: return@forEachIndexed
             // A few minutes late is fine for a reminder, so no exact alarm needed
             alarms(ctx).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi)
         }
+    }
+
+    /** Next ping of an ignored reminder, 10 minutes on; up to [REPINGS] of them. */
+    fun scheduleReping(ctx: Context, kind: String, ping: Int) {
+        if (ping > REPINGS) return
+        val pi = pending(ctx, ACTION_REPING, RC_REPING_BASE + KINDS.indexOf(kind), kind, ping)
+        alarms(ctx).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + REPING_MS, pi)
+    }
+
+    fun cancelRepings(ctx: Context, kind: String) {
+        alarms(ctx).cancel(pending(ctx, ACTION_REPING, RC_REPING_BASE + KINDS.indexOf(kind), kind))
+    }
+
+    /** Snooze: the reminder goes away and comes back in 10 minutes (then re-pings as usual). */
+    fun snooze(ctx: Context, kind: String) {
+        cancelRepings(ctx, kind)
+        IronNotifications.cancelReminder(ctx, kind)
+        val pi = pending(ctx, ACTION_SNOOZE_DUE, RC_SNOOZE_BASE + KINDS.indexOf(kind), kind)
+        alarms(ctx).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + SNOOZE_MS, pi)
     }
 
     private fun nextTime(kind: String, cfg: JSONObject): Long? {

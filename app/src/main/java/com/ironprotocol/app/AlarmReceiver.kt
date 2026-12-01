@@ -4,9 +4,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 
-/** Fires for rest ends and reminders scheduled by IronAlarms. Not exported. */
+/** Fires for rest ends, reminders, re-pings, snoozes and +15s. Not exported. */
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        val kind = intent.getStringExtra("kind")
         when (intent.action) {
             IronAlarms.ACTION_REST -> {
                 val (title, text) = IronAlarms.takeRest(context)
@@ -14,10 +15,26 @@ class AlarmReceiver : BroadcastReceiver() {
                 // With the app on screen, the page beeps and vibrates itself
                 if (!MainActivity.isVisible) IronNotifications.restDone(context, title, text)
             }
+            IronAlarms.ACTION_REST_ADD -> IronAlarms.addRest(context, 15)
             IronAlarms.ACTION_REMINDER -> {
-                val kind = intent.getStringExtra("kind") ?: return
+                if (kind == null) return
                 IronNotifications.reminder(context, kind)
+                IronAlarms.scheduleReping(context, kind, 1)
                 IronAlarms.rescheduleReminders(context)
+            }
+            IronAlarms.ACTION_SNOOZE -> if (kind != null) IronAlarms.snooze(context, kind)
+            IronAlarms.ACTION_SNOOZE_DUE -> {
+                if (kind == null) return
+                IronNotifications.reminder(context, kind)
+                IronAlarms.scheduleReping(context, kind, 1)
+            }
+            IronAlarms.ACTION_REPING -> {
+                if (kind == null) return
+                // Opened or swiped away since: stop. Otherwise ping again, up to 3 times.
+                if (!IronNotifications.isShowing(context, kind)) return
+                val ping = intent.getIntExtra("ping", 1)
+                IronNotifications.reminder(context, kind, ping)
+                IronAlarms.scheduleReping(context, kind, ping + 1)
             }
         }
     }

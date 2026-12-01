@@ -597,7 +597,7 @@
       <li><b>Sat · 57 min + run</b>Chest &amp; Arms, and a 5 km run instead of the walk</li>
       <li><b>Sun · 15 min</b>Rest</li>
     </ul>
-    <p>Mon and Fri evenings use only the barbell and pull-up bar. Tue, Thu and Sat evenings use only dumbbells and bodyweight, so you never rebuild the kit mid-session.</p>
+    <p>Mon and Fri evenings use the barbell and pull-up bar. Thu and Sat evenings use dumbbells and bodyweight. Tue evening uses dumbbells, then the barbell for squats and calf raises.</p>
   </details>
 
   <details class="card g">
@@ -762,7 +762,8 @@
     geminiModel: 'geminiModel_v1',
     reviews: 'aiReviews_v1',
     notifications: 'notifications_v1',
-    scanDismissed: 'scanDismissed_v1'
+    scanDismissed: 'scanDismissed_v1',
+    activeSession: 'activeSession_v1'
   };
 
   function safeRead(key, fallback) {
@@ -870,12 +871,12 @@
       pm: {
         title: "Unilateral Quads, Hinge & Calves",
         estMins: 45,
-        kit: ["DB"],
+        kit: ["DB", "BB"],
         exercises: [
           { id: "tue_pm_bss", warmup: true, name: "Bulgarian Split Squats", ss: "A", startKg: 6, mode: "straight", kit: "DB", isLeg: true, cue: "3×10–15/leg • start 6–8.5 kg/hand • rear foot elevated" },
           { id: "tue_pm_slrdl", name: "Single leg RDLs", ss: "A", startKg: 6, mode: "straight", kit: "DB", isLeg: true, cue: "3×10–15/leg • start 6–8.5 kg/hand • hips square" },
-          { id: "tue_pm_goblet", warmup: true, name: "Squats", ss: "B", startKg: 12, mode: "rp", kit: "DB", isLeg: true, singleDB: true, cue: "20-rep RP • start 12–14.5 kg (1 DB) • heels on 2.5 kg plates" },
-          { id: "tue_pm_calf", name: "Single Leg Calf Raises", ss: "B", startKg: 11, mode: "rp", kit: "DB", isLeg: true, singleDB: true, cue: "20-rep RP/leg • start 11–12 kg (1 DB) • 2s bottom pause" },
+          { id: "tue_pm_goblet", name: "Squats", ss: "B", startKg: 20.5, mode: "rp", kit: "BB", isLeg: true, cue: "20-rep RP • barbell • heels on 2.5 kg plates" },
+          { id: "tue_pm_calf", name: "Single Leg Calf Raises", ss: "B", startKg: 11, mode: "rp", kit: "BB", isLeg: true, cue: "20-rep RP/leg • barbell • 2s squeeze at the top, full stretch at the bottom" },
           { id: "tue_pm_suitcase", name: "Offset DB Suitcase March", ss: "C", startKg: 13.5, mode: "straight", kit: "DB", singleDB: true, cue: "3×12/side • start 13.5–14.5 kg (1 DB) • stay upright" }
         ]
       }
@@ -1032,6 +1033,7 @@
       activeBlock = "am";
     }
     renderToday();
+    restoreSession();
   });
 
 
@@ -1317,6 +1319,8 @@
       return { secs: straightRest(ex, blockKey), label: 'Rest' };
     }
     if (nextEx.ss === ex.ss && ex.ss !== 'Z') return { secs: 45, label: 'Superset switch' };
+    // Legs need longer to recover before the next exercise
+    if (isLegEx(ex)) return { secs: 150, label: 'Next exercise' };
     return { secs: blockKey === 'am' ? 60 : 105, label: 'Next exercise' };
   }
 
@@ -1356,6 +1360,32 @@
   }
 
   // --- DAILY 5KM WALK CHECK-IN ---
+  const WALK_KM = 5;
+
+  function walkSub(rec, done) {
+    const km = rec && rec.walkKm;
+    if (km == null) return done ? 'Done today' : 'Daily';
+    return `${fmtNum(km)} / ${WALK_KM} km`;
+  }
+
+  // From Health Connect: the day's distance so far. Ticks the walk once at 5 km;
+  // if you untick it by hand afterwards, it stays unticked.
+  window.onHealthWalk = function(payload) {
+    if (!payload || payload.date !== getDateKey() || !(payload.km >= 0)) return;
+    const archive = getArchive();
+    const rec = todayRecord(archive);
+    const before = rec.walkKm;
+    rec.walkKm = payload.km;
+    if (payload.km >= WALK_KM && !rec.walk && !rec.walkAuto) {
+      rec.walk = true;
+      rec.walkAuto = true;
+    }
+    if (before === rec.walkKm && !rec.walkAuto) return;
+    saveArchive(archive);
+    renderToday();
+    if (session) renderSession();
+  };
+
   function toggleDailyWalk() {
     initAudio();
     const todayKey = getDateKey();
@@ -1586,7 +1616,7 @@
     const todayRun = archive[getDateKey()] && archive[getDateKey()].run;
     html += `
       <ul class="ex-list" style="margin-top:14px">${isRunDay(dayKey) ? runRowHtml(todayRun) : `<li><button class="ex-row ${walkDone ? 'done' : ''}" aria-pressed="${walkDone}" onclick="toggleDailyWalk()">
-        <span class="ex-txt"><span class="ex-name">5 km walk</span><span class="ex-sub">${walkDone ? 'Done today' : 'Daily'}</span></span>
+        <span class="ex-txt"><span class="ex-name">5 km walk</span><span class="ex-sub num">${walkSub(archive[getDateKey()], walkDone)}</span></span>
         <span class="chk">${CHECK_SVG}</span>
       </button></li>`}${weighInDue() ? `
       <li><button class="ex-row" onclick="openWeighIn()">
@@ -1902,9 +1932,51 @@
     };
   }
 
+  // Android can drop the page while you're in another app (or reopen it from a
+  // notification), so the open session is saved as you go and picked up again on start
+  function persistSession() {
+    try {
+      if (!session || session.phase === 'done') {
+        localStorage.removeItem(KEYS.activeSession);
+        return;
+      }
+      const t = timer.interval ? { endAt: timer.endAt, total: timer.total, label: timer.label } : null;
+      localStorage.setItem(KEYS.activeSession, JSON.stringify({ date: getDateKey(), session, timer: t }));
+    } catch (_) {}
+  }
+
+  function restoreSession() {
+    const saved = safeRead(KEYS.activeSession, null);
+    if (!saved || !saved.session) return;
+    if (saved.date !== getDateKey()) { localStorage.removeItem(KEYS.activeSession); return; }
+    session = saved.session;
+    session.lastTick = Date.now();
+    const t = saved.timer;
+    if ((session.phase === 'rest' || session.phase === 'hold') && t) {
+      const onDone = session.phase === 'hold'
+        ? () => { if (session) completeStep(false); }
+        : () => { if (!session) return; session.phase = 'set'; renderSession(); };
+      if (t.endAt > Date.now()) {
+        startTimer(Math.ceil((t.endAt - Date.now()) / 1000), t.label, onDone);
+        timer.endAt = t.endAt;
+        timer.total = t.total;
+      } else if (session.phase === 'hold') {
+        onDone();
+        return;
+      } else {
+        session.phase = 'set';
+      }
+    } else if (session.phase === 'rest' || session.phase === 'hold') {
+      session.phase = 'set';
+    }
+    requestWakeLock();
+    renderSession();
+  }
+
   function renderSession() {
     const el = document.getElementById('session');
     document.body.classList.toggle('in-session', !!session);
+    persistSession();
     if (!session) {
       el.hidden = true;
       el.innerHTML = '';
@@ -2174,6 +2246,10 @@
   }
 
   document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden' && session) {
+      tickSessionClock();
+      persistSession();
+    }
     if (document.visibilityState !== 'visible' || !session) return;
     requestWakeLock();
     if (timer.interval) tickTimer();
@@ -3840,10 +3916,17 @@ DATA:
     const r = getReminders();
     const on = notificationsOn();
     const offset = parseInt(localStorage.getItem(KEYS.offset) || '0', 10) || 0;
-    const pmDays = [0, 1, 2, 3, 4, 5, 6].filter(d => rawSchedule[days[((d - offset) % 7 + 7) % 7]].pm.exercises.length);
+    const planFor = (d) => rawSchedule[days[((d - offset) % 7 + 7) % 7]];
+    const pmDays = [0, 1, 2, 3, 4, 5, 6].filter(d => planFor(d).pm.exercises.length);
+    // Per weekday (0 = Sunday): [day name, "4 exercises · about 60 min"] for the notification title
+    const labels = (block) => [0, 1, 2, 3, 4, 5, 6].map(d => {
+      const p = planFor(d);
+      const n = p[block].exercises.length;
+      return n ? [p.title, `${n} exercise${n === 1 ? "" : "s"} · about ${p[block].estMins} min`] : ["", ""];
+    });
     window.IronHealth.setReminders(JSON.stringify({
-      am: { ...r.am, on: on && r.am.on },
-      pm: { ...r.pm, on: on && r.pm.on, days: pmDays },
+      am: { ...r.am, on: on && r.am.on, labels: labels("am") },
+      pm: { ...r.pm, on: on && r.pm.on, days: pmDays, labels: labels("pm") },
       weigh: { ...r.weigh, on: on && r.weigh.on },
       report: { ...r.report, on: on && r.report.on }
     }));
@@ -3882,6 +3965,33 @@ DATA:
     document.getElementById('notif-settings-btn').hidden = !(on && !notifState.granted);
     document.getElementById('exact-btn').hidden = !(on && notifState.granted && !notifState.exact);
   }
+
+  // A reminder button was tapped: start that session, open the scan form, or the report
+  window.onNotificationAction = function(payload) {
+    if (!payload) return;
+    if (payload.action === "start") {
+      if (session) return; // a restored session wins
+      activeVirtualDay = todayVirtualDay;
+      activeBlock = payload.kind === "pm" ? "pm" : "am";
+      switchView("today");
+      if (getEffectiveDayData(activeVirtualDay)[activeBlock].exercises.length) startSession();
+    } else if (payload.action === "scan") {
+      openWeighIn();
+    } else if (payload.action === "report") {
+      reportMonth = defaultReportMonth();
+      histTab = "report";
+      switchView("history");
+    }
+  };
+
+  // +15s tapped on the lock-screen countdown: the page timer follows the phone alarm
+  window.onRestEnd = function(payload) {
+    if (!payload || !timer.interval || !(payload.endAt > timer.endAt)) return;
+    timer.total += Math.round((payload.endAt - timer.endAt) / 1000);
+    timer.endAt = payload.endAt;
+    tickTimer();
+    persistSession();
+  };
 
   window.onNotificationStatus = function(payload) {
     notifState = { granted: !!(payload && payload.granted), exact: !(payload && payload.exact === false) };

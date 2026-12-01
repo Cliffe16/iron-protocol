@@ -1,0 +1,91 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-01T17:00:00Z",
+  "title": "Design System: Iron Protocol",
+  "extensions": {
+    "colorMeta": {
+      "lime": { "role": "primary", "displayName": "Lime", "canonical": "#c6f24e" },
+      "graphite": { "role": "neutral", "displayName": "Graphite", "canonical": "#09090b" },
+      "record-gold": { "role": "tertiary", "displayName": "Record Gold", "canonical": "#f59e0b" }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Page titles and the day name." },
+      "metric": { "displayName": "Metric", "purpose": "Values in metric tiles; tabular figures." }
+    },
+    "shadows": [
+      { "name": "lime-lift", "value": "0 6px 20px -8px rgba(198,242,78,0.45)", "purpose": "Under the primary button only." },
+      { "name": "record-glow", "value": "0 0 10px rgba(245,158,11,0.35)", "purpose": "Record days in the calendar." }
+    ],
+    "motion": [
+      { "name": "press", "value": "transform 0.1s", "purpose": "Buttons scale to 0.98 when pressed." },
+      { "name": "state", "value": "background-color 0.15s", "purpose": "Rows, tabs and segments." }
+    ],
+    "breakpoints": [{ "name": "max", "value": "560px" }]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one lime action on a screen.",
+      "html": "<button class=\"ds-btn\">Start Session</button>",
+      "css": ".ds-btn{display:block;width:100%;padding:15px;border:0;border-radius:14px;background:#c6f24e;color:#111500;font:800 16px/1 -apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 6px 20px -8px rgba(198,242,78,.45);transition:transform .1s}.ds-btn:active{transform:scale(.98)}.ds-btn:focus-visible{outline:2px solid #c6f24e;outline-offset:2px}"
+    },
+    {
+      "name": "Metric Tile",
+      "kind": "card",
+      "refersTo": "metric-tile",
+      "description": "A measure with its change as an arrow chip.",
+      "html": "<div class=\"ds-tile\"><span>Weight</span><b>61.4<small>kg</small></b><i>&#9650; 0.2</i></div>",
+      "css": ".ds-tile{background:#1f1f23;border-radius:12px;padding:10px 12px;color:#f7f7f8;font-family:-apple-system,Segoe UI,Roboto,sans-serif;display:grid;gap:2px;width:110px}.ds-tile span{font-size:12px;font-weight:600;color:#82828b}.ds-tile b{font-size:21px;font-weight:750;font-variant-numeric:tabular-nums}.ds-tile small{font-size:12.5px;color:#a6a6ae;margin-left:2px}.ds-tile i{font-style:normal;font-size:12px;font-weight:700;color:#34d399}"
+    },
+    {
+      "name": "Settings Row",
+      "kind": "custom",
+      "refersTo": "settings-row",
+      "description": "Icon tile, title, status dot and a switch.",
+      "html": "<div class=\"ds-row\"><span class=\"ds-ico\"></span><span class=\"ds-main\"><b>Notifications</b><small>On</small></span><span class=\"ds-sw\"></span></div>",
+      "css": ".ds-row{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 12px 10px 14px;background:#141417;border-radius:16px;color:#f7f7f8;font-family:-apple-system,Segoe UI,Roboto,sans-serif}.ds-ico{width:32px;height:32px;border-radius:9px;background:rgba(198,242,78,.09)}.ds-main{flex:1;display:flex;flex-direction:column}.ds-main b{font-weight:600;font-size:15.5px}.ds-main small{font-size:13px;color:#82828b}.ds-main small::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#34d399;margin-right:6px}.ds-sw{width:50px;height:30px;border-radius:99px;background:#c6f24e}"
+    },
+    {
+      "name": "Bottom Tab",
+      "kind": "nav",
+      "refersTo": "tab-active",
+      "description": "Active tab in lime, others faint.",
+      "html": "<nav class=\"ds-tabs\"><span class=\"on\">Today</span><span>History</span><span>Guide</span><span>Settings</span></nav>",
+      "css": ".ds-tabs{display:flex;justify-content:space-around;background:rgba(9,9,11,.94);border-top:1px solid rgba(255,255,255,.08);padding:12px 0;font:600 11px -apple-system,Segoe UI,Roboto,sans-serif;color:#82828b}.ds-tabs .on{color:#c6f24e}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Training Log",
+    "overview": "Iron Protocol is a quiet graphite notebook that one person opens between sets, often sweaty, often one-handed. The page stays dark and still; lime marks only the next thing to do, and numbers carry the story. Words appear when a number or an icon can't say it.",
+    "keyCharacteristics": [
+      "Graphite surfaces stepped by lightness, no shadows on cards.",
+      "One lime action per screen; lime also marks \"today\" and the active tab.",
+      "Change is shown with ▲/▼ arrows: green up, red down, no colour when unchanged.",
+      "Gold is reserved for personal records.",
+      "Short labels; status as a coloured dot plus two or three words."
+    ],
+    "rules": [
+      { "name": "The One Voice Rule", "body": "Lime appears on at most one call to action per screen; everything else that is interactive is grey until pressed.", "section": "colors" },
+      { "name": "The Up Is Green Rule", "body": "Green means the number went up and red means it went down, whatever the measure. An unchanged value gets no colour and no arrow.", "section": "colors" },
+      { "name": "The Gold Is Earned Rule", "body": "Gold only ever marks a personal record.", "section": "colors" },
+      { "name": "The Number Leads Rule", "body": "When a screen reports a measure, the number is the largest text on its tile; its label sits above it in Label size.", "section": "typography" },
+      { "name": "The Flat By Default Rule", "body": "Cards and groups never get drop shadows; a new layer is a lighter surface.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do show change with an arrow and colour, not a sentence.",
+      "Do keep one lime action per screen.",
+      "Do put status in a dot plus two or three words.",
+      "Do use the dumbbell, the lime accent and the chime on anything the app shows outside itself.",
+      "Do use tabular figures for every number."
+    ],
+    "donts": [
+      "Don't add per-day or per-category colours; the user rejected them.",
+      "Don't use purple or periwinkle accents; they read as AI-made.",
+      "Don't use gold for anything but records.",
+      "Don't write hints that repeat what an icon, colour or layout already says.",
+      "Don't use all-caps labels or emoji as icons."
+    ]
+  }
+}
