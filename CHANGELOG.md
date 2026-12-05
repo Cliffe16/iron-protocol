@@ -1,0 +1,56 @@
+# Changelog
+
+Changes to the Iron Protocol Android app, newest first.
+
+## 2026-12-01
+
+From the "Iron protocol updates" list.
+
+- **Icon and design language:** added `DESIGN.md`, the app's design rules ("The Training Log"), covering screens, notifications and the icon. Google Fit still shows a poster icon, because another Play Store app uses the same package name (`com.ironprotocol.app`); the package name was kept on purpose.
+- **Notifications:**
+  - branded with the lime accent, the app icon and the app's own chime and vibration;
+  - session reminders name the session;
+  - Start session / Log scan / Open report and Snooze 10 min buttons;
+  - ignored reminders ping again at +10, +20 and +30 min;
+  - +15s on the lock-screen rest countdown.
+- **Walks:** the walk row shows today's distance from Health Connect and ticks itself at 5 km. Unticking it by hand sticks.
+- **Fix: workout lost after leaving the app.**
+  - The open session is saved after every step and reopens on the same step with the timer running (same day).
+  - The app always reopens as a single window.
+- **Leg rests:** 2:30 before the next exercise after any leg exercise (was 1:45, or 1:00 in the morning).
+- **Barbell squats and calf raises:** squats and single-leg calf raises use the barbell and its plate steps. Squats have no warm-up sets.
+- **Calf raise cue:** 2s squeeze at the top, full stretch at the bottom.
+
+## 2026-11-30
+
+- Weigh-ins (weight and body fat) sync from Health Connect, via Google Fit from the OKOK scale.
+- Body tab redesign:
+  - metric tiles with arrows;
+  - 1M / 3M / All chart range;
+  - lean, fat and per-month numbers;
+  - composition tiles;
+  - a compact log.
+- Settings redesign:
+  - grouped rows with icons;
+  - Health Connect status and sync;
+  - a notifications switch with reminder times;
+  - the AI API key;
+  - backup rows.
+  - Calendar export removed.
+- Report: day bars for the month, the month's body chart, and trend lines for lifts.
+- Phone notifications for rest ends and reminders, with on-time alarms and rescheduling after reboot.
+- App icon (lime dumbbell) and a UI/UX pass:
+  - in-app dialogs;
+  - larger touch targets;
+  - pressed states;
+  - shorter text.
+- Fixes:
+  - one signing key for every build, so updates install over the app;
+  - Health Connect runs re-importing or duplicating;
+  - edge-to-edge layout on Android 15;
+  - a workout entry in Health Connect losing the first half of a continued session;
+  - the backup date set when a save was cancelled;
+  - Health Connect errors shown as "unavailable";
+  - the back button breaking after leaving the app;
+  - backup files greyed out in the picker;
+  - "Rest over" staying in the notification shade.
