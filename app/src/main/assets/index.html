@@ -173,6 +173,7 @@
     .done .ex-name { color: var(--muted); }
     .ex-row.next { box-shadow: inset 3px 0 0 var(--accent); padding-left: 14px; background: linear-gradient(90deg, var(--accent-soft), transparent 70%); }
     .ex-row.next .ex-name { color: var(--ink); font-weight: 700; }
+    .ex-row.partial .chk { border-color: var(--accent); background: linear-gradient(to top, var(--accent-soft) 50%, transparent 50%); }
     .sec-label { font-size: 12.5px; font-weight: 600; color: var(--faint); margin: 24px 0 0 4px; }
 
     .rest-panel { background: var(--s1); border-radius: var(--r); padding: 20px; }
@@ -563,7 +564,7 @@
       <li><b>Pyramid</b>1, 2, 3 reps, then max. Rest 20s, 30s, 45s</li>
       <li><b>Holds</b>45–60s with slow breathing</li>
       <li><b>Supersets</b>A1 and A2 alternate with 45s between. 60s (morning) or 105s (evening) before the next pair</li>
-      <li><b>Warm-ups</b>Barbell rows, glute bridges, squats, split squats and overhead press start with easy sets: about half the weight × 8, then three-quarters × 4. Not logged</li>
+      <li><b>Warm-ups</b>Barbell rows, hip thrusts, split squats and overhead press start with easy sets: about half the weight × 8, then three-quarters × 4. Use − and + to change a warm-up weight. Not logged</li>
       <li><b>Saturday run</b>5 km by default at an easy, chatty pace (about 6:30–7:00 /km). Log the distance and time on Today and the pace is worked out. Do the morning balance block before you run</li>
       <li><b>Readiness</b>Before the day’s first session: sleep, soreness and energy. At 5/9 or below the app offers lighter-week weights for that session</li>
     </ul>
@@ -591,13 +592,13 @@
     <ul class="gl">
       <li><b>Mon · 55 min</b>Back &amp; Core</li>
       <li><b>Tue · 60 min</b>Legs</li>
-      <li><b>Wed · 15 min</b>Rest</li>
-      <li><b>Thu · 58 min</b>Chest &amp; Arms</li>
+      <li><b>Wed · 15 min</b>Recovery</li>
+      <li><b>Thu · 58 min</b>Chest, Shoulders &amp; Arms</li>
       <li><b>Fri · 60 min</b>Back &amp; Core</li>
-      <li><b>Sat · 57 min + run</b>Chest &amp; Arms, and a 5 km run instead of the walk</li>
-      <li><b>Sun · 15 min</b>Rest</li>
+      <li><b>Sat · 57 min + run</b>Chest, Shoulders &amp; Arms, and a 5 km run instead of the walk</li>
+      <li><b>Sun · 15 min</b>Recovery</li>
     </ul>
-    <p>Mon and Fri evenings use the barbell and pull-up bar. Thu and Sat evenings use dumbbells and bodyweight. Tue evening uses dumbbells, then the barbell for squats and calf raises.</p>
+    <p>Mon and Fri evenings use the barbell and pull-up bar. Sat evening uses dumbbells and bodyweight. Tue evening uses dumbbells, then the barbell for squats and calf raises. Thu evening starts with the barbell press, then dumbbells.</p>
   </details>
 
   <details class="card g">
@@ -882,7 +883,7 @@
       }
     },
     "WED": {
-      title: "Rest",
+      title: "Recovery",
       type: "rest",
       am: {
         title: "Decompression & Joint Care",
@@ -896,14 +897,14 @@
         ]
       },
       pm: {
-        title: "Full CNS Rest",
+        title: "Full CNS Recovery",
         estMins: 0,
         kit: [],
         exercises: []
       }
     },
     "THUR": {
-      title: "Chest & Arms",
+      title: "Chest, Shoulders & Arms",
       type: "lift",
       am: {
         title: "Shoulder Prehab & Pushup Skill",
@@ -918,14 +919,15 @@
       },
       pm: {
         title: "Upper Chest, Delts & Triceps",
-        estMins: 40,
-        kit: ["DB", "BW"],
+        estMins: 45,
+        kit: ["BB", "DB", "BW"],
         exercises: [
           { id: "thu_pm_decpush", name: "Decline Pushups", ss: "A", mode: "rp", kit: "BW", optionalWeight: true, cue: "12–15 RP • feet elevated ~40–50 cm • deep stretch" },
-          { id: "thu_pm_ohp", warmup: true, name: "Standing DB Overhead Press", ss: "A", startKg: 6, mode: "straight", kit: "DB", cue: "3×8–12 • start 6–8.5 kg/hand • brace abs & glutes" },
+          { id: "thu_pm_ohp", warmup: true, name: "Standing Barbell Overhead Press", ss: "A", startKg: 17, mode: "straight", kit: "BB", cue: "3×8–12 • barbell • brace abs & glutes, bar over mid-foot" },
           { id: "thu_pm_latraise", name: "DB Lateral Raises", ss: "B", startKg: 5, mode: "rp", kit: "DB", iso: true, cue: "12–15 RP • start 5 kg/hand • 30° scapular plane" },
           { id: "thu_pm_reardelt", name: "Bent-Over DB Rear Delt Flyes", ss: "B", startKg: 5, mode: "rp", kit: "DB", iso: true, cue: "12–15 RP • start 5 kg/hand • sweep wide, soft traps" },
-          { id: "thu_pm_ohtri", name: "Overhead DB Tricep Extension", ss: "C", startKg: 8.5, mode: "rp", kit: "DB", iso: true, singleDB: true, cue: "12–15 RP • start 8.5–11 kg (1 DB, 2 hands) • full stretch" }
+          { id: "thu_pm_ohtri", name: "Overhead DB Tricep Extension", ss: "C", startKg: 8.5, mode: "rp", kit: "DB", iso: true, singleDB: true, cue: "12–15 RP • start 8.5–11 kg (1 DB, 2 hands) • full stretch" },
+          { id: "thu_pm_tripyr", name: "Bodyweight Tricep Extensions", ss: "D", mode: "pyramid", kit: "BW", optionalWeight: true, cue: "Pyramid 1-2-3-max • forearms flat, hands ahead of shoulders • press up through the palms until elbows leave the floor" }
         ]
       }
     },
@@ -950,14 +952,14 @@
         exercises: [
           { id: "fri_pm_yatesrow", warmup: true, name: "(U) Barbell Rows", ss: "A", startKg: 23, mode: "rp", kit: "BB", cue: "12 RP • start 23–29 kg • pull to hip for lower lats" },
           { id: "fri_pm_widepull", name: "Pullup", ss: "A", mode: "straight", kit: "Bar", optionalWeight: true, cue: "3×4–6 (1 RIR) • full hang to upper chest" },
-          { id: "fri_pm_bbbridge", warmup: true, name: "Barbell Floor Glute Bridges", ss: "B", startKg: 26.5, mode: "rp", kit: "BB", isLeg: true, cue: "20-rep RP • start 26.5–34 kg • foam connector pads hips" },
+          { id: "fri_pm_bbbridge", warmup: true, name: "Barbell Hip Thrusts", ss: "B", startKg: 26.5, mode: "rp", kit: "BB", isLeg: true, cue: "20-rep RP • start 26.5–34 kg • upper back on a bench, foam pad on hips • 1s squeeze at the top" },
           { id: "fri_pm_bbcurl", name: "Barbell Bicep Curls", ss: "B", startKg: 12, mode: "rp", kit: "BB", iso: true, cue: "12 RP • start 12–14.5 kg • elbows pinned, 2s lower" },
           { id: "fri_pm_abroll", name: "Ab Rollouts", ss: "C", mode: "straight", kit: "BB", noWeight: true, cue: "3×8–12 • 2×3 kg wheels • hollow spine" }
         ]
       }
     },
     "SAT": {
-      title: "Chest & Arms",
+      title: "Chest, Shoulders & Arms",
       type: "lift",
       am: {
         title: "Unilateral Balance & Anti-Rotation",
@@ -971,7 +973,7 @@
       },
       pm: {
         title: "Delt Specialization, Push & Arms",
-        estMins: 42,
+        estMins: 47,
         kit: ["DB", "BW"],
         exercises: [
           { id: "sat_pm_pushup", name: "Weighted/Tempo Pushups", ss: "A", mode: "rp", kit: "BW", optionalWeight: true, cue: "12–15 RP • 1s deep bottom pause (pack optional)" },
@@ -979,12 +981,13 @@
           { id: "sat_pm_pike", name: "Pike Pushups", ss: "B", mode: "straight", kit: "BW", noWeight: true, cue: "3×8–12 • elbows 45°, head shifts forward" },
           { id: "sat_pm_reardelt", name: "Bent-Over DB Rear Delt Flyes", ss: "B", startKg: 5, mode: "rp", kit: "DB", iso: true, cue: "12–15 RP • start 5 kg/hand • strict rear delt sweep" },
           { id: "sat_pm_ohtri", name: "Overhead DB Tricep Extension", ss: "C", startKg: 8.5, mode: "rp", kit: "DB", iso: true, singleDB: true, cue: "12–15 RP • start 8.5–11 kg (1 DB) • full stretch" },
-          { id: "sat_pm_dbcurl", name: "Supinated Alternating DB Curls", ss: "C", startKg: 6, mode: "rp", kit: "DB", iso: true, cue: "12–15 RP • start 6 kg/hand • twist pinky up at top" }
+          { id: "sat_pm_dbcurl", name: "Supinated Alternating DB Curls", ss: "C", startKg: 6, mode: "rp", kit: "DB", iso: true, cue: "12–15 RP • start 6 kg/hand • twist pinky up at top" },
+          { id: "sat_pm_tripyr", name: "Bodyweight Tricep Extensions", ss: "D", mode: "pyramid", kit: "BW", optionalWeight: true, cue: "Pyramid 1-2-3-max • forearms flat, hands ahead of shoulders • press up through the palms until elbows leave the floor" }
         ]
       }
     },
     "SUN": {
-      title: "Rest",
+      title: "Recovery",
       type: "rest",
       am: {
         title: "Full-Body Mobility & Neural Reset",
@@ -998,7 +1001,7 @@
         ]
       },
       pm: {
-        title: "Full CNS Rest",
+        title: "Full CNS Recovery",
         estMins: 0,
         kit: [],
         exercises: []
@@ -1110,7 +1113,14 @@
 
   // --- EXERCISE HELPERS ---
   const isLegEx = (ex) => !!(ex.isLeg || ex.name.toLowerCase().match(/(squat|lunge|rdl|calf|bridge)/));
-  const isDoneToday = (ex, logs) => logs[ex.id]?.lastDate === getDateKey();
+  // Logged today with every set done. A session ended part-way through an exercise
+  // leaves it "partial": its done sets are saved and the rest wait for later.
+  const isDoneToday = (ex, logs) => logs[ex.id]?.lastDate === getDateKey() && !isPartialToday(ex, logs);
+  const isPartialToday = (ex, logs) => {
+    const l = logs[ex.id];
+    return !!l && l.lastDate === getDateKey() && l.setsDone != null && l.setsDone < setCount(ex);
+  };
+  const setsDoneToday = (ex, logs) => (isPartialToday(ex, logs) ? logs[ex.id].setsDone : 0);
   const fmtTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const cueParts = (ex) => (ex.cue || '').split('•').map(s => s.trim()).filter(Boolean);
 
@@ -1167,6 +1177,16 @@
   // Lighter weeks and lighter days both take one plate step off (never two),
   // and neither counts toward progression or stalls
   const isLighter = () => isDeloadWeek() || isLightDay();
+
+  // Back to normal weights for the rest of today
+  function undoLightDay() {
+    const archive = getArchive();
+    const rec = archive[getDateKey()];
+    if (!rec || !rec.readiness) return;
+    rec.readiness.light = false;
+    saveArchive(archive);
+    renderToday();
+  }
 
   // What to load today: the default, one plate step lighter on a lighter week or day
   function todayWeight(ex, log) {
@@ -1343,7 +1363,7 @@
       const isRest = rawSchedule[day].type === 'rest';
       const isToday = day === todayVirtualDay;
       const cls = `day ${isRest ? 'rest' : ''} ${isToday ? 'today' : ''}`;
-      const aria = `${DAY_NAMES[day]}${isToday ? ', today' : ''}${isRest ? ', rest day' : ''}, ${rawSchedule[day].title}`;
+      const aria = `${DAY_NAMES[day]}${isToday ? ', today' : ''}${isRest ? ', recovery day' : ''}, ${rawSchedule[day].title}`;
       return `<button class="${cls}" aria-pressed="${day === activeVirtualDay}" aria-label="${aria}" onclick="selectDay('${day}')">${DAY_SHORT[day]}<i></i></button>`;
     }).join('');
   }
@@ -1576,7 +1596,7 @@
     if (isDeloadWeek()) {
       html += '<p class="notice calm"><b>Lighter week.</b> Weights one step down, one set fewer.</p>';
     } else if (isLightDay()) {
-      html += '<p class="notice calm"><b>Lighter today.</b> Weights one step down for every session.</p>';
+      html += '<p class="notice calm" style="display:flex;align-items:center;gap:10px"><span style="flex:1"><b>Lighter today.</b> Weights one step down.</span><button class="mini-btn" onclick="undoLightDay()">Undo</button></p>';
     }
 
     if (isDynamicRestToday && isToday) {
@@ -1592,7 +1612,7 @@
     if (!exs.length) {
       html += `
         <div class="rest-panel">
-          <h3>Rest</h3>
+          <h3>Recovery</h3>
           <p>No lifting this evening. Eat, hydrate, sleep and walk.</p>
         </div>`;
     } else {
@@ -1600,13 +1620,14 @@
         <ul class="ex-list">${exs.map(ex => {
           const log = logs[ex.id] || {};
           const done = isDoneToday(ex, logs);
+          const partial = isPartialToday(ex, logs);
           const w = ex.noWeight ? '' : todayWeight(ex, log);
           let up = '';
           if (!done && !isLighter() && log.recommendIncrease) up = '<span class="up" aria-label="heavier than last time"> ↑</span>';
           else if (!done && !isLighter() && log.stepBack) up = '<span style="color:var(--muted)" aria-label="one step lighter"> ↓</span>';
           const weight = w ? `${ex.optionalWeight ? '+' : ''}${escapeHtml(w)} kg${up} · ` : '';
-          return `<li><button class="ex-row ${done ? 'done' : ''} ${ex === nextEx ? 'next' : ''}" onclick="startSession('${ex.id}')" aria-label="${escapeHtml(ex.name)}${done ? ', done' : ''}">
-              <span class="ex-txt"><span class="ex-name">${escapeHtml(ex.name)}</span><span class="ex-sub num">${weight}${escapeHtml(targetSummary(ex))}</span></span>
+          return `<li><button class="ex-row ${done ? 'done' : ''} ${partial ? 'partial' : ''} ${ex === nextEx ? 'next' : ''}" onclick="startSession('${ex.id}')" aria-label="${escapeHtml(ex.name)}${done ? ', done' : partial ? `, ${log.setsDone} of ${setCount(ex)} sets done` : ''}">
+              <span class="ex-txt"><span class="ex-name">${escapeHtml(ex.name)}</span><span class="ex-sub num">${partial ? `<span style="color:var(--accent)">${log.setsDone} of ${setCount(ex)} sets</span> · ` : ''}${weight}${escapeHtml(targetSummary(ex))}</span></span>
               <span class="chk">${CHECK_SVG}</span>
             </button></li>`;
         }).join('')}</ul>`;
@@ -1745,15 +1766,25 @@
     const { list, vals, fromExId } = session;
     const logs = getLogs();
     const warm = {};
+    session.doneSets = session.doneSets || {};
     list.forEach(ex => {
-      if (!isDoneToday(ex, logs)) warm[ex.id] = warmupSets(ex, ex.mode === 'hit' ? vals[ex.id].w1 : vals[ex.id].weight);
+      // Already warm if part of it is done
+      if (!isDoneToday(ex, logs) && !isPartialToday(ex, logs)) warm[ex.id] = warmupSets(ex, ex.mode === 'hit' ? vals[ex.id].w1 : vals[ex.id].weight);
+      if (isPartialToday(ex, logs)) session.doneSets[ex.id] = logs[ex.id].setsDone;
     });
     const steps = buildSteps(list, warm);
+    // A step still to do: its exercise isn't finished, and for a partial one, its set comes after those done
+    const open = (st) => {
+      const ex = list.find(e => e.id === st.exId);
+      if (isDoneToday(ex, logs)) return false;
+      return !isPartialToday(ex, logs) || (st.warmup === undefined && st.set >= setsDoneToday(ex, logs));
+    };
     let idx = 0;
     if (fromExId) {
-      idx = Math.max(0, steps.findIndex(st => st.exId === fromExId));
+      const ownOpen = steps.findIndex(st => st.exId === fromExId && open(st));
+      idx = Math.max(0, ownOpen !== -1 ? ownOpen : steps.findIndex(st => st.exId === fromExId));
     } else {
-      const firstOpen = steps.findIndex(st => !isDoneToday(list.find(e => e.id === st.exId), logs));
+      const firstOpen = steps.findIndex(open);
       idx = firstOpen === -1 ? 0 : firstOpen;
     }
     session.steps = steps;
@@ -2072,6 +2103,19 @@
   }
 
   // Warm-up: fixed easy reps at a lighter plate step; nothing is logged
+  // Warm-up weight: one plate step lighter or heavier (no plates: 1.25 kg)
+  function stepWarm(dir) {
+    const { step, ex } = currentStep();
+    const ladder = plateLadder(ex);
+    if (ladder) {
+      const next = dir > 0 ? ladder.find(v => v > step.kg + 0.001) : [...ladder].reverse().find(v => v < step.kg - 0.001);
+      if (next != null) step.kg = next;
+    } else {
+      step.kg = Math.max(0, Math.round((step.kg + dir * 1.25) * 100) / 100);
+    }
+    renderSession();
+  }
+
   function warmupHtml(ex, step, labels) {
     const next = session.steps[session.idx + 1];
     return `
@@ -2081,7 +2125,11 @@
       <div class="ss-center">
         <div class="ss-cap">Reps</div>
         <div class="ss-big num">${step.reps}</div>
-        <div class="w-field" style="margin-top:22px;cursor:default"><span class="num" style="font-size:22px;font-weight:700;color:var(--ink)">${fmtNum(step.kg)}</span><span>kg</span></div>
+        <div class="ss-weight">
+          <button class="step sm" onclick="stepWarm(-1)" aria-label="Lighter warm-up">−</button>
+          <div class="w-field" style="cursor:default"><span class="num" style="font-size:22px;font-weight:700;color:var(--ink)">${fmtNum(step.kg)}</span><span>kg</span></div>
+          <button class="step sm" onclick="stepWarm(1)" aria-label="Heavier warm-up">+</button>
+        </div>
       </div>
       <div class="ss-next"><span></span><button class="link" style="padding:6px 0" onclick="completeStep(true)">Skip warm-up</button></div>
       <button class="btn" onclick="completeStep(false)">${next ? 'Done · Rest 0:45' : 'Done'}</button>`;
@@ -2139,6 +2187,8 @@
         if (ex.mode !== 'stretch') v.reps[step.set] = 0;
       } else {
         v.touched = true;
+        session.doneSets = session.doneSets || {};
+        session.doneSets[ex.id] = Math.max(session.doneSets[ex.id] || 0, step.set + 1);
       }
 
       const isLastForEx = !session.steps.slice(session.idx + 1).some(st => st.exId === ex.id);
@@ -2197,7 +2247,7 @@
     stopTimer();
     Object.keys(session.vals).forEach(id => {
       if (!session.vals[id].touched) return;
-      const result = commitExercise(session.dayKey, session.blockKey, id, session.vals[id]);
+      const result = commitExercise(session.dayKey, session.blockKey, id, session.vals[id], (session.doneSets || {})[id]);
       if (result) session.results[id] = result;
     });
     saveSessionTime();
@@ -2257,7 +2307,21 @@
 
   // --- LOGGING & PLATE-REALISTIC OVERLOAD ENGINE ---
   // vals: { weight, w1, w2, reps[] } collected by the session screen
-  function commitExercise(dayKey, blockKey, exId, vals) {
+  // How a logged exercise reads in History, e.g. "40kg × [10, 10, 8]"
+  function describeSets(mode, kg, kg2, reps, holdSec) {
+    if (mode === 'stretch') return `${holdSec || 60}s mobility hold`;
+    if (mode === 'hit') {
+      const [r1, r2] = reps;
+      return reps.length > 1 ? `Top: ${kg || 0}kg ×${r1} • Back: ${kg2 || 0}kg ×${r2}` : `Top: ${kg || 0}kg ×${r1}`;
+    }
+    if (mode === 'pyramid') {
+      const total = reps.reduce((a, b) => a + b, 0);
+      return `${kg > 0 ? `+${kg}kg ` : 'BW '}[${reps.join('-')}] (${total} reps)`;
+    }
+    return kg > 0 ? `${kg}kg × [${reps.join(', ')}]` : `BW × [${reps.join(', ')}]`;
+  }
+
+  function commitExercise(dayKey, blockKey, exId, vals, setsDone) {
     const dayData = getEffectiveDayData(dayKey);
     const ex = dayData[blockKey].exercises.find(e => e.id === exId);
     if (!ex) return null;
@@ -2265,6 +2329,28 @@
     const logs = getLogs();
     const archive = getArchive();
     const todayKey = getDateKey();
+
+    // Ended part-way: keep the sets done, leave progression alone until it's finished
+    const total = setCount(ex);
+    if (setsDone != null && setsDone > 0 && setsDone < total) {
+      const allReps = Array.from({ length: total }, (_, i) => parseInt(vals.reps[i], 10) || 0);
+      const done = allReps.slice(0, setsDone);
+      const kg = ex.mode === 'hit' ? (parseFloat(vals.w1) || 0) : (parseFloat(vals.weight) || 0);
+      const item = {
+        id: exId, name: ex.name, mode: ex.mode, block: blockKey, kit: ex.kit || 'BW', pr: false, partial: true,
+        kg, reps: ex.mode === 'stretch' ? [] : done,
+        desc: `${describeSets(ex.mode, kg, parseFloat(vals.w2) || 0, done, ex.holdSec)} · ${setsDone} of ${total} sets`
+      };
+      const entry = { lastDate: todayKey, setsDone, lastReps: allReps };
+      if (ex.mode === 'hit') { entry.lastWeightTop = vals.w1 || ''; entry.lastWeightBack = vals.w2 || ''; }
+      else if (kg > 0) entry.lastWeight = String(kg);
+      logs[exId] = { ...(logs[exId] || {}), ...entry };
+      saveLogs(logs);
+      const rec = archive[todayKey] || (archive[todayKey] = { expected: dayData.am.exercises.length + dayData.pm.exercises.length, isRestDay: dayData.type === 'rest', walk: false, items: [] });
+      rec.items = rec.items.filter(x => x.id !== exId).concat(item);
+      saveArchive(archive);
+      return item;
+    }
 
     const entry = { lastDate: todayKey };
     const histItem = { id: exId, name: ex.name, mode: ex.mode, block: blockKey, kit: ex.kit || 'BW', pr: false, desc: '' };
@@ -2406,6 +2492,7 @@
     delete prev.recommendNextLoad;
     delete prev.recommendNote;
     delete prev.stepBack;
+    delete prev.setsDone; // finished now
     if (!entry.lastWeight) delete prev.lastWeight;
     logs[exId] = { ...prev, ...entry };
     saveLogs(logs);
@@ -2477,6 +2564,59 @@
     }
   }
 
+  const PEN_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>';
+
+  // Fix a logged exercise: weight and reps per set. Progression isn't re-run; if this
+  // is the exercise's latest entry, the next session starts from the corrected numbers.
+  function editLogItem(dateKey, i) {
+    const item = getArchive()[dateKey].items[i];
+    const { kg, reps } = histNumbers(item);
+    const kg2 = item.kg2 != null ? item.kg2 : parseFloat((/Back:\s*([\d.]+)/.exec(item.desc || '') || [])[1]) || 0;
+    const row = document.getElementById(`log-row-${i}`);
+    const num = (id, v, label) => `<label>${label}<input type="number" inputmode="decimal" step="0.25" min="0" id="${id}" value="${v}"></label>`;
+    row.outerHTML = `
+      <div class="log-item" id="log-row-${i}" style="display:block">
+        <div style="font-weight:600;margin-bottom:8px">${escapeHtml(currentName(item))}</div>
+        <div class="scan-grid">
+          ${num('le-kg', kg || '', item.mode === 'hit' ? 'Top set (kg)' : 'Weight (kg)')}
+          ${item.mode === 'hit' && reps.length > 1 ? num('le-kg2', kg2 || '', 'Back-off (kg)') : ''}
+          ${reps.map((r, j) => `<label>Set ${j + 1} reps<input type="number" inputmode="numeric" min="0" id="le-r${j}" value="${r}"></label>`).join('')}
+        </div>
+        <div class="row2" style="margin-top:12px">
+          <button class="btn sec" onclick="showLog('${dateKey}', getArchive()['${dateKey}'])">Cancel</button>
+          <button class="btn" onclick="saveLogItem('${dateKey}', ${i}, ${reps.length})">Save</button>
+        </div>
+      </div>`;
+  }
+
+  function saveLogItem(dateKey, i, n) {
+    const archive = getArchive();
+    const item = archive[dateKey].items[i];
+    const val = (id) => { const el = document.getElementById(id); return el ? parseFloat(el.value) || 0 : 0; };
+    const kg = val('le-kg');
+    const kg2 = val('le-kg2');
+    const reps = Array.from({ length: n }, (_, j) => Math.max(0, Math.round(val(`le-r${j}`))));
+    const partial = item.partial ? item.desc.match(/ · \d+ of \d+ sets$/) : null;
+    item.kg = kg;
+    item.reps = reps;
+    if (item.mode === 'hit') item.kg2 = kg2;
+    item.desc = describeSets(item.mode, kg, kg2, reps) + (partial ? partial[0] : '');
+    saveArchive(archive);
+
+    // Latest entry for this exercise: the next session's defaults follow the fix
+    const logs = getLogs();
+    const log = logs[item.id];
+    const later = Object.keys(archive).some(k => k > dateKey && (archive[k].items || []).some(x => x.id === item.id));
+    if (log && !later) {
+      if (item.mode === 'hit') { log.lastWeightTop = String(kg); log.lastWeightBack = String(kg2); }
+      else if (kg > 0) log.lastWeight = String(kg);
+      if (!item.partial) log.lastReps = reps;
+      if (kg > 0 && !item.partial) log.targetWeight = log.recommendNextLoad ? log.targetWeight : String(kg);
+      saveLogs(logs);
+    }
+    showLog(dateKey, archive[dateKey]);
+  }
+
   function showLog(dateKey, dataObj) {
     const area = document.getElementById('log-detail');
     document.getElementById('log-date').textContent = formatDisplayDate(dateKey);
@@ -2488,11 +2628,12 @@
     if (dataObj.readiness) html += `<div class="log-item"><span>Readiness</span><span class="num">${readinessText(dataObj.readiness)}</span></div>`;
     if (dataObj.walk) html += '<div class="log-item"><span>5 km walk</span><span>Done</span></div>';
     if (dataObj.run) html += `<div class="log-item"><span>Run</span><span class="num">${runText(dataObj.run)}</span></div>`;
-    (dataObj.items || []).forEach(item => {
+    (dataObj.items || []).forEach((item, i) => {
       const name = currentName(item);
       const tag = item.block ? `<span class="tagb">${item.block === 'am' ? 'AM' : 'PM'}</span>` : '';
       const mark = records.includes(name) ? '<span class="pr-tag">PR</span>' : (item.pr ? ' <span class="d-up" aria-label="target hit">↑</span>' : '');
-      html += `<div class="log-item"><span>${tag}${escapeHtml(name)}${mark}</span><span class="num">${escapeHtml(item.desc)}</span></div>`;
+      const editable = item.mode !== 'stretch';
+      html += `<div class="log-item" id="log-row-${i}"><span>${tag}${escapeHtml(name)}${mark}</span><span class="num" style="display:flex;align-items:center;gap:4px">${escapeHtml(item.desc)}${editable ? `<button class="x-btn" style="margin:-12px -10px -12px 0" onclick="editLogItem('${dateKey}', ${i})" aria-label="Edit ${escapeHtml(name)}">${PEN_SVG}</button>` : ''}</span></div>`;
     });
     document.getElementById('log-items').innerHTML = html;
     area.hidden = false;

@@ -2,6 +2,20 @@
 
 Changes to the Iron Protocol Android app, newest first.
 
+## 2026-12-05
+
+From the "Iron protocol updates" list.
+
+- **Renames:** Rest days are now Recovery days; "Chest & Arms" is now "Chest, Shoulders & Arms".
+- **Bodyweight Tricep Extensions:** added as a 1-2-3-max pyramid at the end of both arm evenings (Thursday and Saturday). Forearms start flat, and you press up through the palms until the elbows leave the floor.
+- **Overhead press on the barbell:** Thursday's dumbbell press is now the Standing Barbell Overhead Press, with barbell plate steps.
+- **Hip thrusts:** Barbell Floor Glute Bridges are now Barbell Hip Thrusts, with the upper back on a bench.
+- **Fix: continuing a half-finished exercise.** Ending a session part-way saves the sets done ("1 of 3 sets"), and continuing starts at the next set instead of set 1. Progression waits until the exercise is finished.
+- **Warm-up weights can be changed:** − and + on every warm-up set step one plate.
+- **Fix: "Lighter today" can be undone** from the notice on Today.
+- **Edit logged sessions:** in History, tap a day, then the pencil on an exercise to fix its weight and reps. If it's that exercise's latest entry, the next session starts from the corrected numbers.
+- **Fix: notifications no longer show "Iron Protocol" twice** in the header.
+
 ## 2026-12-01
 
 From the "Iron protocol updates" list.

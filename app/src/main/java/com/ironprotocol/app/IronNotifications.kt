@@ -92,7 +92,7 @@ object IronNotifications {
         .setSmallIcon(R.drawable.ic_stat_iron)
         .setLargeIcon(largeIcon(ctx))
         .setColor(LIME)
-        .setSubText("Iron Protocol")
+        // No sub-text: Android already shows the app name in the header
 
     @SuppressLint("MissingPermission") // checked by enabled()
     private fun post(ctx: Context, id: Int, notification: Notification) {
