@@ -2,6 +2,14 @@
 
 Changes to the Iron Protocol Android app, newest first.
 
+## 2026-12-07
+
+From the "Iron protocol updates" list.
+
+- **Exercise focus animations:** every exercise in Session mode (including warm-ups and mobility holds) now shows a small animated diagram and optimal-gains focus cue highlighting the exact movement path, tempo, pause or brace to focus on. Respects reduced-motion settings.
+- **Fix: History tab day selector.** All day tiles now render as full-width buttons in the 28-day grid (preventing clickable tiles from shrinking or misaligning), touch taps keep the lime selection ring instead of losing it to `:hover`, edits and tab switches keep the selected day in sync with fresh archive data, partially finished days no longer show as complete, empty days confirm selection cleanly, and `‹` / `›` buttons let you page through earlier 28-day windows.
+- **Failure rep colours:** sets done to failure (myo-rep mini-sets and pyramid max rungs) now display their rep counter, caption, steppers, rest-screen "Up next" preview, summary, History log reps and edit labels in coral-orange (`#ff7a45`) so they stand out immediately from targeted/set reps.
+
 ## 2026-12-05
 
 From the "Iron protocol updates" list.

@@ -15,6 +15,7 @@ colors:
   down-red: "#f87171"
   amber: "#fbbf24"
   record-gold: "#f59e0b"
+  failure-orange: "#ff7a45"
   chart-weight: "#3987e5"
   chart-fat: "#d95926"
   chart-muscle: "#199e70"
@@ -132,6 +133,7 @@ A near-black graphite base with one acid-lime voice and a small set of meaning c
 ### Meaning colours
 - **Up green** (`up-green`) and **Down red** (`down-red`): every delta, including body fat. Also "connected/on" and "blocked/failed" status dots.
 - **Amber** (`amber`): needs attention (due, late alerts, reset).
+- **Failure orange** (`failure-orange`): reps meant to be done to failure (myo-rep mini-sets and pyramid max rungs), distinguishing them from white targeted/set reps.
 - **Record gold** (`record-gold`): PR days, PR tags, record bars. Nothing else.
 - **Chart series** (`chart-weight`, `chart-fat`, `chart-muscle`): weight, fat mass and muscle lines, always labelled at the line end.
 

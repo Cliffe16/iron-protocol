@@ -33,6 +33,9 @@
       --warn: #fbbf24;
       --gold: #f59e0b;
       --bad: #f87171;
+      --fail: #ff7a45;
+      --fail-soft: rgba(255, 122, 69, 0.14);
+      --fail-edge: rgba(255, 122, 69, 0.32);
       --r: 14px;
       --tab-h: 60px;
     }
@@ -227,10 +230,77 @@
     .ss-prog i { display: block; height: 100%; background: var(--accent); transform-origin: left; transition: transform 0.3s ease; }
     .ss-ex { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin: 4px 0 0; text-wrap: balance; }
     .ss-cue { color: var(--muted); font-size: 15px; margin-top: 6px; }
+    .focus-card {
+      display: flex; align-items: center; gap: 12px;
+      margin-top: 12px; padding: 10px 12px;
+      background: var(--s1); border: 1px solid var(--edge); border-radius: 12px;
+    }
+    .focus-anim {
+      width: 84px; height: 60px; flex-shrink: 0;
+      background: var(--s2); border-radius: 9px;
+      display: grid; place-items: center; overflow: hidden;
+    }
+    .focus-anim svg { width: 84px; height: 60px; display: block; overflow: visible; }
+    .focus-anim .ref { stroke: var(--faint); stroke-width: 1.5; stroke-linecap: round; fill: none; opacity: 0.7; }
+    .focus-anim .dash { stroke: var(--faint); stroke-width: 1.2; stroke-dasharray: 2.5 2.5; stroke-linecap: round; fill: none; opacity: 0.55; }
+    .focus-anim .body { stroke: var(--muted); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+    .focus-anim .limb { stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+    .focus-anim .focus { stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+    .focus-anim .focus-fill { fill: var(--accent); }
+    .focus-anim .glow { fill: rgba(198, 242, 78, 0.22); stroke: none; }
+    .focus-anim .head { fill: var(--s2); stroke: var(--muted); stroke-width: 2; }
+    .focus-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .focus-copy b { font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.25; }
+    .focus-copy span { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+    @keyframes f-scap-pull { 0%, 16%, 100% { transform: translateY(0); } 34%, 68% { transform: translateY(-6px); } }
+    @keyframes f-pull { 0%, 14%, 100% { transform: translateY(0); } 44%, 56% { transform: translateY(-14px); } }
+    @keyframes f-glow-top { 0%, 24%, 82%, 100% { opacity: 0.22; } 40%, 66% { opacity: 1; } }
+    @keyframes f-glow-bot { 0%, 100% { opacity: 0.95; } 35%, 65% { opacity: 0.2; } }
+    @keyframes f-pulse { 0%, 100% { opacity: 0.35; transform: scale(0.95); } 50% { opacity: 1; transform: scale(1.06); } }
+    @keyframes f-breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+    @keyframes f-pelvis { 0%, 16%, 100% { transform: rotate(0deg); } 52%, 64% { transform: rotate(-68deg); } }
+    @keyframes f-row-high { 0%, 16%, 100% { transform: translate(0, 0); } 44%, 58% { transform: translate(2px, -11px); } }
+    @keyframes f-row-low { 0%, 16%, 100% { transform: translate(0, 0); } 44%, 58% { transform: translate(-8px, -10px); } }
+    @keyframes f-roll { 0%, 14%, 100% { transform: translateX(0); } 52%, 64% { transform: translateX(17px); } }
+    @keyframes f-bridge { 0%, 14%, 100% { transform: rotate(18deg); } 34%, 68% { transform: rotate(-14deg); } }
+    @keyframes f-thrust { 0%, 14%, 100% { transform: translateY(10px); } 36%, 68% { transform: translateY(0); } }
+    @keyframes f-deadbug-a { 0%, 14%, 100% { transform: rotate(0deg); } 48%, 62% { transform: rotate(-52deg); } }
+    @keyframes f-deadbug-l { 0%, 14%, 100% { transform: rotate(0deg); } 48%, 62% { transform: rotate(52deg); } }
+    @keyframes f-sidehip { 0%, 14%, 100% { transform: translateY(7px); } 46%, 62% { transform: translateY(-4px); } }
+    @keyframes f-drop { 0%, 14%, 100% { transform: translateY(0); } 52%, 64% { transform: translateY(12px); } }
+    @keyframes f-rdl { 0%, 14%, 100% { transform: rotate(0deg); } 52%, 64% { transform: rotate(58deg); } }
+    @keyframes f-calf { 0%, 12%, 100% { transform: rotate(18deg); } 36%, 72% { transform: rotate(-22deg); } }
+    @keyframes f-march-a { 0%, 46%, 100% { transform: translateY(0); } 22% { transform: translateY(-8px); } }
+    @keyframes f-march-b { 0%, 50%, 100% { transform: translateY(0); } 74% { transform: translateY(-8px); } }
+    @keyframes f-glide { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+    @keyframes f-alt-a { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+    @keyframes f-alt-b { 0%, 100% { transform: translateY(-5px); } 50% { transform: translateY(0); } }
+    @keyframes f-sway { 0%, 100% { transform: translateX(-5px); } 50% { transform: translateX(5px); } }
+    @keyframes f-hip90 { 0%, 18%, 100% { transform: scaleX(1); } 50%, 68% { transform: scaleX(-1); } }
+    @keyframes f-extrot { 0%, 14%, 100% { transform: rotate(0deg); } 52%, 64% { transform: rotate(58deg); } }
+    @keyframes f-yraise { 0%, 14%, 100% { transform: rotate(45deg); } 46%, 62% { transform: rotate(-18deg); } }
+    @keyframes f-scappush { 0%, 14%, 100% { transform: translateY(4px); } 46%, 64% { transform: translateY(-4px); } }
+    @keyframes f-tempo { 0%, 10%, 100% { transform: translateY(0); } 58%, 76% { transform: translateY(11px); } }
+    @keyframes f-ohp { 0%, 14%, 100% { transform: translateY(14px); } 44%, 58% { transform: translateY(0); } }
+    @keyframes f-lat-l { 0%, 14%, 100% { transform: rotate(0deg); } 46%, 60% { transform: rotate(74deg); } }
+    @keyframes f-lat-r { 0%, 14%, 100% { transform: rotate(0deg); } 46%, 60% { transform: rotate(-74deg); } }
+    @keyframes f-ohtri { 0%, 14%, 100% { transform: rotate(-110deg); } 48%, 62% { transform: rotate(0deg); } }
+    @keyframes f-bwtri { 0%, 16%, 100% { transform: rotate(0deg); } 46%, 64% { transform: rotate(-30deg); } }
+    @keyframes f-curl { 0%, 10%, 100% { transform: rotate(0deg); } 34%, 44% { transform: rotate(-112deg); } }
+    @keyframes f-pike { 0%, 14%, 100% { transform: translate(0, 0); } 52%, 64% { transform: translate(7px, 10px); } }
+    @keyframes f-wall { 0%, 14%, 100% { transform: translateY(8px); } 48%, 62% { transform: translateY(-6px); } }
+    @keyframes f-pry-l { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-3.5px); } }
+    @keyframes f-pry-r { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3.5px); } }
     .hint { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(251, 191, 36, 0.08); color: #fde68a; font-size: 14px; }
-    .ss-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 0; min-height: 250px; }
+    .ss-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 14px 0; min-height: 200px; }
     .ss-cap { font-size: 13.5px; color: var(--muted); font-weight: 600; }
+    .ss-cap.fail-cap { color: var(--fail); background: var(--fail-soft); padding: 3px 11px; border-radius: 99px; }
+    .fail-txt { color: var(--fail); font-weight: 700; }
     .ss-reps { display: flex; align-items: center; gap: 16px; margin-top: 6px; }
+    .ss-reps.is-fail .step { color: var(--fail); box-shadow: inset 0 0 0 1px var(--fail-edge); }
+    .ss-reps.is-fail .big-input { color: var(--fail); }
+    .scan-grid label.fail-lbl { color: var(--fail); }
+    .scan-grid label.fail-lbl input { color: var(--fail); border-color: var(--fail-edge); }
     .step {
       width: 56px; height: 56px; border-radius: 50%; background: var(--s2);
       font-size: 26px; display: grid; place-items: center; flex-shrink: 0;
@@ -274,11 +344,14 @@
     .hm-head { margin-bottom: 6px; }
     .hm-head span { text-align: center; font-size: 11.5px; color: var(--faint); font-weight: 600; }
     .h-dot {
-      aspect-ratio: 1; border-radius: 10px; background: var(--s2);
+      width: 100%; aspect-ratio: 1; border-radius: 10px; background: var(--s2);
       display: grid; place-items: center; font-size: 13px; color: var(--faint);
-      position: relative; transition: box-shadow 0.15s;
+      position: relative; transition: box-shadow 0.15s, transform 0.1s;
     }
-    button.h-dot:hover { box-shadow: 0 0 0 1.5px var(--s3); }
+    .h-dot:active { transform: scale(0.95); }
+    @media (hover: hover) {
+      .h-dot:not(.selected):hover { box-shadow: 0 0 0 1.5px var(--s3); }
+    }
     .h-dot.green { background: rgba(52, 211, 153, 0.85); color: #052e16; font-weight: 700; }
     .h-dot.gold { background: var(--gold); color: #271500; font-weight: 700; box-shadow: 0 0 10px rgba(245, 158, 11, 0.35); }
     .pr-tag { display: inline-block; font-size: 10.5px; font-weight: 800; letter-spacing: 0.04em; color: #271500; background: var(--gold); border-radius: 5px; padding: 1px 5px; margin-left: 6px; vertical-align: 1px; }
@@ -296,15 +369,18 @@
     .comp-read b { font-weight: 650; }
     .h-dot.red { background: rgba(248, 113, 113, 0.25); color: #fecaca; font-weight: 700; }
     .h-dot.walk-only { box-shadow: inset 0 0 0 1.5px var(--accent); color: var(--ink); }
-    .h-dot.has-walk::after { content: ""; position: absolute; bottom: 4px; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
-    .h-dot.has-run::before { content: ""; position: absolute; bottom: 5px; width: 11px; height: 3px; border-radius: 2px; background: var(--accent); }
-    .h-dot.has-walk.has-run::after { margin-left: -20px; }
+    .h-dot.has-walk::after { content: ""; position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+    .h-dot.has-run::before { content: ""; position: absolute; bottom: 5px; left: 50%; transform: translateX(-50%); width: 11px; height: 3px; border-radius: 2px; background: var(--accent); }
+    .h-dot.has-walk.has-run::after { transform: translateX(-10px); }
+    .h-dot.has-walk.has-run::before { transform: translateX(-2px); }
     .h-dot.green.has-walk::after, .h-dot.gold.has-walk::after,
     .h-dot.green.has-run::before, .h-dot.gold.has-run::before { background: #09090b; }
     .legend i.lg-walk { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
     .legend i.lg-run { width: 12px; height: 3px; border-radius: 2px; background: var(--accent); }
     .h-dot.today { box-shadow: 0 0 0 1.5px var(--ink); }
-    .h-dot.selected { box-shadow: 0 0 0 2.5px var(--accent); }
+    .h-dot.selected { box-shadow: 0 0 0 2.5px var(--accent); z-index: 1; }
+    .h-dot.walk-only.selected { box-shadow: inset 0 0 0 1.5px var(--accent), 0 0 0 2.5px var(--accent); }
+    .h-dot.gold.selected { box-shadow: 0 0 10px rgba(245, 158, 11, 0.35), 0 0 0 2.5px var(--accent); }
     .legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 14px; font-size: 12.5px; color: var(--muted); }
     .legend span { display: inline-flex; align-items: center; gap: 6px; }
     .legend i { width: 10px; height: 10px; border-radius: 3px; }
@@ -507,7 +583,11 @@
   <div id="hist-report" hidden></div>
   <div id="hist-days">
   <div class="card">
-    <h2 style="margin-bottom:12px">Last 28 days</h2>
+    <div class="month-nav" style="margin-bottom:10px">
+      <button type="button" onclick="shiftCalPage(1)" aria-label="Earlier 28 days">‹</button>
+      <h2 id="hm-title">Last 28 days</h2>
+      <button type="button" id="hm-next" onclick="shiftCalPage(-1)" aria-label="Later 28 days" disabled>›</button>
+    </div>
     <div class="hm-head" id="hm-head" aria-hidden="true"></div>
     <div class="heatmap" id="heatmap"></div>
     <div class="legend">
@@ -1242,6 +1322,11 @@
     if (ex.mode === 'hit') return set === 0 ? 'Top set' : 'Back-off set';
     if (ex.mode === 'stretch') return n > 1 ? `Hold ${set + 1} of ${n}` : 'Hold';
     return `Set ${set + 1} of ${n}`;
+  }
+
+  function isFailureSet(exOrMode, set) {
+    const mode = typeof exOrMode === 'string' ? exOrMode : (exOrMode && exOrMode.mode);
+    return (mode === 'rp' && set > 0) || (mode === 'pyramid' && set >= 3);
   }
 
   function repCaption(ex, set) {
@@ -2043,12 +2128,520 @@
     if (timer.interval) tickTimer();
   }
 
-  function exHeader(ex, step, labels) {
-    const detail = cueDetail(ex);
+  // --- EXERCISE FOCUS ANIMATIONS (optimal-gains biomechanics cues) ---
+  const FOCUS_ANIMS = {
+    scap_pull: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="16" y1="8" x2="68" y2="8"/>
+      <line class="body" x1="28" y1="8" x2="28" y2="28"/><line class="body" x1="56" y1="8" x2="56" y2="28"/>
+      <g style="animation:f-scap-pull 3.6s ease-in-out infinite">
+        <circle class="head" cx="42" cy="21" r="4.5"/>
+        <line class="limb" x1="28" y1="28" x2="56" y2="28"/>
+        <line class="body" x1="42" y1="28" x2="42" y2="52"/>
+        <path class="focus" d="M33 32v7m-2.5-2.5L33 39l2.5-2.5M51 32v7m-2.5-2.5L51 39l2.5-2.5" style="animation:f-glow-top 3.6s ease-in-out infinite"/>
+      </g>
+    </svg>`,
+    hollow: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="8" y1="48" x2="76" y2="48"/>
+      <ellipse class="glow" cx="42" cy="45" rx="11" ry="4" style="transform-origin:42px 45px;animation:f-pulse 2.8s ease-in-out infinite"/>
+      <path class="limb" d="M14 35 Q30 46 42 46 Q56 46 72 37"/>
+      <circle class="head" cx="23" cy="36" r="4"/>
+      <path class="focus" d="M42 29v12m-3-3.5L42 41l3-3.5" style="transform-origin:42px 35px;animation:f-pulse 2.8s ease-in-out infinite"/>
+    </svg>`,
+    pullup: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="16" y1="10" x2="68" y2="10"/>
+      <line class="dash" x1="42" y1="12" x2="42" y2="52"/>
+      <g style="animation:f-pull 3.2s ease-in-out infinite">
+        <circle class="head" cx="42" cy="27" r="4"/>
+        <path class="limb" d="M30 24 L35 33 H49 L54 24"/>
+        <line class="body" x1="42" y1="33" x2="42" y2="53"/>
+        <circle class="glow" cx="35" cy="33" r="4.5" style="animation:f-glow-bot 3.2s ease-in-out infinite"/>
+        <circle class="glow" cx="49" cy="33" r="4.5" style="animation:f-glow-bot 3.2s ease-in-out infinite"/>
+      </g>
+      <path class="focus" d="M18 46v-12m-3 3l3-3 3 3" style="animation:f-glow-top 3.2s ease-in-out infinite"/>
+    </svg>`,
+    pullup_elbows: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="16" y1="10" x2="68" y2="10"/>
+      <g style="animation:f-pull 3.2s ease-in-out infinite">
+        <circle class="head" cx="42" cy="27" r="4"/>
+        <path class="limb" d="M26 23 L32 35 L42 33 L52 35 L58 23"/>
+        <line class="body" x1="42" y1="33" x2="42" y2="52"/>
+        <path class="focus" d="M29 37v8m-2.5-2.5L29 45l2.5-2.5M55 37v8m-2.5-2.5L55 45l2.5-2.5" style="animation:f-glow-top 3.2s ease-in-out infinite"/>
+      </g>
+    </svg>`,
+    chinup: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="20" y1="10" x2="64" y2="10"/>
+      <g style="animation:f-pull 3.2s ease-in-out infinite">
+        <circle class="head" cx="42" cy="27" r="4"/>
+        <path class="limb" d="M35 24 L36 34 H48 L49 24"/>
+        <line class="body" x1="42" y1="34" x2="42" y2="53"/>
+        <path class="focus" d="M33 35 Q36 42 42 42 Q48 42 51 35" style="animation:f-glow-bot 3.2s ease-in-out infinite"/>
+      </g>
+    </svg>`,
+    hang_leg: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="22" y1="8" x2="54" y2="8"/>
+      <line class="dash" x1="34" y1="10" x2="34" y2="55"/>
+      <line class="body" x1="34" y1="8" x2="34" y2="33"/>
+      <circle class="head" cx="34" cy="18" r="3.8"/>
+      <g style="transform-origin:34px 33px;animation:f-pelvis 3.2s ease-in-out infinite">
+        <path class="limb" d="M34 33 L38 52"/>
+        <circle class="focus-fill" cx="34" cy="33" r="3"/>
+      </g>
+      <path class="focus" d="M44 46 A16 16 0 0 0 54 31m-4 2 4-2 1 4" style="animation:f-glow-top 3.2s ease-in-out infinite"/>
+    </svg>`,
+    row_high: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="10" y1="53" x2="74" y2="53"/>
+      <path class="body" d="M28 53 L32 34 L56 24"/>
+      <circle class="head" cx="61" cy="21" r="4"/>
+      <circle class="glow" cx="50" cy="26" r="6" style="animation:f-glow-top 2.8s ease-in-out infinite"/>
+      <g style="animation:f-row-high 2.8s ease-in-out infinite">
+        <line class="limb" x1="53" y1="26" x2="53" y2="43"/>
+        <circle class="focus" cx="53" cy="43" r="3.5"/>
+      </g>
+      <path class="focus" d="M64 40v-11m-2.5 2.5L64 29l2.5 2.5" style="animation:f-glow-top 2.8s ease-in-out infinite"/>
+    </svg>`,
+    row_low: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="10" y1="53" x2="74" y2="53"/>
+      <path class="body" d="M28 53 L34 34 L54 20"/>
+      <circle class="head" cx="58" cy="16" r="4"/>
+      <circle class="glow" cx="41" cy="31" r="6" style="animation:f-glow-top 2.8s ease-in-out infinite"/>
+      <g style="animation:f-row-low 2.8s ease-in-out infinite">
+        <line class="limb" x1="51" y1="23" x2="52" y2="42"/>
+        <circle class="focus" cx="52" cy="42" r="3.5"/>
+      </g>
+      <path class="focus" d="M58 43 Q50 42 44 35" style="animation:f-glow-top 2.8s ease-in-out infinite"/>
+    </svg>`,
+    ab_roll: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="8" y1="50" x2="76" y2="50"/>
+      <path class="body" d="M16 50 L24 44"/>
+      <g style="animation:f-roll 3.4s ease-in-out infinite">
+        <path class="limb" d="M24 44 Q35 32 48 34 L54 46"/>
+        <circle class="head" cx="51" cy="29" r="3.8"/>
+        <circle class="focus" cx="55" cy="46" r="4"/>
+        <path class="focus" d="M29 38 Q37 32 45 34" style="animation:f-glow-top 3.4s ease-in-out infinite"/>
+      </g>
+    </svg>`,
+    sl_bridge: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="8" y1="50" x2="76" y2="50"/>
+      <circle class="head" cx="18" cy="44" r="3.8"/>
+      <line class="body" x1="56" y1="50" x2="48" y2="36"/>
+      <g style="transform-origin:24px 48px;animation:f-bridge 3.6s ease-in-out infinite">
+        <line class="limb" x1="24" y1="48" x2="48" y2="38"/>
+        <line class="body" x1="48" y1="38" x2="66" y2="26"/>
+        <circle class="glow" cx="46" cy="39" r="6" style="animation:f-glow-top 3.6s ease-in-out infinite"/>
+      </g>
+      <path class="focus" d="M44 26v-7m-2.5 2.5L44 19l2.5 2.5" style="animation:f-glow-top 3.6s ease-in-out infinite"/>
+    </svg>`,
+    deep_squat: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="12" y1="50" x2="72" y2="50"/>
+      <line class="focus" x1="25" y1="50" x2="35" y2="50"/><line class="focus" x1="49" y1="50" x2="59" y2="50"/>
+      <circle class="head" cx="42" cy="18" r="4.2"/>
+      <line class="body" x1="42" y1="22" x2="42" y2="40"/>
+      <path class="limb" d="M42 40 L29 36 L30 50" style="animation:f-pry-l 2.8s ease-in-out infinite"/>
+      <path class="limb" d="M42 40 L55 36 L54 50" style="animation:f-pry-r 2.8s ease-in-out infinite"/>
+      <path class="focus" d="M25 36h-6m2.5-2.5L19 36l2.5 2.5M59 36h6m-2.5-2.5L65 36l-2.5 2.5" style="animation:f-pulse 2.8s ease-in-out infinite"/>
+    </svg>`,
+    dead_bug: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="8" y1="49" x2="76" y2="49"/>
+      <ellipse class="glow" cx="42" cy="46" rx="10" ry="3.5" style="transform-origin:42px 46px;animation:f-pulse 3s ease-in-out infinite"/>
+      <circle class="head" cx="22" cy="44" r="3.8"/>
+      <line class="body" x1="27" y1="47" x2="54" y2="47"/>
+      <line class="limb" x1="32" y1="47" x2="32" y2="27" style="transform-origin:32px 47px;animation:f-deadbug-a 3.4s ease-in-out infinite"/>
+      <path class="limb" d="M54 47 L54 32 L65 32" style="transform-origin:54px 47px;animation:f-deadbug-l 3.4s ease-in-out infinite"/>
+      <path class="focus" d="M42 35v9m-2.5-2.5L42 44l2.5-2.5"/>
+    </svg>`,
+    side_plank: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="8" y1="50" x2="76" y2="50"/>
+      <line class="body" x1="22" y1="50" x2="22" y2="34"/>
+      <g style="animation:f-sidehip 3s ease-in-out infinite">
+        <path class="limb" d="M22 34 L46 34 L70 46"/>
+        <circle class="head" cx="16" cy="30" r="3.8"/>
+        <circle class="glow" cx="44" cy="35" r="5.5" style="animation:f-glow-top 3s ease-in-out infinite"/>
+      </g>
+      <path class="focus" d="M44 24v-7m-2.5 2.5L44 17l2.5 2.5" style="animation:f-glow-top 3s ease-in-out infinite"/>
+    </svg>`,
+    bss: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="8" y1="52" x2="76" y2="52"/>
+      <rect class="ref" x="12" y="38" width="14" height="14" rx="2"/>
+      <line class="focus" x1="50" y1="52" x2="62" y2="52"/>
+      <g style="animation:f-drop 3s ease-in-out infinite">
+        <circle class="head" cx="46" cy="12" r="4"/>
+        <line class="limb" x1="45" y1="16" x2="42" y2="31"/>
+        <path class="limb" d="M42 31 L56 35 L55 51"/>
+        <path class="body" d="M42 31 L30 39 L20 38"/>
+        <circle class="glow" cx="48" cy="33" r="5.5" style="animation:f-glow-bot 3s ease-in-out infinite"/>
+      </g>
+    </svg>`,
+    sl_rdl: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="10" y1="53" x2="74" y2="53"/>
+      <line class="body" x1="42" y1="53" x2="42" y2="33"/>
+      <g style="transform-origin:42px 33px;animation:f-rdl 3.2s ease-in-out infinite">
+        <line class="limb" x1="42" y1="15" x2="42" y2="33"/>
+        <circle class="head" cx="42" cy="11" r="3.8"/>
+        <line class="body" x1="42" y1="33" x2="42" y2="51"/>
+        <line class="focus" x1="42" y1="20" x2="50" y2="34"/>
+      </g>
+      <circle class="glow" cx="42" cy="41" r="5" style="animation:f-glow-top 3.2s ease-in-out infinite"/>
+    </svg>`,
+    heel_squat: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="10" y1="52" x2="74" y2="52"/>
+      <polygon class="focus-fill" points="32,52 40,52 32,48"/>
+      <g style="animation:f-drop 3s ease-in-out infinite">
+        <circle class="head" cx="44" cy="11" r="4"/>
+        <circle class="focus" cx="40" cy="17" r="3"/>
+        <path class="limb" d="M42 16 L38 30 L52 38 L42 50"/>
+        <circle class="glow" cx="47" cy="36" r="6" style="animation:f-glow-bot 3s ease-in-out infinite"/>
+      </g>
+    </svg>`,
+    calf_raise: () => `<svg viewBox="0 0 84 60">
+      <path class="ref" d="M12 42 H48 V54"/>
+      <line class="dash" x1="48" y1="42" x2="72" y2="42"/>
+      <g style="transform-origin:46px 40px;animation:f-calf 4s ease-in-out infinite">
+        <line class="body" x1="56" y1="14" x2="56" y2="38"/>
+        <path class="limb" d="M44 40 H62"/>
+        <circle class="focus-fill" cx="46" cy="40" r="2.6"/>
+        <ellipse class="glow" cx="56" cy="24" rx="5" ry="7" style="animation:f-glow-top 4s ease-in-out infinite"/>
+      </g>
+      <path class="focus" d="M28 24v-8m-2.5 2.5L28 16l2.5 2.5" style="animation:f-glow-top 4s ease-in-out infinite"/>
+      <path class="focus" d="M28 46v7m-2.5-2.5L28 53l2.5-2.5" style="animation:f-glow-bot 4s ease-in-out infinite"/>
+    </svg>`,
+    suitcase_march: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="14" y1="53" x2="70" y2="53"/>
+      <line class="focus" x1="42" y1="17" x2="42" y2="35"/>
+      <circle class="head" cx="42" cy="11" r="4"/>
+      <line class="body" x1="33" y1="20" x2="51" y2="20"/>
+      <line class="body" x1="51" y1="20" x2="54" y2="36"/>
+      <rect class="limb" x="51" y="36" width="6" height="8" rx="1.5"/>
+      <line class="limb" x1="38" y1="35" x2="36" y2="52" style="animation:f-march-a 2.2s ease-in-out infinite"/>
+      <line class="limb" x1="46" y1="35" x2="48" y2="52" style="animation:f-march-b 2.2s ease-in-out infinite"/>
+      <ellipse class="glow" cx="35" cy="28" rx="4" ry="7" style="transform-origin:35px 28px;animation:f-pulse 2.2s ease-in-out infinite"/>
+    </svg>`,
+    suitcase_hold: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="14" y1="53" x2="70" y2="53"/>
+      <line class="focus" x1="42" y1="16" x2="42" y2="36"/>
+      <circle class="head" cx="42" cy="11" r="4"/>
+      <path class="body" d="M33 20 H51 L54 36 M38 36 L37 53 M46 36 L47 53"/>
+      <rect class="limb" x="51" y="36" width="6" height="9" rx="1.5"/>
+      <ellipse class="glow" cx="34" cy="28" rx="4.5" ry="7.5" style="transform-origin:34px 28px;animation:f-pulse 2.8s ease-in-out infinite"/>
+    </svg>`,
+    dead_hang: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="18" y1="8" x2="66" y2="8"/>
+      <line class="body" x1="32" y1="8" x2="34" y2="24"/><line class="body" x1="52" y1="8" x2="50" y2="24"/>
+      <g style="animation:f-breathe 3.6s ease-in-out infinite">
+        <circle class="head" cx="42" cy="21" r="4"/>
+        <line class="limb" x1="42" y1="25" x2="42" y2="48"/>
+        <path class="focus" d="M42 30v12m-3-3.5L42 42l3-3.5" style="animation:f-pulse 3.6s ease-in-out infinite"/>
+      </g>
+    </svg>`,
+    doorway: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="48" y1="8" x2="48" y2="54"/>
+      <g style="animation:f-glide 3.4s ease-in-out infinite">
+        <circle class="head" cx="38" cy="15" r="4"/>
+        <path class="limb" d="M38 19 L38 42 L34 54 M38 42 L44 54"/>
+        <path class="body" d="M38 25 L48 25 L48 16"/>
+        <circle class="glow" cx="42" cy="24" r="6" style="animation:f-pulse 3.4s ease-in-out infinite"/>
+      </g>
+      <path class="focus" d="M55 28h8m-2.5-2.5L63 28l-2.5 2.5"/>
+    </svg>`,
+    elephant: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="10" y1="52" x2="74" y2="52"/>
+      <circle class="head" cx="56" cy="36" r="3.8"/>
+      <path class="body" d="M34 24 Q46 25 53 33 L56 51"/>
+      <path class="limb" d="M34 24 L28 38 L31 52" style="animation:f-alt-a 2s ease-in-out infinite"/>
+      <path class="focus" d="M34 24 L37 38 L37 52" style="animation:f-alt-b 2s ease-in-out infinite"/>
+    </svg>`,
+    down_dog: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="8" y1="50" x2="76" y2="50"/>
+      <path class="limb" d="M20 50 L44 18 L66 50"/>
+      <circle class="head" cx="55" cy="31" r="3.6"/>
+      <circle class="focus-fill" cx="20" cy="49" r="3" style="animation:f-alt-a 1.8s ease-in-out infinite"/>
+      <circle class="glow" cx="24" cy="42" r="6" style="animation:f-pulse 1.8s ease-in-out infinite"/>
+    </svg>`,
+    child_pose: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="8" y1="50" x2="76" y2="50"/>
+      <path class="body" d="M18 48 L30 48 L24 38"/>
+      <g style="animation:f-sway 3.8s ease-in-out infinite">
+        <path class="limb" d="M24 38 Q38 35 50 42 L68 47"/>
+        <circle class="head" cx="50" cy="44" r="3.6"/>
+        <path class="focus" d="M34 37 Q44 37 56 43"/>
+      </g>
+    </svg>`,
+    hip_9090: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="12" y1="50" x2="72" y2="50"/>
+      <circle class="head" cx="42" cy="16" r="4"/>
+      <line class="body" x1="42" y1="20" x2="42" y2="38"/>
+      <g style="transform-origin:42px 38px;animation:f-hip90 3.6s ease-in-out infinite">
+        <path class="limb" d="M42 38 L24 38 L24 50"/>
+        <path class="focus" d="M42 38 L56 46 L68 42"/>
+      </g>
+    </svg>`,
+    ext_rot: () => `<svg viewBox="0 0 84 60">
+      <circle class="body" cx="30" cy="30" r="9"/>
+      <circle class="focus-fill" cx="42" cy="30" r="3"/>
+      <g style="transform-origin:42px 30px;animation:f-extrot 3s ease-in-out infinite">
+        <line class="limb" x1="42" y1="30" x2="62" y2="26"/>
+        <circle class="focus" cx="63" cy="26" r="3"/>
+      </g>
+      <path class="dash" d="M56 18 A20 20 0 0 1 56 44"/>
+    </svg>`,
+    y_raise: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="10" y1="53" x2="74" y2="53"/>
+      <path class="body" d="M24 53 L30 34 L50 24"/>
+      <circle class="head" cx="55" cy="21" r="3.8"/>
+      <circle class="glow" cx="44" cy="27" r="6" style="animation:f-glow-top 3s ease-in-out infinite"/>
+      <g style="transform-origin:48px 25px;animation:f-yraise 3s ease-in-out infinite">
+        <line class="limb" x1="48" y1="25" x2="68" y2="16"/>
+        <circle class="focus-fill" cx="69" cy="15" r="2.8"/>
+      </g>
+    </svg>`,
+    scap_push: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="8" y1="50" x2="76" y2="50"/>
+      <line class="body" x1="56" y1="30" x2="56" y2="50"/>
+      <g style="animation:f-scappush 3s ease-in-out infinite">
+        <line class="limb" x1="18" y1="48" x2="56" y2="30"/>
+        <circle class="head" cx="63" cy="27" r="3.8"/>
+        <path class="focus" d="M48 25 Q54 20 59 24" style="animation:f-glow-top 3s ease-in-out infinite"/>
+      </g>
+    </svg>`,
+    tempo_push: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="8" y1="50" x2="76" y2="50"/>
+      <g style="animation:f-tempo 4.2s ease-in-out infinite">
+        <line class="limb" x1="16" y1="42" x2="58" y2="28"/>
+        <circle class="head" cx="64" cy="25" r="3.8"/>
+        <line class="body" x1="56" y1="29" x2="56" y2="39"/>
+        <ellipse class="glow" cx="53" cy="31" rx="6" ry="4" style="animation:f-glow-bot 4.2s ease-in-out infinite"/>
+      </g>
+      <path class="focus" d="M72 24v16m-2.5-3L72 40l2.5-3" style="animation:f-glow-bot 4.2s ease-in-out infinite"/>
+    </svg>`,
+    dec_push: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="8" y1="52" x2="76" y2="52"/>
+      <rect class="ref" x="10" y="34" width="14" height="18" rx="2"/>
+      <g style="animation:f-tempo 3.8s ease-in-out infinite">
+        <line class="limb" x1="20" y1="34" x2="58" y2="34"/>
+        <circle class="head" cx="65" cy="34" r="3.8"/>
+        <line class="body" x1="55" y1="35" x2="55" y2="41"/>
+        <circle class="glow" cx="54" cy="35" r="6" style="animation:f-glow-bot 3.8s ease-in-out infinite"/>
+      </g>
+    </svg>`,
+    ohp: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="16" y1="54" x2="68" y2="54"/>
+      <line class="dash" x1="42" y1="8" x2="42" y2="54"/>
+      <circle class="head" cx="42" cy="21" r="3.8"/>
+      <line class="body" x1="42" y1="25" x2="42" y2="54"/>
+      <line class="focus" x1="42" y1="30" x2="42" y2="40"/>
+      <g style="animation:f-ohp 3s ease-in-out infinite">
+        <line class="limb" x1="24" y1="11" x2="60" y2="11"/>
+        <circle class="focus-fill" cx="24" cy="11" r="2.8"/><circle class="focus-fill" cx="60" cy="11" r="2.8"/>
+      </g>
+    </svg>`,
+    lat_raise: () => `<svg viewBox="0 0 84 60">
+      <circle class="head" cx="42" cy="15" r="4"/>
+      <line class="body" x1="42" y1="19" x2="42" y2="52"/>
+      <circle class="glow" cx="34" cy="24" r="4.5" style="animation:f-glow-top 3s ease-in-out infinite"/>
+      <circle class="glow" cx="50" cy="24" r="4.5" style="animation:f-glow-top 3s ease-in-out infinite"/>
+      <g style="transform-origin:35px 24px;animation:f-lat-l 3s ease-in-out infinite">
+        <line class="limb" x1="35" y1="24" x2="32" y2="43"/>
+        <circle class="focus-fill" cx="32" cy="44" r="2.6"/>
+      </g>
+      <g style="transform-origin:49px 24px;animation:f-lat-r 3s ease-in-out infinite">
+        <line class="limb" x1="49" y1="24" x2="52" y2="43"/>
+        <circle class="focus-fill" cx="52" cy="44" r="2.6"/>
+      </g>
+    </svg>`,
+    lean_lat: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="20" y1="8" x2="20" y2="54"/>
+      <line class="body" x1="20" y1="24" x2="34" y2="24"/>
+      <circle class="head" cx="44" cy="14" r="4"/>
+      <line class="body" x1="42" y1="18" x2="30" y2="54"/>
+      <circle class="glow" cx="46" cy="23" r="5" style="animation:f-glow-top 3s ease-in-out infinite"/>
+      <g style="transform-origin:46px 23px;animation:f-lat-r 3s ease-in-out infinite">
+        <line class="limb" x1="46" y1="23" x2="48" y2="44"/>
+        <circle class="focus-fill" cx="48" cy="45" r="2.8"/>
+      </g>
+    </svg>`,
+    rear_delt: () => `<svg viewBox="0 0 84 60">
+      <circle class="head" cx="42" cy="16" r="4"/>
+      <ellipse class="body" cx="42" cy="29" rx="10" ry="7"/>
+      <circle class="glow" cx="33" cy="25" r="4.5" style="animation:f-glow-top 3s ease-in-out infinite"/>
+      <circle class="glow" cx="51" cy="25" r="4.5" style="animation:f-glow-top 3s ease-in-out infinite"/>
+      <g style="transform-origin:33px 26px;animation:f-lat-l 3s ease-in-out infinite">
+        <line class="limb" x1="33" y1="26" x2="30" y2="46"/>
+        <circle class="focus-fill" cx="30" cy="47" r="2.5"/>
+      </g>
+      <g style="transform-origin:51px 26px;animation:f-lat-r 3s ease-in-out infinite">
+        <line class="limb" x1="51" y1="26" x2="54" y2="46"/>
+        <circle class="focus-fill" cx="54" cy="47" r="2.5"/>
+      </g>
+    </svg>`,
+    oh_tri: () => `<svg viewBox="0 0 84 60">
+      <circle class="head" cx="44" cy="26" r="4.2"/>
+      <line class="body" x1="44" y1="30" x2="44" y2="54"/>
+      <line class="body" x1="41" y1="32" x2="41" y2="16"/>
+      <circle class="glow" cx="38" cy="24" r="5" style="animation:f-glow-bot 3.2s ease-in-out infinite"/>
+      <g style="transform-origin:41px 16px;animation:f-ohtri 3.2s ease-in-out infinite">
+        <line class="limb" x1="41" y1="16" x2="41" y2="4"/>
+        <circle class="focus-fill" cx="41" cy="4" r="3"/>
+      </g>
+    </svg>`,
+    bw_tri: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="8" y1="50" x2="76" y2="50"/>
+      <g style="transform-origin:66px 49px;animation:f-bwtri 3.2s ease-in-out infinite">
+        <line class="limb" x1="66" y1="49" x2="50" y2="49"/>
+        <line class="limb" x1="50" y1="49" x2="44" y2="33"/>
+        <line class="body" x1="16" y1="48" x2="44" y2="33"/>
+        <circle class="head" cx="51" cy="29" r="3.6"/>
+        <circle class="focus-fill" cx="50" cy="49" r="2.8"/>
+      </g>
+      <path class="focus" d="M52 44v-8m-2.5 2.5L52 36l2.5 2.5" style="animation:f-glow-top 3.2s ease-in-out infinite"/>
+    </svg>`,
+    hip_thrust: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="8" y1="52" x2="76" y2="52"/>
+      <rect class="ref" x="10" y="30" width="16" height="22" rx="2"/>
+      <line class="body" x1="60" y1="52" x2="60" y2="34"/>
+      <g style="animation:f-thrust 3.6s ease-in-out infinite">
+        <line class="limb" x1="25" y1="30" x2="60" y2="30"/>
+        <circle class="head" cx="22" cy="25" r="3.6"/>
+        <circle class="focus" cx="45" cy="28" r="3.5"/>
+        <ellipse class="glow" cx="46" cy="32" rx="7" ry="4.5" style="animation:f-glow-top 3.6s ease-in-out infinite"/>
+      </g>
+    </svg>`,
+    bb_curl: () => `<svg viewBox="0 0 84 60">
+      <circle class="head" cx="38" cy="14" r="4"/>
+      <line class="body" x1="38" y1="18" x2="38" y2="54"/>
+      <line class="body" x1="38" y1="23" x2="38" y2="36"/>
+      <circle class="focus-fill" cx="38" cy="36" r="2.8"/>
+      <g style="transform-origin:38px 36px;animation:f-curl 3.6s ease-in-out infinite">
+        <line class="limb" x1="38" y1="36" x2="38" y2="50"/>
+        <circle class="focus" cx="38" cy="50" r="3"/>
+      </g>
+      <path class="dash" d="M44 48 A14 14 0 0 0 50 28"/>
+    </svg>`,
+    db_curl: () => `<svg viewBox="0 0 84 60">
+      <circle class="head" cx="36" cy="14" r="4"/>
+      <line class="body" x1="36" y1="18" x2="36" y2="54"/>
+      <line class="body" x1="36" y1="23" x2="36" y2="36"/>
+      <circle class="focus-fill" cx="36" cy="36" r="2.6"/>
+      <g style="transform-origin:36px 36px;animation:f-curl 3.4s ease-in-out infinite">
+        <line class="limb" x1="36" y1="36" x2="36" y2="50"/>
+        <circle class="focus-fill" cx="36" cy="50" r="3"/>
+      </g>
+      <path class="focus" d="M56 26 A6 6 0 1 1 56 36m-2-2 2 2 2-2" style="animation:f-glow-top 3.4s ease-in-out infinite"/>
+    </svg>`,
+    pike_push: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="8" y1="52" x2="76" y2="52"/>
+      <line class="body" x1="20" y1="52" x2="40" y2="18"/>
+      <g style="animation:f-pike 3.2s ease-in-out infinite">
+        <line class="limb" x1="40" y1="18" x2="54" y2="38"/>
+        <circle class="head" cx="57" cy="40" r="3.6"/>
+        <circle class="glow" cx="57" cy="40" r="6" style="animation:f-glow-bot 3.2s ease-in-out infinite"/>
+      </g>
+      <circle class="focus-fill" cx="50" cy="52" r="2.4"/>
+      <path class="focus" d="M56 32 L63 42" style="animation:f-glow-bot 3.2s ease-in-out infinite"/>
+    </svg>`,
+    wall_slide: () => `<svg viewBox="0 0 84 60">
+      <line class="ref" x1="26" y1="8" x2="26" y2="54"/>
+      <line class="focus" x1="28" y1="24" x2="28" y2="42"/>
+      <circle class="head" cx="35" cy="18" r="3.8"/>
+      <line class="body" x1="32" y1="22" x2="32" y2="52"/>
+      <g style="animation:f-wall 3s ease-in-out infinite">
+        <path class="limb" d="M32 28 L44 26 L44 16"/>
+        <circle class="focus-fill" cx="44" cy="16" r="2.6"/>
+      </g>
+    </svg>`,
+    generic_rep: () => `<svg viewBox="0 0 84 60">
+      <line class="dash" x1="16" y1="44" x2="68" y2="44"/>
+      <line class="dash" x1="16" y1="18" x2="68" y2="18"/>
+      <g style="animation:f-ohp 3.2s ease-in-out infinite">
+        <line class="limb" x1="22" y1="20" x2="62" y2="20"/>
+        <circle class="focus-fill" cx="42" cy="20" r="4"/>
+      </g>
+    </svg>`,
+    generic_hold: () => `<svg viewBox="0 0 84 60">
+      <circle class="glow" cx="42" cy="30" r="16" style="transform-origin:42px 30px;animation:f-pulse 3.2s ease-in-out infinite"/>
+      <circle class="focus" cx="42" cy="30" r="9"/>
+    </svg>`
+  };
+
+  const EXERCISE_FOCUS = {
+    mon_am_scappull:   { anim: 'scap_pull',      title: 'Straight arms · depress shoulders', sub: '2s pause at top — pull shoulder blades down' },
+    fri_am_scappull:   { anim: 'scap_pull',      title: 'Straight arms · depress shoulders', sub: '2s pause at top — prime lats & lower traps' },
+    mon_am_hollow:     { anim: 'hollow',         title: 'Lower back glued flat',             sub: 'Tuck ribs & pelvis — zero gap under low back' },
+    mon_am_pullup_pyr: { anim: 'pullup',         title: 'Full dead hang every rep',          sub: 'Crisp pull to bar, full stretch at bottom' },
+    fri_am_pullup_pyr: { anim: 'pullup',         title: 'Full dead hang every rep',          sub: 'Crisp pull to bar — aim to beat Monday AMRAP' },
+    mon_am_hangleg:    { anim: 'hang_leg',       title: 'Curl pelvis up · zero swing',       sub: 'Keep torso still, controlled lower' },
+    fri_am_hangleg:    { anim: 'hang_leg',       title: 'Curl pelvis up · zero swing',       sub: 'Roll pelvis toward ribs, controlled drop' },
+    mon_pm_widepull:   { anim: 'pullup_elbows',  title: 'Drive elbows toward hips',          sub: 'Stop 1 rep short of failure, full bottom hang' },
+    fri_pm_widepull:   { anim: 'pullup_elbows',  title: 'Drive elbows toward hips',          sub: 'Full dead hang to upper chest (1 RIR)' },
+    mon_pm_ohbbrow:    { anim: 'row_high',       title: 'Pull bar to lower chest',           sub: 'Flat back — squeeze shoulder blades for upper back' },
+    mon_pm_chinup:     { anim: 'chinup',         title: 'Full lat & bicep stretch',          sub: 'Palms facing you, elbows tucked, chin over bar' },
+    mon_pm_abroll:     { anim: 'ab_roll',        title: 'Hollow spine & glutes tight',       sub: '2×3 kg wheels — never let lower back sag' },
+    fri_pm_abroll:     { anim: 'ab_roll',        title: 'Hollow spine & glutes tight',       sub: '2×3 kg wheels — brace abs before rolling out' },
+    tue_am_slbridge:   { anim: 'sl_bridge',      title: 'Level pelvis · 2s top pause',       sub: 'Drive through heel, squeeze glute at lockout' },
+    tue_am_deepsquat:  { anim: 'deep_squat',     title: 'Heels flat · pry knees open',       sub: 'Tall chest, elbows press knees gently outward' },
+    tue_am_deadbug:    { anim: 'dead_bug',       title: 'Ribs pinned · 3s exhale',           sub: 'Lower back stays flat as opposite limbs extend' },
+    tue_am_sideplank:  { anim: 'side_plank',     title: 'Slow, controlled hip drive',        sub: 'Stack shoulders, squeeze underside oblique high' },
+    sat_am_sideplank:  { anim: 'side_plank',     title: 'Slow, controlled hip drive',        sub: 'Stack shoulders, pause briefly at top' },
+    tue_pm_bss:        { anim: 'bss',            title: 'Drop deep · drive front heel',      sub: 'Rear foot elevated, slight forward torso lean' },
+    tue_pm_slrdl:      { anim: 'sl_rdl',         title: 'Hinge hips back · stay square',     sub: 'Flat back, feel deep hamstring stretch' },
+    sat_am_slrdl:      { anim: 'sl_rdl',         title: 'Hinge hips back · stay square',     sub: '1 DB contralateral — flat back & balance' },
+    tue_pm_goblet:     { anim: 'heel_squat',     title: 'Deep quad stretch · tall chest',    sub: 'Barbell · heels on 2.5 kg plates, knees over toes' },
+    tue_pm_calf:       { anim: 'calf_raise',     title: 'Full stretch · 2s top squeeze',     sub: 'Barbell · drop heel deep, pause high on big toe' },
+    tue_pm_suitcase:   { anim: 'suitcase_march', title: 'Stay dead upright',                 sub: '1 DB — brace opposite oblique, zero side lean' },
+    wed_am_deadhang:   { anim: 'dead_hang',      title: 'Relax spine & lats',                sub: 'Let shoulders lengthen with slow nasal breaths' },
+    sun_am_deadhang:   { anim: 'dead_hang',      title: 'Open lats & upper spine',           sub: 'Decompress shoulders with slow nasal breaths' },
+    wed_am_doorway:    { anim: 'doorway',        title: 'Gentle front-shoulder open',        sub: 'Glide chest forward — keep ribs down' },
+    wed_am_elephant:   { anim: 'elephant',       title: 'Alternate straightening knees',     sub: 'Hands planted, smooth hamstring floss — no bounce' },
+    wed_am_calfpump:   { anim: 'down_dog',       title: 'Pedal heels into the floor',        sub: 'Hips high — flush calves from 5 km walks' },
+    sun_am_calfpump:   { anim: 'down_dog',       title: 'Pedal heels into the floor',        sub: 'Hips high — active calf recovery from walks' },
+    sun_am_childpose:  { anim: 'child_pose',     title: 'Reach long · walk hands side to side', sub: 'Sink hips to heels for deep lat stretch' },
+    sun_am_hipopen:    { anim: 'hip_9090',       title: 'Rotate smoothly from hips',         sub: 'Chest tall as knees switch 90/90 side to side' },
+    thu_am_extrot:     { anim: 'ext_rot',        title: 'Elbow pinned to ribs',              sub: '1 DB — rotate forearm outward, zero shoulder hike' },
+    thu_am_yw:         { anim: 'y_raise',        title: 'Thumbs up · squeeze lower traps',   sub: 'Light & strict raise into a Y — no momentum' },
+    thu_am_scappush:   { anim: 'scap_push',      title: 'Elbows locked · full protraction',  sub: 'Sink chest between blades, then push floor away' },
+    thu_am_tempopush:  { anim: 'tempo_push',     title: '3s lower · 1s bottom pause',        sub: 'Deep chest stretch at bottom, crisp press up' },
+    thu_pm_decpush:    { anim: 'dec_push',       title: 'Deep upper-chest stretch',          sub: 'Feet elevated ~40–50 cm, elbows ~45°' },
+    thu_pm_ohp:        { anim: 'ohp',            title: 'Brace abs · bar over mid-foot',     sub: 'Barbell · glutes tight, straight vertical path' },
+    thu_pm_latraise:   { anim: 'lat_raise',      title: '30° forward · traps relaxed',       sub: 'Sweep out to shoulder height in scapular plane' },
+    thu_pm_reardelt:   { anim: 'rear_delt',      title: 'Sweep wide · soft traps',           sub: 'Hinged flat back — push knuckles wide, no shrug' },
+    sat_pm_reardelt:   { anim: 'rear_delt',      title: 'Sweep wide · soft traps',           sub: 'Strict rear delt arc — keep traps down' },
+    thu_pm_ohtri:      { anim: 'oh_tri',         title: 'Full stretch behind head',          sub: '1 DB, 2 hands — keep elbows pointed high' },
+    sat_pm_ohtri:      { anim: 'oh_tri',         title: 'Full stretch behind head',          sub: '1 DB — elbows steady, deep long-head stretch' },
+    thu_pm_tripyr:     { anim: 'bw_tri',         title: 'Press palms · lift elbows off floor', sub: 'Forearms start flat, hands ahead of shoulders' },
+    sat_pm_tripyr:     { anim: 'bw_tri',         title: 'Press palms · lift elbows off floor', sub: 'Forearms start flat, hands ahead of shoulders' },
+    fri_am_wallslide:  { anim: 'wall_slide',     title: 'Wrists, elbows & ribs flush',       sub: 'Slide smoothly overhead without arching low back' },
+    fri_pm_yatesrow:   { anim: 'row_low',        title: 'Pull bar back to hips',             sub: 'Underhand grip — drive elbows back for lower lats' },
+    fri_pm_bbbridge:   { anim: 'hip_thrust',     title: '1s glute squeeze at tabletop',      sub: 'Upper back on bench, pad on hips — ribs tucked' },
+    fri_pm_bbcurl:     { anim: 'bb_curl',        title: 'Elbows pinned · 2s lower',          sub: 'Zero torso swing, full controlled stretch down' },
+    sat_am_suitcase:   { anim: 'suitcase_hold',  title: 'Resist the side bend',              sub: '1 DB — brace opposite oblique, breathe steady' },
+    sat_pm_pushup:     { anim: 'tempo_push',     title: '1s deep bottom pause',              sub: 'Full pec stretch at bottom (pack optional)' },
+    sat_pm_leanlat:    { anim: 'lean_lat',       title: 'Lean away · full bottom stretch',   sub: '1 DB, hold doorframe — sweep out with soft traps' },
+    sat_pm_pike:       { anim: 'pike_push',      title: 'Head forward · elbows 45°',         sub: 'Shift head ahead of hands into a tripod' },
+    sat_pm_dbcurl:     { anim: 'db_curl',        title: 'Twist pinky up at top',             sub: 'Elbows quiet at sides, slow controlled lower' }
+  };
+
+  function focusCardHtml(ex) {
+    const info = EXERCISE_FOCUS[ex.id] || {
+      anim: ex.mode === 'stretch' ? 'generic_hold' : 'generic_rep',
+      title: ex.mode === 'stretch' ? 'Slow breathing · stay relaxed' : 'Controlled tempo · full range',
+      sub: cueDetail(ex) || (ex.mode === 'stretch' ? 'Hold steady without bouncing' : 'Full stretch, smooth lockout')
+    };
+    const svg = (FOCUS_ANIMS[info.anim] || FOCUS_ANIMS.generic_rep)();
     return `
-      <div class="eyebrow">${labels[ex.id]} · ${setName(ex, step.set)}</div>
+      <div class="focus-card">
+        <div class="focus-anim" aria-hidden="true">${svg}</div>
+        <div class="focus-copy">
+          <b>${escapeHtml(info.title)}</b>
+          <span>${escapeHtml(info.sub)}</span>
+        </div>
+      </div>`;
+  }
+
+  function exHeader(ex, step, labels) {
+    const fail = step.warmup === undefined && isFailureSet(ex, step.set);
+    const sName = escapeHtml(setName(ex, step.set));
+    return `
+      <div class="eyebrow">${labels[ex.id]} · ${fail ? `<span class="fail-txt">${sName}</span>` : sName}</div>
       <h2 class="ss-ex">${escapeHtml(ex.name)}</h2>
-      ${detail ? `<div class="ss-cue">${escapeHtml(detail)}</div>` : ''}`;
+      ${focusCardHtml(ex)}`;
   }
 
   function setHtml(ex, step, labels) {
@@ -2056,6 +2649,7 @@
     const log = getLogs()[ex.id] || {};
     const w = weightVal(ex, step.set);
     const nx = upNext();
+    const fail = isFailureSet(ex, step.set);
     const fresh = log.lastDate !== getDateKey();
     let weightNote = '';
     if (isDeloadWeek()) weightNote = '<div class="ss-last">Lighter week: one plate step down</div>';
@@ -2065,8 +2659,8 @@
     const doneLabel = nx.last ? 'Finish Session' : (nx.rest ? `Done · Rest ${fmtTime(nx.rest.secs)}` : 'Done');
     return `${exHeader(ex, step, labels)}
       <div class="ss-center">
-        <label class="ss-cap" for="ss-reps">${repCaption(ex, step.set)}</label>
-        <div class="ss-reps">
+        <label class="ss-cap${fail ? ' fail-cap' : ''}" for="ss-reps">${repCaption(ex, step.set)}</label>
+        <div class="ss-reps${fail ? ' is-fail' : ''}">
           <button class="step" onclick="stepReps(-1)" aria-label="One less rep">−</button>
           <input id="ss-reps" class="big-input num" type="number" inputmode="numeric" min="0" value="${v.reps[step.set]}" oninput="setRepVal(this.value)" autocomplete="off">
           <button class="step" onclick="stepReps(1)" aria-label="One more rep">+</button>
@@ -2119,9 +2713,9 @@
   function warmupHtml(ex, step, labels) {
     const next = session.steps[session.idx + 1];
     return `
-      <div class="eyebrow">${labels[ex.id]} · Warm-up ${step.warmup + 1} of ${step.warmTotal}</div>
+      <div class="eyebrow">${labels[ex.id]} · Warm-up ${step.warmup + 1} of ${step.warmTotal} · Not logged</div>
       <h2 class="ss-ex">${escapeHtml(ex.name)}</h2>
-      <div class="ss-cue">Not logged</div>
+      ${focusCardHtml(ex)}
       <div class="ss-center">
         <div class="ss-cap">Reps</div>
         <div class="ss-big num">${step.reps}</div>
@@ -2138,11 +2732,14 @@
   function restHtml(ex, step, labels) {
     const w = weightVal(ex, step.set);
     const isWarm = step.warmup !== undefined;
-    const detail = isWarm
-      ? `${step.reps} easy reps · ${fmtNum(step.kg)} kg`
+    const fail = !isWarm && isFailureSet(ex, step.set);
+    const cap = repCaption(ex, step.set).replace('Reps · ', '');
+    const detailHtml = isWarm
+      ? escapeHtml(`${step.reps} easy reps · ${fmtNum(step.kg)} kg`)
       : ex.mode === 'stretch'
-        ? `${ex.holdSec || 60}s hold`
-        : `${repCaption(ex, step.set).replace('Reps · ', '')}${!ex.noWeight && w ? ` · ${w} kg` : ''}`;
+        ? escapeHtml(`${ex.holdSec || 60}s hold`)
+        : `${fail ? `<span class="fail-txt">${escapeHtml(cap)}</span>` : escapeHtml(cap)}${!ex.noWeight && w ? escapeHtml(` · ${w} kg`) : ''}`;
+    const nextSetLbl = isWarm ? escapeHtml(`Warm-up ${step.warmup + 1} of ${step.warmTotal}`) : (fail ? `<span class="fail-txt">${escapeHtml(setName(ex, step.set))}</span>` : escapeHtml(setName(ex, step.set)));
     return `
       <div class="ss-center">
         <div class="ss-cap">${escapeHtml(timer.label)}</div>
@@ -2154,9 +2751,9 @@
         </div>
       </div>
       <div class="next-card">
-        <small>Up next · ${labels[ex.id]} · ${isWarm ? `Warm-up ${step.warmup + 1} of ${step.warmTotal}` : setName(ex, step.set)}</small>
+        <small>Up next · ${labels[ex.id]} · ${nextSetLbl}</small>
         <div>${escapeHtml(ex.name)}</div>
-        <p class="num">${escapeHtml(detail)}</p>
+        <p class="num">${detailHtml}</p>
       </div>
       <button class="btn sec" onclick="skipRest()">Skip Rest</button>`;
   }
@@ -2278,7 +2875,7 @@
       <div style="flex:1">${results.map(ex => {
         const r = session.results[ex.id];
         const mark = records.includes(ex.name) ? '<span class="pr-tag">PR</span>' : (r.pr ? ' <span class="d-up" aria-label="target hit">↑</span>' : '');
-        return `<div class="log-item"><span>${escapeHtml(ex.name)}${mark}</span><span class="num">${escapeHtml(r.desc)}</span></div>`;
+        return `<div class="log-item"><span>${escapeHtml(ex.name)}${mark}</span><span class="num">${formatDescHtml(r)}</span></div>`;
       }).join('')}</div>
       ${walkDone || isRunDay(session.dayKey) ? '' : '<button class="btn sec" style="margin:16px 0 10px" onclick="toggleDailyWalk()">Log Today\'s 5 km Walk</button>'}
       <button class="btn" style="margin-top:10px" onclick="endSession()">Back to Today</button>`;
@@ -2308,6 +2905,19 @@
   // --- LOGGING & PLATE-REALISTIC OVERLOAD ENGINE ---
   // vals: { weight, w1, w2, reps[] } collected by the session screen
   // How a logged exercise reads in History, e.g. "40kg × [10, 10, 8]"
+  // Highlights to-failure reps inside a logged desc string (myo-rep mini-sets and pyramid max rung)
+  function formatDescHtml(item) {
+    const desc = item && item.desc ? String(item.desc) : '';
+    const mode = item && item.mode;
+    if (mode !== 'rp' && mode !== 'pyramid') return escapeHtml(desc);
+    const m = /^([^[]*)\[([^\]]*)\](.*)$/.exec(desc);
+    if (!m) return escapeHtml(desc);
+    const sep = mode === 'pyramid' ? '-' : ', ';
+    const parts = m[2].split(mode === 'pyramid' ? '-' : /,\s*/);
+    const rendered = parts.map((val, idx) => (isFailureSet(mode, idx) ? `<span class="fail-txt">${escapeHtml(val)}</span>` : escapeHtml(val))).join(sep);
+    return `${escapeHtml(m[1])}[${rendered}]${escapeHtml(m[3])}`;
+  }
+
   function describeSets(mode, kg, kg2, reps, holdSec) {
     if (mode === 'stretch') return `${holdSec || 60}s mobility hold`;
     if (mode === 'hit') {
@@ -2516,23 +3126,43 @@
   }
 
   // --- 28-DAY HEATMAP & HISTORY ---
+  let selectedHistDate = null;
+  let calPage = 0;
+
+  function shiftCalPage(delta) {
+    calPage = Math.max(0, calPage + delta);
+    renderCalendar();
+  }
+
   function renderCalendar() {
     const grid = document.getElementById('heatmap');
     const head = document.getElementById('hm-head');
+    const title = document.getElementById('hm-title');
+    const nextBtn = document.getElementById('hm-next');
     const archive = getArchive();
     const { prDays } = personalRecords();
+    const base = new Date();
+    const todayKey = getDateKey(base);
+    const endOffset = calPage * 28;
+    const firstDate = new Date(base.getFullYear(), base.getMonth(), base.getDate() - (endOffset + 27));
+    const lastDate = new Date(base.getFullYear(), base.getMonth(), base.getDate() - endOffset);
+
+    if (title) title.textContent = calPage === 0 ? 'Last 28 days' : `${shortDate(getDateKey(firstDate))} – ${shortDate(getDateKey(lastDate))}`;
+    if (nextBtn) nextBtn.disabled = calPage === 0;
+
     grid.innerHTML = '';
     head.innerHTML = '';
+    let selectedInView = false;
 
     for (let i = 27; i >= 0; i--) {
-      const d = new Date();
-      d.setDate(d.getDate() - i);
+      const d = new Date(base.getFullYear(), base.getMonth(), base.getDate() - (endOffset + i));
       const k = getDateKey(d);
       if (i >= 21) head.innerHTML += `<span>${d.toLocaleDateString(undefined, { weekday: 'narrow' })}</span>`;
 
       const dataObj = archive[k];
       const items = dataObj && Array.isArray(dataObj.items) ? dataObj.items : [];
       const expected = dataObj ? (dataObj.expected || items.length) : 0;
+      const allFull = items.every(it => !it.partial);
       // Walks are a dot, runs a short bar, so the two never look alike
       const hasWalk = !!(dataObj && dataObj.walk);
       const hasRun = !!(dataObj && dataObj.run);
@@ -2541,27 +3171,42 @@
       let colorClass = '';
       if (hasItems) {
         if (prDays[k]) colorClass = 'gold';
-        else if (items.length >= expected || dataObj.isRestDay) colorClass = 'green';
+        else if (allFull && (items.length >= expected || dataObj.isRestDay)) colorClass = 'green';
         else colorClass = 'red';
       } else if (hasWalk || hasRun) {
         colorClass = 'walk-only';
       }
 
-      const clickable = hasItems || hasWalk || hasRun;
-      const dot = document.createElement(clickable ? 'button' : 'div');
-      dot.className = `h-dot num ${colorClass} ${hasWalk ? 'has-walk' : ''} ${hasRun ? 'has-run' : ''} ${i === 0 ? 'today' : ''}`;
+      const isSelected = selectedHistDate === k;
+      if (isSelected) selectedInView = true;
+
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.dataset.date = k;
+      dot.className = `h-dot num ${colorClass} ${hasWalk ? 'has-walk' : ''} ${hasRun ? 'has-run' : ''} ${k === todayKey ? 'today' : ''} ${isSelected ? 'selected' : ''}`;
       dot.textContent = d.getDate();
-      if (clickable) {
-        const status = { gold: ', personal record', green: ', complete', red: ', partly done' }[colorClass] || '';
-        dot.setAttribute('aria-label', `${formatDisplayDate(k)}${status}${hasWalk ? ', walk' : ''}${hasRun ? ', run' : ''}`);
-        dot.onclick = () => {
-          grid.querySelectorAll('.h-dot').forEach(el => el.classList.remove('selected'));
-          dot.classList.add('selected');
-          showLog(k, dataObj);
-        };
-      }
+      const status = { gold: ', personal record', green: ', complete', red: ', partly done' }[colorClass] || '';
+      dot.setAttribute('aria-pressed', String(isSelected));
+      dot.setAttribute('aria-label', `${formatDisplayDate(k)}${status}${hasWalk ? ', walk' : ''}${hasRun ? ', run' : ''}`);
+      dot.onclick = () => selectHistDay(k);
       grid.appendChild(dot);
     }
+
+    if (selectedHistDate && selectedInView) {
+      showLog(selectedHistDate, { scroll: false });
+    } else if (!selectedInView) {
+      document.getElementById('log-detail').hidden = true;
+    }
+  }
+
+  function selectHistDay(dateKey) {
+    selectedHistDate = dateKey;
+    document.querySelectorAll('#heatmap .h-dot').forEach(el => {
+      const on = el.dataset.date === dateKey;
+      el.classList.toggle('selected', on);
+      el.setAttribute('aria-pressed', String(on));
+    });
+    showLog(dateKey, { scroll: true });
   }
 
   const PEN_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>';
@@ -2580,10 +3225,18 @@
         <div class="scan-grid">
           ${num('le-kg', kg || '', item.mode === 'hit' ? 'Top set (kg)' : 'Weight (kg)')}
           ${item.mode === 'hit' && reps.length > 1 ? num('le-kg2', kg2 || '', 'Back-off (kg)') : ''}
-          ${reps.map((r, j) => `<label>Set ${j + 1} reps<input type="number" inputmode="numeric" min="0" id="le-r${j}" value="${r}"></label>`).join('')}
+          ${reps.map((r, j) => {
+            const fail = isFailureSet(item.mode, j);
+            const lbl = item.mode === 'rp'
+              ? (['Activation reps', 'Mini-set 1 (fail)', 'Mini-set 2 (fail)', 'Burn set (fail)'][j] || `Set ${j + 1} reps`)
+              : item.mode === 'pyramid'
+                ? (j < 3 ? `Rung ${j + 1} reps` : 'Max rung (fail)')
+                : `Set ${j + 1} reps`;
+            return `<label${fail ? ' class="fail-lbl"' : ''}>${lbl}<input type="number" inputmode="numeric" min="0" id="le-r${j}" value="${r}"></label>`;
+          }).join('')}
         </div>
         <div class="row2" style="margin-top:12px">
-          <button class="btn sec" onclick="showLog('${dateKey}', getArchive()['${dateKey}'])">Cancel</button>
+          <button class="btn sec" onclick="showLog('${dateKey}', { scroll: false })">Cancel</button>
           <button class="btn" onclick="saveLogItem('${dateKey}', ${i}, ${reps.length})">Save</button>
         </div>
       </div>`;
@@ -2614,10 +3267,11 @@
       if (kg > 0 && !item.partial) log.targetWeight = log.recommendNextLoad ? log.targetWeight : String(kg);
       saveLogs(logs);
     }
-    showLog(dateKey, archive[dateKey]);
+    renderCalendar();
   }
 
-  function showLog(dateKey, dataObj) {
+  function showLog(dateKey, { scroll = true } = {}) {
+    const dataObj = getArchive()[dateKey] || {};
     const area = document.getElementById('log-detail');
     document.getElementById('log-date').textContent = formatDisplayDate(dateKey);
     const records = personalRecords().prDays[dateKey] || [];
@@ -2633,12 +3287,14 @@
       const tag = item.block ? `<span class="tagb">${item.block === 'am' ? 'AM' : 'PM'}</span>` : '';
       const mark = records.includes(name) ? '<span class="pr-tag">PR</span>' : (item.pr ? ' <span class="d-up" aria-label="target hit">↑</span>' : '');
       const editable = item.mode !== 'stretch';
-      html += `<div class="log-item" id="log-row-${i}"><span>${tag}${escapeHtml(name)}${mark}</span><span class="num" style="display:flex;align-items:center;gap:4px">${escapeHtml(item.desc)}${editable ? `<button class="x-btn" style="margin:-12px -10px -12px 0" onclick="editLogItem('${dateKey}', ${i})" aria-label="Edit ${escapeHtml(name)}">${PEN_SVG}</button>` : ''}</span></div>`;
+      html += `<div class="log-item" id="log-row-${i}"><span>${tag}${escapeHtml(name)}${mark}</span><span class="num" style="display:flex;align-items:center;gap:4px"><span>${formatDescHtml(item)}</span>${editable ? `<button class="x-btn" style="margin:-12px -10px -12px 0" onclick="editLogItem('${dateKey}', ${i})" aria-label="Edit ${escapeHtml(name)}">${PEN_SVG}</button>` : ''}</span></div>`;
     });
-    document.getElementById('log-items').innerHTML = html;
+    document.getElementById('log-items').innerHTML = html || '<p class="sub" style="margin:6px 0 0">Nothing logged.</p>';
     area.hidden = false;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    area.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+    if (scroll) {
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      area.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+    }
   }
 
   // --- HISTORY TABS ---
@@ -2699,7 +3355,7 @@
         const better = total > 0 && (!s.best || kg > s.best.kg || (kg === s.best.kg && total > s.best.total));
         const record = better && !!s.best;
         if (better) s.best = { kg, total, date };
-        s.sessions.push({ date, kg, total, desc: item.desc, pr: item.pr, record });
+        s.sessions.push({ date, kg, total, desc: item.desc, mode: item.mode, pr: item.pr, record });
       });
     });
     const lastDate = (s) => s.sessions[s.sessions.length - 1].date;
@@ -2795,7 +3451,7 @@
       </div>
       <div class="card">
         <h2>Sessions</h2>
-        ${[...s.sessions].reverse().slice(0, 10).map(x => `<div class="log-item"><span>${shortDate(x.date)}${x.record ? '<span class="pr-tag">PR</span>' : (x.pr ? ' <span class="d-up" aria-label="target hit">↑</span>' : '')}</span><span class="num">${escapeHtml(x.desc)}</span></div>`).join('')}
+        ${[...s.sessions].reverse().slice(0, 10).map(x => `<div class="log-item"><span>${shortDate(x.date)}${x.record ? '<span class="pr-tag">PR</span>' : (x.pr ? ' <span class="d-up" aria-label="target hit">↑</span>' : '')}</span><span class="num">${formatDescHtml(x)}</span></div>`).join('')}
       </div>`;
   }
 
