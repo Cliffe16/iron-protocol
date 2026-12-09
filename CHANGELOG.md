@@ -2,6 +2,13 @@
 
 Changes to the Iron Protocol Android app, newest first.
 
+## 2026-12-09
+
+- **Fix: partial Health Connect permissions.** If exercise/distance permissions are granted without weight/body fat permissions, Settings now shows a partial-sync status and keeps the manual Sync button enabled instead of hiding it.
+- **Fix: cold-start `+15s` rest sync.** Reopening the app after a process kill now forwards any active extended rest alarm (`window.onRestEnd`) once the page finishes loading.
+- **Hardening:** `RescheduleReceiver` now checks `intent.action` against expected system broadcasts before rescheduling alarms.
+- **Docs:** added `README.md` and aligned notification sub-text wording in `DESIGN.md` with `IronNotifications.kt`.
+
 ## 2026-12-07
 
 From the "Iron protocol updates" list.

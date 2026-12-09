@@ -87,10 +87,16 @@ class MainActivity : AppCompatActivity() {
     )
     private val allPermissions = hcPermissions + bodyPermissions
 
+    private fun hcStatusFor(granted: Set<String>): String = when {
+        granted.containsAll(allPermissions) -> "connected"
+        granted.containsAll(hcPermissions) -> "partial"
+        else -> "permissions_needed"
+    }
+
     private val requestHcPermissions = registerForActivityResult(
         PermissionController.createRequestPermissionResultContract()
     ) { granted ->
-        emitStatusToWeb(if (granted.containsAll(allPermissions)) "connected" else "permissions_needed")
+        emitStatusToWeb(hcStatusFor(granted))
         if (granted.containsAll(hcPermissions)) pullRunsToWeb(daysBack = 30, silent = false)
         if (granted.containsAll(bodyPermissions)) pullBodyToWeb(daysBack = 30, silent = false)
     }
@@ -168,6 +174,7 @@ class MainActivity : AppCompatActivity() {
                     pageReady = true
                     checkAndEmitStatus(autoSync = true)
                     deliverAction()
+                    deliverActiveRest()
                 }
             }
 
@@ -226,9 +233,14 @@ class MainActivity : AppCompatActivity() {
         super.onStart()
         isVisible = true
         IronNotifications.cancelRestNotifications(this)
-        // +15s may have been tapped on the lock screen; the page timer follows the alarm
+        deliverActiveRest()
+    }
+
+    /** +15s may have been tapped on the lock screen; the page timer follows the alarm. */
+    private fun deliverActiveRest() {
+        if (!pageReady) return
         IronAlarms.activeRest(this)?.let { (endAt, _, _) ->
-            if (pageReady) callWeb("window.onRestEnd", JSONObject().put("endAt", endAt).toString())
+            callWeb("window.onRestEnd", JSONObject().put("endAt", endAt).toString())
         }
     }
 
@@ -305,7 +317,7 @@ class MainActivity : AppCompatActivity() {
             try {
                 val granted = client.permissionController.getGrantedPermissions()
                 val ok = granted.containsAll(hcPermissions)
-                emitStatusToWeb(if (granted.containsAll(allPermissions)) "connected" else "permissions_needed")
+                emitStatusToWeb(hcStatusFor(granted))
                 // Returning from a file picker or the lock screen shouldn't re-read 30 days each
                 // time; the Sync Runs button is never throttled
                 val now = System.currentTimeMillis()

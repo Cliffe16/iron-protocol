@@ -4863,10 +4863,13 @@ DATA:
     card.hidden = false;
     const syncBtn = document.getElementById('hc-sync-btn');
     syncBtn.classList.remove('busy');
-    syncBtn.hidden = hcState !== 'connected';
+    syncBtn.hidden = hcState !== 'connected' && hcState !== 'partial';
     if (hcState === 'connected') {
       st.textContent = 'Workouts, runs, weigh-ins';
       st.className = 'ok';
+    } else if (hcState === 'partial') {
+      st.textContent = 'Runs & workouts · tap for weigh-ins';
+      st.className = 'warn';
     } else if (hcState === 'permissions_needed') {
       st.textContent = 'Tap to connect';
       st.className = 'warn';

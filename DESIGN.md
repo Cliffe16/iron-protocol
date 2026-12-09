@@ -199,7 +199,7 @@ Thin 2px lines, end labels instead of legends where possible, tap bands with a r
 ### Notifications and icon
 - **Launcher icon:** lime dumbbell on graphite (adaptive, with monochrome layer).
 - **Status-bar icon:** the same dumbbell as a white silhouette.
-- **Notifications:** lime accent colour, the launcher icon as the large icon, "Iron Protocol" as the sub-text, the Iron Protocol two-note chime, and a short vibration (180–120–180 ms). Titles name the session ("Evening · Back & Core"); text is one short line. Reminders carry one action that does the job (Start session, Log scan, Open report) plus Snooze 10 min; the lock-screen rest countdown carries +15s.
+- **Notifications:** lime accent colour, the launcher icon as the large icon, the Iron Protocol two-note chime, and a short vibration (180–120–180 ms). Titles name the session ("Evening · Back & Core"); text is one short line. Reminders carry one action that does the job (Start session, Log scan, Open report) plus Snooze 10 min; the lock-screen rest countdown carries +15s.
 
 ## Do's and Don'ts
 

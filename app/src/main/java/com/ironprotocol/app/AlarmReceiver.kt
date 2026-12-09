@@ -43,6 +43,17 @@ class AlarmReceiver : BroadcastReceiver() {
 /** Alarms are cleared on reboot, app update and clock changes; set the reminders again. */
 class RescheduleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        IronAlarms.rescheduleReminders(context)
+        if (intent.action in ALLOWED_ACTIONS) {
+            IronAlarms.rescheduleReminders(context)
+        }
+    }
+
+    private companion object {
+        val ALLOWED_ACTIONS = setOf(
+            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_MY_PACKAGE_REPLACED,
+            Intent.ACTION_TIME_CHANGED,
+            Intent.ACTION_TIMEZONE_CHANGED
+        )
     }
 }
