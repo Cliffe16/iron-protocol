@@ -644,7 +644,7 @@
       <li><b>Pyramid</b>1, 2, 3 reps, then max. Rest 20s, 30s, 45s</li>
       <li><b>Holds</b>45–60s with slow breathing</li>
       <li><b>Supersets</b>A1 and A2 alternate with 45s between. 60s (morning) or 105s (evening) before the next pair</li>
-      <li><b>Warm-ups</b>Barbell rows, hip thrusts, split squats and overhead press start with easy sets: about half the weight × 8, then three-quarters × 4. Use − and + to change a warm-up weight. Not logged</li>
+      <li><b>Warm-ups</b>Barbell rows, hip thrusts, split squats and overhead press start with easy sets: about half the weight × 8, then three-quarters × 4. Tap the weight or use − and + to change it. Not logged</li>
       <li><b>Saturday run</b>5 km by default at an easy, chatty pace (about 6:30–7:00 /km). Log the distance and time on Today and the pace is worked out. Do the morning balance block before you run</li>
       <li><b>Readiness</b>Before the day’s first session: sleep, soreness and energy. At 5/9 or below the app offers lighter-week weights for that session</li>
     </ul>
@@ -671,14 +671,14 @@
     <summary>Week plan</summary>
     <ul class="gl">
       <li><b>Mon · 55 min</b>Back &amp; Core</li>
-      <li><b>Tue · 60 min</b>Legs</li>
+      <li><b>Tue · 63 min</b>Legs &amp; Delts</li>
       <li><b>Wed · 15 min</b>Recovery</li>
       <li><b>Thu · 58 min</b>Chest, Shoulders &amp; Arms</li>
       <li><b>Fri · 60 min</b>Back &amp; Core</li>
-      <li><b>Sat · 57 min + run</b>Chest, Shoulders &amp; Arms, and a 5 km run instead of the walk</li>
+      <li><b>Sat · 60 min + run</b>Chest, Shoulders &amp; Arms, and a 5 km run instead of the walk</li>
       <li><b>Sun · 15 min</b>Recovery</li>
     </ul>
-    <p>Mon and Fri evenings use the barbell and pull-up bar. Sat evening uses dumbbells and bodyweight. Tue evening uses dumbbells, then the barbell for squats and calf raises. Thu evening starts with the barbell press, then dumbbells.</p>
+    <p>Mon and Fri evenings use the barbell and pull-up bar. Sat evening uses dumbbells and bodyweight. Tue evening uses dumbbells, with the barbell for squats. Thu evening starts with the barbell press, then dumbbells.</p>
   </details>
 
   <details class="card g">
@@ -920,7 +920,7 @@
           { id: "mon_am_scappull", name: "Scapular Pull-Ups", ss: "A", mode: "straight", kit: "Bar", noWeight: true, cue: "3×10–12 • 2s pause at top, depress shoulders" },
           { id: "mon_am_hollow", name: "Hollow-Body Hold", ss: "A", mode: "stretch", kit: "BW", noWeight: true, holdSec: 45, cue: "2×45s • lower back pressed flat to floor" },
           { id: "mon_am_pullup_pyr", name: "Pull-Up Pyramid", ss: "B", mode: "pyramid", kit: "Bar", optionalWeight: true, cue: "Rungs 1-2-3-AMRAP • crisp full dead hang" },
-          { id: "mon_am_hangleg", name: "Hanging Leg Raises", ss: "C", mode: "straight", kit: "Bar", noWeight: true, cue: "3×8–12 • curl pelvis, zero swing" }
+          { id: "mon_am_hangleg", name: "Hanging Leg Raises", ss: "C", mode: "straight", kit: "Bar", optionalWeight: true, cue: "3×8–12 • curl pelvis, zero swing" }
         ]
       },
       pm: {
@@ -939,26 +939,26 @@
       title: "Legs",
       type: "lift",
       am: {
-        title: "Hip Prep & Core Stability",
-        estMins: 15,
+        title: "Hip Prep, Core & Triceps",
+        estMins: 18,
         kit: ["BW"],
         exercises: [
-          { id: "tue_am_slbridge", name: "Single-Leg Glute Bridge", ss: "A", mode: "straight", kit: "BW", noWeight: true, cue: "3×12/leg • 2s lockout pause, level pelvis" },
+          { id: "tue_am_slbridge", name: "Single-Leg Glute Bridge", ss: "A", mode: "straight", kit: "BW", optionalWeight: true, cue: "3×12/leg • 2s lockout pause, level pelvis" },
           { id: "tue_am_deepsquat", name: "Deep Squat Mobility Hold", ss: "A", mode: "stretch", kit: "BW", noWeight: true, holdSec: 60, cue: "1×60s • heels flat, pry knees gently open" },
           { id: "tue_am_deadbug", name: "Dead Bugs", ss: "B", mode: "straight", kit: "BW", noWeight: true, cue: "3×10/side • 3s exhale, ribs pinned down" },
-          { id: "tue_am_sideplank", name: "Side Plank Hip Lifts", ss: "B", mode: "straight", kit: "BW", noWeight: true, cue: "3×10–12/side • slow, controlled hip drive" }
+          { id: "tue_am_tripyr", name: "Bodyweight Tricep Extensions", ss: "C", mode: "pyramid", kit: "BW", optionalWeight: true, cue: "Pyramid 1-2-3-max • forearms flat, hands ahead of shoulders • press up through the palms until elbows leave the floor" }
         ]
       },
       pm: {
-        title: "Unilateral Quads, Hinge & Calves",
+        title: "Unilateral Quads, Hinge & Delts",
         estMins: 45,
         kit: ["DB", "BB"],
         exercises: [
           { id: "tue_pm_bss", warmup: true, name: "Bulgarian Split Squats", ss: "A", startKg: 6, mode: "straight", kit: "DB", isLeg: true, cue: "3×10–15/leg • start 6–8.5 kg/hand • rear foot elevated" },
           { id: "tue_pm_slrdl", name: "Single leg RDLs", ss: "A", startKg: 6, mode: "straight", kit: "DB", isLeg: true, cue: "3×10–15/leg • start 6–8.5 kg/hand • hips square" },
           { id: "tue_pm_goblet", name: "Squats", ss: "B", startKg: 20.5, mode: "rp", kit: "BB", isLeg: true, cue: "20-rep RP • barbell • heels on 2.5 kg plates" },
-          { id: "tue_pm_calf", name: "Single Leg Calf Raises", ss: "B", startKg: 11, mode: "rp", kit: "BB", isLeg: true, cue: "20-rep RP/leg • barbell • 2s squeeze at the top, full stretch at the bottom" },
-          { id: "tue_pm_suitcase", name: "Offset DB Suitcase March", ss: "C", startKg: 13.5, mode: "straight", kit: "DB", singleDB: true, cue: "3×12/side • start 13.5–14.5 kg (1 DB) • stay upright" }
+          { id: "tue_pm_latraise", name: "DB Lateral Raises", ss: "C", startKg: 5, mode: "rp", kit: "DB", iso: true, cue: "12–15 RP • start 5 kg/hand • 30° scapular plane" },
+          { id: "tue_pm_suitcase", name: "Offset DB Suitcase March", ss: "D", startKg: 13.5, mode: "straight", kit: "DB", singleDB: true, cue: "3×12/side • start 13.5–14.5 kg (1 DB) • stay upright" }
         ]
       }
     },
@@ -989,25 +989,24 @@
       am: {
         title: "Shoulder Prehab & Pushup Skill",
         estMins: 18,
-        kit: ["DB", "BW"],
+        kit: ["Band", "DB", "BW"],
         exercises: [
-          { id: "thu_am_extrot", name: "External Rotations", ss: "A", startKg: 2.5, mode: "straight", kit: "DB", iso: true, singleDB: true, cue: "3×12–15/arm • start 2.5 kg (1 DB) • elbow pinned" },
+          { id: "thu_am_extrot", name: "Band External Rotations", ss: "A", mode: "straight", kit: "Band", iso: true, noWeight: true, cue: "3×12–15/arm • resistance band • elbow pinned, slow return" },
           { id: "thu_am_yw", name: "Y-raises", ss: "A", startKg: 2.5, mode: "straight", kit: "DB", iso: true, cue: "3×12 • start 2.5 kg/hand • thumbs up, squeeze lower traps" },
           { id: "thu_am_scappush", name: "Scapular Pushups", ss: "B", mode: "straight", kit: "BW", noWeight: true, cue: "3×12–15 • locked elbows, full protraction" },
-          { id: "thu_am_tempopush", name: "Tempo Pushups", ss: "B", mode: "straight", kit: "BW", noWeight: true, cue: "3×10–12 • 3s lower, 1s deep bottom pause" }
+          { id: "thu_am_tempopush", name: "Tempo Pushups", ss: "B", mode: "straight", kit: "BW", optionalWeight: true, cue: "3×10–12 • 3s lower, 1s deep bottom pause" }
         ]
       },
       pm: {
         title: "Upper Chest, Delts & Triceps",
-        estMins: 45,
+        estMins: 40,
         kit: ["BB", "DB", "BW"],
         exercises: [
           { id: "thu_pm_decpush", name: "Decline Pushups", ss: "A", mode: "rp", kit: "BW", optionalWeight: true, cue: "12–15 RP • feet elevated ~40–50 cm • deep stretch" },
           { id: "thu_pm_ohp", warmup: true, name: "Standing Barbell Overhead Press", ss: "A", startKg: 17, mode: "straight", kit: "BB", cue: "3×8–12 • barbell • brace abs & glutes, bar over mid-foot" },
           { id: "thu_pm_latraise", name: "DB Lateral Raises", ss: "B", startKg: 5, mode: "rp", kit: "DB", iso: true, cue: "12–15 RP • start 5 kg/hand • 30° scapular plane" },
           { id: "thu_pm_reardelt", name: "Bent-Over DB Rear Delt Flyes", ss: "B", startKg: 5, mode: "rp", kit: "DB", iso: true, cue: "12–15 RP • start 5 kg/hand • sweep wide, soft traps" },
-          { id: "thu_pm_ohtri", name: "Overhead DB Tricep Extension", ss: "C", startKg: 8.5, mode: "rp", kit: "DB", iso: true, singleDB: true, cue: "12–15 RP • start 8.5–11 kg (1 DB, 2 hands) • full stretch" },
-          { id: "thu_pm_tripyr", name: "Bodyweight Tricep Extensions", ss: "D", mode: "pyramid", kit: "BW", optionalWeight: true, cue: "Pyramid 1-2-3-max • forearms flat, hands ahead of shoulders • press up through the palms until elbows leave the floor" }
+          { id: "thu_pm_ohtri", name: "Overhead DB Tricep Extension", ss: "C", startKg: 8.5, mode: "rp", kit: "DB", iso: true, singleDB: true, cue: "12–15 RP • start 8.5–11 kg (1 DB, 2 hands) • full stretch" }
         ]
       }
     },
@@ -1020,9 +1019,9 @@
         kit: ["Bar", "BW"],
         exercises: [
           { id: "fri_am_scappull", name: "Scapular Pull-Ups", ss: "A", mode: "straight", kit: "Bar", noWeight: true, cue: "3×10–12 • prime lats & lower traps" },
-          { id: "fri_am_wallslide", name: "Floor/Wall Scapular Slides", ss: "A", mode: "straight", kit: "BW", noWeight: true, cue: "3×12 • keep wrists, elbows & ribs flush" },
+          { id: "fri_am_wallslide", name: "Wall Scapular Slides", ss: "A", mode: "straight", kit: "BW", noWeight: true, cue: "3×12 • keep wrists, elbows & ribs flush" },
           { id: "fri_am_pullup_pyr", name: "Pull-Up Pyramid", ss: "B", mode: "pyramid", kit: "Bar", optionalWeight: true, cue: "Rungs 1-2-3-AMRAP • aim to beat Mon AMRAP" },
-          { id: "fri_am_hangleg", name: "Hanging Leg Raises", ss: "C", mode: "straight", kit: "Bar", noWeight: true, cue: "3×8–12 • curl pelvis up, controlled drop" }
+          { id: "fri_am_hangleg", name: "Hanging Leg Raises", ss: "C", mode: "straight", kit: "Bar", optionalWeight: true, cue: "3×8–12 • curl pelvis up, controlled drop" }
         ]
       },
       pm: {
@@ -1042,27 +1041,26 @@
       title: "Chest, Shoulders & Arms",
       type: "lift",
       am: {
-        title: "Unilateral Balance & Anti-Rotation",
-        estMins: 15,
+        title: "Balance, Core & Triceps",
+        estMins: 18,
         kit: ["DB", "BW"],
         exercises: [
           { id: "sat_am_slrdl", name: "Single leg RDLs", ss: "A", startKg: 6, mode: "straight", kit: "DB", singleDB: true, cue: "3×10/leg • start 6–8.5 kg (1 DB) • contralateral balance" },
           { id: "sat_am_suitcase", name: "Offset DB Suitcase Hold", ss: "A", startKg: 13.5, mode: "straight", kit: "DB", singleDB: true, cue: "3×40s/side • start 13.5–14.5 kg (1 DB) • resist bend" },
-          { id: "sat_am_sideplank", name: "Side Plank Hip Lifts", ss: "B", mode: "straight", kit: "BW", noWeight: true, cue: "3×12/side • slow, controlled hip drive" }
+          { id: "sat_am_tripyr", name: "Bodyweight Tricep Extensions", ss: "B", mode: "pyramid", kit: "BW", optionalWeight: true, cue: "Pyramid 1-2-3-max • forearms flat, hands ahead of shoulders • press up through the palms until elbows leave the floor" }
         ]
       },
       pm: {
         title: "Delt Specialization, Push & Arms",
-        estMins: 47,
+        estMins: 42,
         kit: ["DB", "BW"],
         exercises: [
-          { id: "sat_pm_pushup", name: "Weighted/Tempo Pushups", ss: "A", mode: "rp", kit: "BW", optionalWeight: true, cue: "12–15 RP • 1s deep bottom pause (pack optional)" },
+          { id: "sat_pm_pushup", name: "Tempo Pushups", ss: "A", mode: "rp", kit: "BW", optionalWeight: true, cue: "12–15 RP • 1s deep bottom pause" },
           { id: "sat_pm_leanlat", name: "Lean-Away 1-Arm DB Lateral Raise", ss: "A", startKg: 5, mode: "rp", kit: "DB", iso: true, singleDB: true, cue: "12–15 RP/arm • start 5 kg (1 DB) • hold doorframe" },
-          { id: "sat_pm_pike", name: "Pike Pushups", ss: "B", mode: "straight", kit: "BW", noWeight: true, cue: "3×8–12 • elbows 45°, head shifts forward" },
+          { id: "sat_pm_pike", name: "Pike Pushups", ss: "B", mode: "straight", kit: "BW", optionalWeight: true, cue: "3×8–12 • elbows 45°, head shifts forward" },
           { id: "sat_pm_reardelt", name: "Bent-Over DB Rear Delt Flyes", ss: "B", startKg: 5, mode: "rp", kit: "DB", iso: true, cue: "12–15 RP • start 5 kg/hand • strict rear delt sweep" },
           { id: "sat_pm_ohtri", name: "Overhead DB Tricep Extension", ss: "C", startKg: 8.5, mode: "rp", kit: "DB", iso: true, singleDB: true, cue: "12–15 RP • start 8.5–11 kg (1 DB) • full stretch" },
-          { id: "sat_pm_dbcurl", name: "Supinated Alternating DB Curls", ss: "C", startKg: 6, mode: "rp", kit: "DB", iso: true, cue: "12–15 RP • start 6 kg/hand • twist pinky up at top" },
-          { id: "sat_pm_tripyr", name: "Bodyweight Tricep Extensions", ss: "D", mode: "pyramid", kit: "BW", optionalWeight: true, cue: "Pyramid 1-2-3-max • forearms flat, hands ahead of shoulders • press up through the palms until elbows leave the floor" }
+          { id: "sat_pm_dbcurl", name: "Supinated Alternating DB Curls", ss: "C", startKg: 6, mode: "rp", kit: "DB", iso: true, cue: "12–15 RP • start 6 kg/hand • twist pinky up at top" }
         ]
       }
     },
@@ -1097,7 +1095,7 @@
   const STRIP_DAYS = ["MON", "TUE", "WED", "THUR", "FRI", "SAT", "SUN"];
   const DAY_NAMES = { SUN: "Sunday", MON: "Monday", TUE: "Tuesday", WED: "Wednesday", THUR: "Thursday", FRI: "Friday", SAT: "Saturday" };
   const DAY_SHORT = { SUN: "Sun", MON: "Mon", TUE: "Tue", WED: "Wed", THUR: "Thu", FRI: "Fri", SAT: "Sat" };
-  const KIT_NAMES = { DB: "Dumbbells", BB: "Barbell", KB: "Kettlebell", Bar: "Pull-up bar", BW: "Bodyweight" };
+  const KIT_NAMES = { DB: "Dumbbells", BB: "Barbell", KB: "Kettlebell", Bar: "Pull-up bar", Band: "Resistance band", BW: "Bodyweight" };
   const CHECK_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
   let activeVirtualDay = "";
@@ -2001,9 +1999,19 @@
     return { step, ex: exById(step.exId) };
   }
 
-  function setWeightVal(val) {
+  // Normalize decimal weight input so Android keyboards (`.` or `,`, arbitrary decimals) never fail
+  function cleanDecimalInput(val) {
+    const raw = String(val ?? '').replace(/,/g, '.').replace(/[^0-9.]/g, '');
+    const dot = raw.indexOf('.');
+    return dot === -1 ? raw : raw.slice(0, dot + 1) + raw.slice(dot + 1).replace(/\./g, '');
+  }
+
+  function setWeightVal(val, el) {
+    const clean = cleanDecimalInput(val);
+    if (el && el.value !== clean) el.value = clean;
     const { step, ex } = currentStep();
-    setWeight(ex, step.set, val);
+    setWeight(ex, step.set, clean);
+    persistSession();
   }
 
   // +/- jumps along the real plate ladder for the kit; bodyweight/bar moves add 1.25 kg
@@ -2022,6 +2030,7 @@
     }
     setWeight(ex, step.set, next ? String(next) : '');
     document.getElementById('ss-weight').value = next || '';
+    persistSession();
   }
 
   function setRepVal(val) {
@@ -2375,13 +2384,15 @@
       </g>
     </svg>`,
     ext_rot: () => `<svg viewBox="0 0 84 60">
-      <circle class="body" cx="30" cy="30" r="9"/>
-      <circle class="focus-fill" cx="42" cy="30" r="3"/>
-      <g style="transform-origin:42px 30px;animation:f-extrot 3s ease-in-out infinite">
-        <line class="limb" x1="42" y1="30" x2="62" y2="26"/>
-        <circle class="focus" cx="63" cy="26" r="3"/>
+      <line class="ref" x1="14" y1="10" x2="14" y2="52"/>
+      <circle class="body" cx="34" cy="30" r="8"/>
+      <circle class="focus-fill" cx="44" cy="30" r="2.8"/>
+      <g style="transform-origin:44px 30px;animation:f-extrot 3s ease-in-out infinite">
+        <line class="focus" x1="14" y1="26" x2="64" y2="26"/>
+        <line class="limb" x1="44" y1="30" x2="64" y2="26"/>
+        <circle class="focus-fill" cx="64" cy="26" r="2.6"/>
       </g>
-      <path class="dash" d="M56 18 A20 20 0 0 1 56 44"/>
+      <path class="dash" d="M58 18 A20 20 0 0 1 58 44"/>
     </svg>`,
     y_raise: () => `<svg viewBox="0 0 84 60">
       <line class="ref" x1="10" y1="53" x2="74" y2="53"/>
@@ -2578,13 +2589,13 @@
     tue_am_slbridge:   { anim: 'sl_bridge',      title: 'Level pelvis · 2s top pause',       sub: 'Drive through heel, squeeze glute at lockout' },
     tue_am_deepsquat:  { anim: 'deep_squat',     title: 'Heels flat · pry knees open',       sub: 'Tall chest, elbows press knees gently outward' },
     tue_am_deadbug:    { anim: 'dead_bug',       title: 'Ribs pinned · 3s exhale',           sub: 'Lower back stays flat as opposite limbs extend' },
-    tue_am_sideplank:  { anim: 'side_plank',     title: 'Slow, controlled hip drive',        sub: 'Stack shoulders, squeeze underside oblique high' },
-    sat_am_sideplank:  { anim: 'side_plank',     title: 'Slow, controlled hip drive',        sub: 'Stack shoulders, pause briefly at top' },
+    tue_am_tripyr:     { anim: 'bw_tri',         title: 'Press palms · lift elbows off floor', sub: 'Forearms start flat, hands ahead of shoulders' },
+    sat_am_tripyr:     { anim: 'bw_tri',         title: 'Press palms · lift elbows off floor', sub: 'Forearms start flat, hands ahead of shoulders' },
     tue_pm_bss:        { anim: 'bss',            title: 'Drop deep · drive front heel',      sub: 'Rear foot elevated, slight forward torso lean' },
     tue_pm_slrdl:      { anim: 'sl_rdl',         title: 'Hinge hips back · stay square',     sub: 'Flat back, feel deep hamstring stretch' },
     sat_am_slrdl:      { anim: 'sl_rdl',         title: 'Hinge hips back · stay square',     sub: '1 DB contralateral — flat back & balance' },
     tue_pm_goblet:     { anim: 'heel_squat',     title: 'Deep quad stretch · tall chest',    sub: 'Barbell · heels on 2.5 kg plates, knees over toes' },
-    tue_pm_calf:       { anim: 'calf_raise',     title: 'Full stretch · 2s top squeeze',     sub: 'Barbell · drop heel deep, pause high on big toe' },
+    tue_pm_latraise:   { anim: 'lat_raise',      title: '30° forward · traps relaxed',       sub: 'Sweep out to shoulder height in scapular plane' },
     tue_pm_suitcase:   { anim: 'suitcase_march', title: 'Stay dead upright',                 sub: '1 DB — brace opposite oblique, zero side lean' },
     wed_am_deadhang:   { anim: 'dead_hang',      title: 'Relax spine & lats',                sub: 'Let shoulders lengthen with slow nasal breaths' },
     sun_am_deadhang:   { anim: 'dead_hang',      title: 'Open lats & upper spine',           sub: 'Decompress shoulders with slow nasal breaths' },
@@ -2594,7 +2605,7 @@
     sun_am_calfpump:   { anim: 'down_dog',       title: 'Pedal heels into the floor',        sub: 'Hips high — active calf recovery from walks' },
     sun_am_childpose:  { anim: 'child_pose',     title: 'Reach long · walk hands side to side', sub: 'Sink hips to heels for deep lat stretch' },
     sun_am_hipopen:    { anim: 'hip_9090',       title: 'Rotate smoothly from hips',         sub: 'Chest tall as knees switch 90/90 side to side' },
-    thu_am_extrot:     { anim: 'ext_rot',        title: 'Elbow pinned to ribs',              sub: '1 DB — rotate forearm outward, zero shoulder hike' },
+    thu_am_extrot:     { anim: 'ext_rot',        title: 'Elbow pinned · band tension',       sub: 'Resistance band — rotate outward, slow controlled return' },
     thu_am_yw:         { anim: 'y_raise',        title: 'Thumbs up · squeeze lower traps',   sub: 'Light & strict raise into a Y — no momentum' },
     thu_am_scappush:   { anim: 'scap_push',      title: 'Elbows locked · full protraction',  sub: 'Sink chest between blades, then push floor away' },
     thu_am_tempopush:  { anim: 'tempo_push',     title: '3s lower · 1s bottom pause',        sub: 'Deep chest stretch at bottom, crisp press up' },
@@ -2605,14 +2616,12 @@
     sat_pm_reardelt:   { anim: 'rear_delt',      title: 'Sweep wide · soft traps',           sub: 'Strict rear delt arc — keep traps down' },
     thu_pm_ohtri:      { anim: 'oh_tri',         title: 'Full stretch behind head',          sub: '1 DB, 2 hands — keep elbows pointed high' },
     sat_pm_ohtri:      { anim: 'oh_tri',         title: 'Full stretch behind head',          sub: '1 DB — elbows steady, deep long-head stretch' },
-    thu_pm_tripyr:     { anim: 'bw_tri',         title: 'Press palms · lift elbows off floor', sub: 'Forearms start flat, hands ahead of shoulders' },
-    sat_pm_tripyr:     { anim: 'bw_tri',         title: 'Press palms · lift elbows off floor', sub: 'Forearms start flat, hands ahead of shoulders' },
     fri_am_wallslide:  { anim: 'wall_slide',     title: 'Wrists, elbows & ribs flush',       sub: 'Slide smoothly overhead without arching low back' },
     fri_pm_yatesrow:   { anim: 'row_low',        title: 'Pull bar back to hips',             sub: 'Underhand grip — drive elbows back for lower lats' },
     fri_pm_bbbridge:   { anim: 'hip_thrust',     title: '1s glute squeeze at tabletop',      sub: 'Upper back on bench, pad on hips — ribs tucked' },
     fri_pm_bbcurl:     { anim: 'bb_curl',        title: 'Elbows pinned · 2s lower',          sub: 'Zero torso swing, full controlled stretch down' },
     sat_am_suitcase:   { anim: 'suitcase_hold',  title: 'Resist the side bend',              sub: '1 DB — brace opposite oblique, breathe steady' },
-    sat_pm_pushup:     { anim: 'tempo_push',     title: '1s deep bottom pause',              sub: 'Full pec stretch at bottom (pack optional)' },
+    sat_pm_pushup:     { anim: 'tempo_push',     title: '1s deep bottom pause',              sub: 'Full pec stretch at bottom, brace core tight' },
     sat_pm_leanlat:    { anim: 'lean_lat',       title: 'Lean away · full bottom stretch',   sub: '1 DB, hold doorframe — sweep out with soft traps' },
     sat_pm_pike:       { anim: 'pike_push',      title: 'Head forward · elbows 45°',         sub: 'Shift head ahead of hands into a tripod' },
     sat_pm_dbcurl:     { anim: 'db_curl',        title: 'Twist pinky up at top',             sub: 'Elbows quiet at sides, slow controlled lower' }
@@ -2669,7 +2678,7 @@
         <div class="ss-weight">
           <button class="step sm" onclick="stepWeight(-1)" aria-label="Lighter">−</button>
           <label class="w-field">
-            <input id="ss-weight" class="w-input num" type="number" inputmode="decimal" step="0.25" min="0" value="${escapeHtml(w)}" placeholder="${ex.optionalWeight ? 'BW' : '0'}" oninput="setWeightVal(this.value)" aria-label="Weight in kilograms" autocomplete="off">
+            <input id="ss-weight" class="w-input num" type="text" inputmode="decimal" enterkeyhint="done" value="${escapeHtml(w)}" placeholder="${ex.optionalWeight ? 'BW' : '0'}" onfocus="this.select()" oninput="setWeightVal(this.value, this)" aria-label="Weight in kilograms" autocomplete="off">
             <span>${ex.optionalWeight ? 'kg added' : 'kg'}</span>
           </label>
           <button class="step sm" onclick="stepWeight(1)" aria-label="Heavier">+</button>
@@ -2710,6 +2719,15 @@
     renderSession();
   }
 
+  function setWarmWeight(val, el) {
+    const clean = cleanDecimalInput(val);
+    if (el && el.value !== clean) el.value = clean;
+    const { step } = currentStep();
+    const num = parseFloat(clean);
+    step.kg = isNaN(num) ? 0 : Math.max(0, num);
+    persistSession();
+  }
+
   function warmupHtml(ex, step, labels) {
     const next = session.steps[session.idx + 1];
     return `
@@ -2721,7 +2739,10 @@
         <div class="ss-big num">${step.reps}</div>
         <div class="ss-weight">
           <button class="step sm" onclick="stepWarm(-1)" aria-label="Lighter warm-up">−</button>
-          <div class="w-field" style="cursor:default"><span class="num" style="font-size:22px;font-weight:700;color:var(--ink)">${fmtNum(step.kg)}</span><span>kg</span></div>
+          <label class="w-field">
+            <input id="ss-warm-weight" class="w-input num" type="text" inputmode="decimal" enterkeyhint="done" value="${fmtNum(step.kg)}" placeholder="0" onfocus="this.select()" oninput="setWarmWeight(this.value, this)" aria-label="Warm-up weight in kilograms" autocomplete="off">
+            <span>kg</span>
+          </label>
           <button class="step sm" onclick="stepWarm(1)" aria-label="Heavier warm-up">+</button>
         </div>
       </div>
@@ -3218,7 +3239,7 @@
     const { kg, reps } = histNumbers(item);
     const kg2 = item.kg2 != null ? item.kg2 : parseFloat((/Back:\s*([\d.]+)/.exec(item.desc || '') || [])[1]) || 0;
     const row = document.getElementById(`log-row-${i}`);
-    const num = (id, v, label) => `<label>${label}<input type="number" inputmode="decimal" step="0.25" min="0" id="${id}" value="${v}"></label>`;
+    const num = (id, v, label) => `<label>${label}<input type="text" inputmode="decimal" enterkeyhint="done" id="${id}" value="${v}" placeholder="BW" onfocus="this.select()" oninput="this.value=cleanDecimalInput(this.value)" autocomplete="off"></label>`;
     row.outerHTML = `
       <div class="log-item" id="log-row-${i}" style="display:block">
         <div style="font-weight:600;margin-bottom:8px">${escapeHtml(currentName(item))}</div>
@@ -3245,7 +3266,7 @@
   function saveLogItem(dateKey, i, n) {
     const archive = getArchive();
     const item = archive[dateKey].items[i];
-    const val = (id) => { const el = document.getElementById(id); return el ? parseFloat(el.value) || 0 : 0; };
+    const val = (id) => { const el = document.getElementById(id); return el ? parseFloat(cleanDecimalInput(el.value)) || 0 : 0; };
     const kg = val('le-kg');
     const kg2 = val('le-kg2');
     const reps = Array.from({ length: n }, (_, j) => Math.max(0, Math.round(val(`le-r${j}`))));
@@ -3261,10 +3282,16 @@
     const log = logs[item.id];
     const later = Object.keys(archive).some(k => k > dateKey && (archive[k].items || []).some(x => x.id === item.id));
     if (log && !later) {
-      if (item.mode === 'hit') { log.lastWeightTop = String(kg); log.lastWeightBack = String(kg2); }
+      if (item.mode === 'hit') { log.lastWeightTop = kg > 0 ? String(kg) : ''; log.lastWeightBack = kg2 > 0 ? String(kg2) : ''; }
       else if (kg > 0) log.lastWeight = String(kg);
+      else delete log.lastWeight;
       if (!item.partial) log.lastReps = reps;
-      if (kg > 0 && !item.partial) log.targetWeight = log.recommendNextLoad ? log.targetWeight : String(kg);
+      if (!item.partial) {
+        if (kg > 0) log.targetWeight = String(kg);
+        else log.targetWeight = '';
+        delete log.recommendIncrease;
+        delete log.recommendNextLoad;
+      }
       saveLogs(logs);
     }
     renderCalendar();
