@@ -266,10 +266,8 @@
     @keyframes f-thrust { 0%, 14%, 100% { transform: translateY(10px); } 36%, 68% { transform: translateY(0); } }
     @keyframes f-deadbug-a { 0%, 14%, 100% { transform: rotate(0deg); } 48%, 62% { transform: rotate(-52deg); } }
     @keyframes f-deadbug-l { 0%, 14%, 100% { transform: rotate(0deg); } 48%, 62% { transform: rotate(52deg); } }
-    @keyframes f-sidehip { 0%, 14%, 100% { transform: translateY(7px); } 46%, 62% { transform: translateY(-4px); } }
-    @keyframes f-drop { 0%, 14%, 100% { transform: translateY(0); } 52%, 64% { transform: translateY(12px); } }
+    @keyframes f-drop { 0%, 14%, 100% { transform: translateY(0); } 52%, 64% { transform: translateY(8px); } }
     @keyframes f-rdl { 0%, 14%, 100% { transform: rotate(0deg); } 52%, 64% { transform: rotate(58deg); } }
-    @keyframes f-calf { 0%, 12%, 100% { transform: rotate(18deg); } 36%, 72% { transform: rotate(-22deg); } }
     @keyframes f-march-a { 0%, 46%, 100% { transform: translateY(0); } 22% { transform: translateY(-8px); } }
     @keyframes f-march-b { 0%, 50%, 100% { transform: translateY(0); } 74% { transform: translateY(-8px); } }
     @keyframes f-glide { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
@@ -277,15 +275,17 @@
     @keyframes f-alt-b { 0%, 100% { transform: translateY(-5px); } 50% { transform: translateY(0); } }
     @keyframes f-sway { 0%, 100% { transform: translateX(-5px); } 50% { transform: translateX(5px); } }
     @keyframes f-hip90 { 0%, 18%, 100% { transform: scaleX(1); } 50%, 68% { transform: scaleX(-1); } }
-    @keyframes f-extrot { 0%, 14%, 100% { transform: rotate(0deg); } 52%, 64% { transform: rotate(58deg); } }
+    @keyframes f-extrot { 0%, 14%, 100% { transform: rotate(-28deg); } 52%, 64% { transform: rotate(32deg); } }
+    @keyframes f-band-pull { 0%, 14%, 100% { transform: scaleX(0.62); } 52%, 64% { transform: scaleX(1.06); } }
     @keyframes f-yraise { 0%, 14%, 100% { transform: rotate(45deg); } 46%, 62% { transform: rotate(-18deg); } }
     @keyframes f-scappush { 0%, 14%, 100% { transform: translateY(4px); } 46%, 64% { transform: translateY(-4px); } }
-    @keyframes f-tempo { 0%, 10%, 100% { transform: translateY(0); } 58%, 76% { transform: translateY(11px); } }
+    @keyframes f-tempo { 0%, 10%, 100% { transform: rotate(0deg); } 58%, 76% { transform: rotate(15deg); } }
     @keyframes f-ohp { 0%, 14%, 100% { transform: translateY(14px); } 44%, 58% { transform: translateY(0); } }
     @keyframes f-lat-l { 0%, 14%, 100% { transform: rotate(0deg); } 46%, 60% { transform: rotate(74deg); } }
     @keyframes f-lat-r { 0%, 14%, 100% { transform: rotate(0deg); } 46%, 60% { transform: rotate(-74deg); } }
     @keyframes f-ohtri { 0%, 14%, 100% { transform: rotate(-110deg); } 48%, 62% { transform: rotate(0deg); } }
-    @keyframes f-bwtri { 0%, 16%, 100% { transform: rotate(0deg); } 46%, 64% { transform: rotate(-30deg); } }
+    @keyframes f-bwtri-body { 0%, 16%, 100% { transform: rotate(0deg); } 46%, 64% { transform: rotate(-14deg); } }
+    @keyframes f-bwtri-arm { 0%, 16%, 100% { transform: rotate(0deg); } 46%, 64% { transform: rotate(34deg); } }
     @keyframes f-curl { 0%, 10%, 100% { transform: rotate(0deg); } 34%, 44% { transform: rotate(-112deg); } }
     @keyframes f-pike { 0%, 14%, 100% { transform: translate(0, 0); } 52%, 64% { transform: translate(7px, 10px); } }
     @keyframes f-wall { 0%, 14%, 100% { transform: translateY(8px); } 48%, 62% { transform: translateY(-6px); } }
@@ -2258,24 +2258,15 @@
       <path class="limb" d="M54 47 L54 32 L65 32" style="transform-origin:54px 47px;animation:f-deadbug-l 3.4s ease-in-out infinite"/>
       <path class="focus" d="M42 35v9m-2.5-2.5L42 44l2.5-2.5"/>
     </svg>`,
-    side_plank: () => `<svg viewBox="0 0 84 60">
-      <line class="ref" x1="8" y1="50" x2="76" y2="50"/>
-      <line class="body" x1="22" y1="50" x2="22" y2="34"/>
-      <g style="animation:f-sidehip 3s ease-in-out infinite">
-        <path class="limb" d="M22 34 L46 34 L70 46"/>
-        <circle class="head" cx="16" cy="30" r="3.8"/>
-        <circle class="glow" cx="44" cy="35" r="5.5" style="animation:f-glow-top 3s ease-in-out infinite"/>
-      </g>
-      <path class="focus" d="M44 24v-7m-2.5 2.5L44 17l2.5 2.5" style="animation:f-glow-top 3s ease-in-out infinite"/>
-    </svg>`,
     bss: () => `<svg viewBox="0 0 84 60">
       <line class="ref" x1="8" y1="52" x2="76" y2="52"/>
       <rect class="ref" x="12" y="38" width="14" height="14" rx="2"/>
-      <line class="focus" x1="50" y1="52" x2="62" y2="52"/>
+      <line class="focus" x1="49" y1="52" x2="61" y2="52"/>
+      <line class="body" x1="55" y1="52" x2="55" y2="39"/>
       <g style="animation:f-drop 3s ease-in-out infinite">
         <circle class="head" cx="46" cy="12" r="4"/>
         <line class="limb" x1="45" y1="16" x2="42" y2="31"/>
-        <path class="limb" d="M42 31 L56 35 L55 51"/>
+        <path class="limb" d="M42 31 L55 36"/>
         <path class="body" d="M42 31 L30 39 L20 38"/>
         <circle class="glow" cx="48" cy="33" r="5.5" style="animation:f-glow-bot 3s ease-in-out infinite"/>
       </g>
@@ -2294,24 +2285,13 @@
     heel_squat: () => `<svg viewBox="0 0 84 60">
       <line class="ref" x1="10" y1="52" x2="74" y2="52"/>
       <polygon class="focus-fill" points="32,52 40,52 32,48"/>
+      <line class="body" x1="40" y1="50" x2="50" y2="39"/>
       <g style="animation:f-drop 3s ease-in-out infinite">
-        <circle class="head" cx="44" cy="11" r="4"/>
-        <circle class="focus" cx="40" cy="17" r="3"/>
-        <path class="limb" d="M42 16 L38 30 L52 38 L42 50"/>
+        <circle class="head" cx="44" cy="12" r="4"/>
+        <circle class="focus" cx="40" cy="18" r="3"/>
+        <path class="limb" d="M42 17 L38 30 L50 37"/>
         <circle class="glow" cx="47" cy="36" r="6" style="animation:f-glow-bot 3s ease-in-out infinite"/>
       </g>
-    </svg>`,
-    calf_raise: () => `<svg viewBox="0 0 84 60">
-      <path class="ref" d="M12 42 H48 V54"/>
-      <line class="dash" x1="48" y1="42" x2="72" y2="42"/>
-      <g style="transform-origin:46px 40px;animation:f-calf 4s ease-in-out infinite">
-        <line class="body" x1="56" y1="14" x2="56" y2="38"/>
-        <path class="limb" d="M44 40 H62"/>
-        <circle class="focus-fill" cx="46" cy="40" r="2.6"/>
-        <ellipse class="glow" cx="56" cy="24" rx="5" ry="7" style="animation:f-glow-top 4s ease-in-out infinite"/>
-      </g>
-      <path class="focus" d="M28 24v-8m-2.5 2.5L28 16l2.5 2.5" style="animation:f-glow-top 4s ease-in-out infinite"/>
-      <path class="focus" d="M28 46v7m-2.5-2.5L28 53l2.5-2.5" style="animation:f-glow-bot 4s ease-in-out infinite"/>
     </svg>`,
     suitcase_march: () => `<svg viewBox="0 0 84 60">
       <line class="ref" x1="14" y1="53" x2="70" y2="53"/>
@@ -2384,15 +2364,16 @@
       </g>
     </svg>`,
     ext_rot: () => `<svg viewBox="0 0 84 60">
-      <line class="ref" x1="14" y1="10" x2="14" y2="52"/>
-      <circle class="body" cx="34" cy="30" r="8"/>
-      <circle class="focus-fill" cx="44" cy="30" r="2.8"/>
-      <g style="transform-origin:44px 30px;animation:f-extrot 3s ease-in-out infinite">
-        <line class="focus" x1="14" y1="26" x2="64" y2="26"/>
-        <line class="limb" x1="44" y1="30" x2="64" y2="26"/>
-        <circle class="focus-fill" cx="64" cy="26" r="2.6"/>
+      <line class="ref" x1="12" y1="10" x2="12" y2="52"/>
+      <circle class="ref" cx="12" cy="30" r="2"/>
+      <line class="focus" x1="12" y1="30" x2="62" y2="30" style="transform-origin:12px 30px;animation:f-band-pull 3s ease-in-out infinite"/>
+      <circle class="body" cx="34" cy="40" r="7.5"/>
+      <circle class="focus-fill" cx="44" cy="40" r="2.8"/>
+      <g style="transform-origin:44px 40px;animation:f-extrot 3s ease-in-out infinite">
+        <line class="limb" x1="44" y1="40" x2="60" y2="26"/>
+        <circle class="focus-fill" cx="60" cy="26" r="2.6"/>
       </g>
-      <path class="dash" d="M58 18 A20 20 0 0 1 58 44"/>
+      <path class="dash" d="M52 18 A22 22 0 0 1 66 38"/>
     </svg>`,
     y_raise: () => `<svg viewBox="0 0 84 60">
       <line class="ref" x1="10" y1="53" x2="74" y2="53"/>
@@ -2415,22 +2396,24 @@
     </svg>`,
     tempo_push: () => `<svg viewBox="0 0 84 60">
       <line class="ref" x1="8" y1="50" x2="76" y2="50"/>
-      <g style="animation:f-tempo 4.2s ease-in-out infinite">
-        <line class="limb" x1="16" y1="42" x2="58" y2="28"/>
-        <circle class="head" cx="64" cy="25" r="3.8"/>
-        <line class="body" x1="56" y1="29" x2="56" y2="39"/>
-        <ellipse class="glow" cx="53" cy="31" rx="6" ry="4" style="animation:f-glow-bot 4.2s ease-in-out infinite"/>
+      <circle class="focus-fill" cx="56" cy="50" r="2.2"/>
+      <g style="transform-origin:16px 49px;animation:f-tempo 4.2s ease-in-out infinite">
+        <line class="limb" x1="16" y1="49" x2="58" y2="29"/>
+        <circle class="head" cx="64" cy="26" r="3.8"/>
+        <line class="body" x1="56" y1="30" x2="56" y2="42"/>
+        <ellipse class="glow" cx="53" cy="32" rx="6" ry="4" style="animation:f-glow-bot 4.2s ease-in-out infinite"/>
       </g>
       <path class="focus" d="M72 24v16m-2.5-3L72 40l2.5-3" style="animation:f-glow-bot 4.2s ease-in-out infinite"/>
     </svg>`,
     dec_push: () => `<svg viewBox="0 0 84 60">
       <line class="ref" x1="8" y1="52" x2="76" y2="52"/>
       <rect class="ref" x="10" y="34" width="14" height="18" rx="2"/>
-      <g style="animation:f-tempo 3.8s ease-in-out infinite">
-        <line class="limb" x1="20" y1="34" x2="58" y2="34"/>
-        <circle class="head" cx="65" cy="34" r="3.8"/>
-        <line class="body" x1="55" y1="35" x2="55" y2="41"/>
-        <circle class="glow" cx="54" cy="35" r="6" style="animation:f-glow-bot 3.8s ease-in-out infinite"/>
+      <circle class="focus-fill" cx="56" cy="52" r="2.2"/>
+      <g style="transform-origin:20px 34px;animation:f-tempo 3.8s ease-in-out infinite">
+        <line class="limb" x1="20" y1="34" x2="58" y2="32"/>
+        <circle class="head" cx="65" cy="31" r="3.8"/>
+        <line class="body" x1="56" y1="33" x2="56" y2="44"/>
+        <circle class="glow" cx="54" cy="34" r="6" style="animation:f-glow-bot 3.8s ease-in-out infinite"/>
       </g>
     </svg>`,
     ohp: () => `<svg viewBox="0 0 84 60">
@@ -2495,14 +2478,17 @@
     </svg>`,
     bw_tri: () => `<svg viewBox="0 0 84 60">
       <line class="ref" x1="8" y1="50" x2="76" y2="50"/>
-      <g style="transform-origin:66px 49px;animation:f-bwtri 3.2s ease-in-out infinite">
+      <g style="transform-origin:14px 49px;animation:f-bwtri-body 3.2s ease-in-out infinite">
+        <line class="body" x1="14" y1="49" x2="45" y2="35"/>
+        <circle class="head" cx="52" cy="31" r="3.6"/>
+        <line class="body" x1="45" y1="35" x2="50" y2="48"/>
+      </g>
+      <g style="transform-origin:66px 49px;animation:f-bwtri-arm 3.2s ease-in-out infinite">
         <line class="limb" x1="66" y1="49" x2="50" y2="49"/>
-        <line class="limb" x1="50" y1="49" x2="44" y2="33"/>
-        <line class="body" x1="16" y1="48" x2="44" y2="33"/>
-        <circle class="head" cx="51" cy="29" r="3.6"/>
         <circle class="focus-fill" cx="50" cy="49" r="2.8"/>
       </g>
-      <path class="focus" d="M52 44v-8m-2.5 2.5L52 36l2.5 2.5" style="animation:f-glow-top 3.2s ease-in-out infinite"/>
+      <circle class="ref" cx="66" cy="49" r="2"/>
+      <path class="focus" d="M51 44v-8m-2.5 2.5L51 36l2.5 2.5" style="animation:f-glow-top 3.2s ease-in-out infinite"/>
     </svg>`,
     hip_thrust: () => `<svg viewBox="0 0 84 60">
       <line class="ref" x1="8" y1="52" x2="76" y2="52"/>
