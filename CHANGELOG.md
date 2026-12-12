@@ -8,8 +8,10 @@ From the "Iron protocol updates" list.
 
 - **Fix: manual weight entry on every exercise.** Warm-up weights can now be tapped and keyed in directly (as well as stepped with − / +), weight inputs across active sets, warm-ups and History edits use Android-friendly decimal input so any decimal weight can be typed cleanly, and bodyweight strength moves (Tempo Pushups, Pike Pushups, Single-Leg Glute Bridges, Hanging Leg Raises) support optional added weight.
 - **Band External Rotations:** Thursday morning external rotations switched from dumbbells to a resistance band (`Band` kit, no kg load), with an updated band-tension focus animation.
-- **Bodyweight Tricep Extensions moved to mornings:** replaced Side Plank Hip Lifts in Tuesday and Saturday morning sessions with the 1-2-3-max Bodyweight Tricep Extension pyramid, and removed the Thursday and Saturday evening pyramid slots.
-- **DB Lateral Raises on Tuesday evening:** replaced Single Leg Calf Raises with DB Lateral Raises (12–15 myo-reps, separated after Squats so squats keep their 2:30 leg recovery rest).
+- **Bodyweight Tricep Extensions spacing:** replaced Side Plank Hip Lifts with the 1-2-3-max Bodyweight Tricep Extension pyramid on Tuesday and Friday mornings (removing Saturday AM → PM overlap and the evening pyramid slots).
+- **Tuesday balance & Suitcase March:** moved Offset DB Suitcase March from Tuesday evening to Tuesday morning (paired with Dead Bugs) to keep lateral-core work consistent and trim Tuesday evening to ~38 min; replaced Single Leg Calf Raises with DB Lateral Raises on Tuesday evening (after the 2:30 leg rest post-Squats).
+- **Chest & quad progression:** added DB Floor Press (`3×8–12`) to Thursday evening alongside deficit pec-stretch cues on Decline & Tempo Pushups, and added Barbell Squats (`3×10–15`) to Friday evening for 2×/week quad stimulus.
+- **Calf & Achilles durability:** updated Wednesday and Sunday Downward Dog cues, animation, and Saturday run guidance to emphasize slow alternating 2s heel presses.
 - **Renames:** "Floor/Wall Scapular Slides" is now "Wall Scapular Slides"; "Weighted/Tempo Pushups" is now "Tempo Pushups".
 
 ## 2026-12-09
