@@ -4,7 +4,7 @@ A personal Android training log for one home-gym lifter: guided lifting sessions
 
 ## Features
 
-- **7-day AM/PM training plan + Express mode** — 5 lifting days (Back & Core, Legs, Chest/Shoulders & Arms) and 2 mobility/recovery days tailored to a 40 kg plate kit, plus an AM-aware **Express** workout (5–20 min) for each day that preserves progression with compressed rests and skips/swaps around morning exercises already finished.
+- **7-day AM/PM training plan + hidden Express mode** — 5 lifting days (Back & Core, Legs, Chest/Shoulders & Arms) and 2 mobility/recovery days tailored to a 40 kg plate kit, plus a hidden morning-aware **Express** option (`Short on time?` inside Start Session / Readiness) that strips each day to 2–3 strict primary-focus movements converted to myo-reps (~4–15 min).
 - **Plate-realistic progression engine** — exact symmetrical plate ladders for dumbbells, single dumbbell, and barbell across straight sets, myo-reps, pyramids, top sets, supersets, holds, and adjustable warm-ups, with automatic progression, 3-session stall drops, and every-7th-week lighter weeks.
 - **Guided session mode** — one-handed dark UI with animated SVG exercise focus cues, coral-orange failure-rep highlights, wall-clock rest/hold timers, audio beeps, and step-by-step state persistence across app exits.
 - **Recovery & readiness** — 3-day rolling CNS strain tracker (shifts heavy days automatically at threshold `46`) and daily pre-session readiness check (offers lighter weights when ≤5/9).

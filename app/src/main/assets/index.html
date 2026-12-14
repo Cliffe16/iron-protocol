@@ -151,10 +151,25 @@
     .seg button:hover { color: var(--ink); }
     .seg button[aria-selected="true"] { background: var(--s3); color: var(--ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.4); }
     .seg small { color: var(--faint); font-weight: 500; margin-left: 6px; font-size: 12.5px; }
-    .seg.session-seg { grid-template-columns: repeat(3, 1fr); margin: 18px 0 22px; }
-    .seg.session-seg button { font-size: 13.5px; padding: 9px 2px; white-space: nowrap; }
-    .seg.session-seg small { margin-left: 4px; font-size: 11.5px; }
-    .exp-meta { font-size: 13px; color: var(--muted); margin: -12px 0 10px 4px; }
+    .exp-link {
+      display: block; width: 100%; text-align: center; min-height: 44px; padding: 10px 8px;
+      margin-top: 6px; font-size: 14px; font-weight: 600; color: var(--muted);
+      transition: color 0.15s;
+    }
+    .exp-link:hover { color: var(--ink); }
+    .exp-link:active { opacity: 0.6; }
+    .exp-hero { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; flex-wrap: wrap; }
+    .exp-hero .ss-ex { margin: 0; font-size: 36px; }
+    .exp-vs { font-size: 13px; font-weight: 600; color: var(--faint); background: var(--s2); padding: 4px 10px; border-radius: 99px; }
+    .exp-card { background: var(--s1); border: 1px solid var(--edge); border-radius: var(--r); padding: 4px 14px; margin-top: 18px; }
+    .exp-item { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); }
+    .exp-item:last-child { border-bottom: 0; }
+    .exp-pill {
+      display: inline-block; font-size: 11.5px; font-weight: 700; color: var(--fail);
+      background: var(--fail-soft); border: 1px solid var(--fail-edge);
+      padding: 1px 7px; border-radius: 99px; margin-right: 6px; vertical-align: 1px;
+    }
+    .exp-foot { font-size: 13px; color: var(--faint); text-align: center; margin: 14px 0 12px; }
 
     .meta { font-size: 14px; color: var(--muted); margin: 0 0 2px 4px; }
 
@@ -652,7 +667,7 @@
       <li><b>Warm-ups</b>Barbell rows, hip thrusts, split squats and overhead press start with easy sets: about half the weight × 8, then three-quarters × 4. Tap the weight or use − and + to change it. Not logged</li>
       <li><b>Saturday run</b>5 km by default at an easy, chatty pace (about 6:30–7:00 /km). Log the distance and time on Today and the pace is worked out. Do the morning balance block before you run, and keep Wed/Sun Downward Dog calf flushes consistent as pace drops</li>
       <li><b>Readiness</b>Before the day’s first session: sleep, soreness and energy. At 5/9 or below the app offers lighter-week weights for that session</li>
-      <li><b>Express</b>Short on time: each day’s highest-value progression lifts with one warm-up set and 30–60s rests. Skips or swaps around morning exercises you already finished</li>
+      <li><b>Express</b>Hidden until you tap Start Session (via “Short on time?”). Strips the day to its 2–3 core focus lifts, converts straight sets to myo-reps with 15s breaths and one warm-up set, and skips or swaps around morning work you already finished</li>
     </ul>
   </details>
 
@@ -1198,15 +1213,38 @@
   }
 
   // --- EXPRESS (COMPRESSED) WORKOUT BUILDER ---
-  // High-ROI short session per day that preserves progression on the exact same exercise IDs
-  // and adapts to morning exercises already logged today so nothing is repeated.
+  // Hidden inside Start Session / Readiness so it never tempts you away from the full plan.
+  // Keeps strict primary-focus lifts per day, converts straight sets to myo-reps for max
+  // stimulus per minute, and adapts to morning exercises already done today.
+  function asExpressMyo(ex, ss) {
+    if (!ex) return null;
+    if (ex.mode !== 'straight') return { ...ex, ss };
+    const n = ex.name.toLowerCase();
+    const isLowRepPull = /pull-?up|chin[- ]?up/.test(n);
+    const leg = isLegEx(ex);
+    let rpLow = 12, rpHigh = 15, sumLow = 25, sumHigh = 30;
+    if (isLowRepPull) {
+      const chin = n.includes('chin');
+      rpLow = chin ? 6 : 5;
+      rpHigh = chin ? 8 : 7;
+      sumLow = chin ? 12 : 10;
+      sumHigh = chin ? 16 : 14;
+    } else if (leg) {
+      rpLow = 15;
+      rpHigh = 20;
+      sumLow = 28;
+      sumHigh = 36;
+    }
+    return { ...ex, ss, mode: 'rp', origMode: 'straight', expressRp: true, rpLow, rpHigh, sumLow, sumHigh };
+  }
+
   function getExpressBlock(dayKey, archiveOverride, dateKey) {
     const dayData = getEffectiveDayData(dayKey);
     const key = dateKey || getDateKey();
     const effectiveKey = (!dateKey && isDynamicRestToday && dayKey === todayVirtualDay) ? 'WED' : dayKey;
     const allDayEx = [...dayData.am.exercises, ...dayData.pm.exercises];
     const byId = (id) => allDayEx.find(e => e.id === id);
-    const pick = (id, ss) => { const e = byId(id); return e ? { ...e, ss } : null; };
+    const pick = (id, ss) => asExpressMyo(byId(id), ss);
 
     const arch = archiveOverride || getArchive();
     const todayItems = (arch[key] && arch[key].items) || [];
@@ -1219,7 +1257,7 @@
     const anyAmDone = dayData.am.exercises.some(e => doneInAm(e.id));
 
     let exercises = [];
-    let estMins = 15;
+    let estMins = 12;
     let note = '';
 
     if (effectiveKey === 'MON') {
@@ -1228,60 +1266,55 @@
       exercises = [
         pick('mon_pm_ohbbrow', 'A'),
         pick(amPull ? 'mon_pm_chinup' : 'mon_pm_widepull', 'B'),
-        !amCore ? pick('mon_pm_abroll', 'B') : null
+        !amCore ? pick('mon_pm_abroll', 'C') : null
       ].filter(Boolean);
-      estMins = amCore ? 11 : 15;
+      estMins = amCore ? 8 : 11;
       note = (amPull || amCore)
-        ? 'Adapted for morning work done · shorter rests'
-        : 'Key back & core lifts · shorter rests';
+        ? 'Morning work counted — swaps pull-ups and drops repeated core.'
+        : 'Back & core converted to myo-reps · 15s breaths.';
     } else if (effectiveKey === 'TUE') {
-      const amTri = doneInAm('tue_am_tripyr');
       exercises = [
-        pick('tue_pm_slrdl', 'A'),
-        pick('tue_pm_goblet', 'B'),
-        pick('tue_pm_latraise', 'C'),
-        !amTri ? pick('tue_am_tripyr', 'D') : null
+        pick('tue_pm_goblet', 'A'),
+        pick('tue_pm_slrdl', 'B'),
+        pick('tue_pm_bss', 'C')
       ].filter(Boolean);
-      estMins = amTri ? 15 : 18;
-      note = amTri
-        ? 'Skips morning triceps already done · shorter rests'
-        : 'Quads, hinge, delts & triceps · shorter rests';
+      estMins = 15;
+      note = anyAmDone
+        ? 'Pure legs in myo-reps — skips morning prep & accessories.'
+        : '3 pure leg compounds in myo-reps · zero filler.';
     } else if (effectiveKey === 'THUR') {
       const amPush = doneInAm('thu_am_tempopush');
       exercises = [
         pick('thu_pm_ohp', 'A'),
         pick(amPush ? 'thu_pm_floorpress' : 'thu_pm_decpush', 'B'),
-        pick('thu_pm_latraise', 'C'),
-        pick('thu_pm_ohtri', 'D')
+        pick('thu_pm_latraise', 'C')
       ].filter(Boolean);
-      estMins = amPush ? 20 : 18;
+      estMins = 12;
       note = amPush
-        ? 'Swaps pushups for floor press after morning work'
-        : 'Overhead, chest, delts & triceps · shorter rests';
+        ? 'Swaps pushups for floor press after morning Tempo Pushups.'
+        : 'Overhead, upper chest & side delts in myo-reps.';
     } else if (effectiveKey === 'FRI') {
       const amPull = doneInAm('fri_am_pullup_pyr');
       exercises = [
         pick('fri_pm_yatesrow', 'A'),
         !amPull ? pick('fri_pm_widepull', 'B') : null,
-        pick('fri_pm_squat', 'B'),
-        pick('fri_pm_bbbridge', 'C'),
-        amPull ? pick('fri_pm_bbcurl', 'D') : null
+        pick('fri_pm_squat', amPull ? 'B' : 'C'),
+        amPull ? pick('fri_pm_bbbridge', 'C') : null
       ].filter(Boolean);
-      estMins = amPull ? 18 : 20;
+      estMins = amPull ? 13 : 12;
       note = amPull
-        ? 'Skips pull-ups after morning pyramid · adds curls'
-        : 'Rows, pull-up + squat superset & hip thrusts';
+        ? 'Morning pull-ups done — all-barbell rows, squats & hip thrusts.'
+        : 'Rows, pull-ups & squats in myo-reps · 15s breaths.';
     } else if (effectiveKey === 'SAT') {
       exercises = [
         pick('sat_pm_pushup', 'A'),
         pick('sat_pm_leanlat', 'B'),
-        pick('sat_pm_ohtri', 'C'),
-        pick('sat_pm_dbcurl', 'D')
+        pick('sat_pm_dbcurl', 'C')
       ].filter(Boolean);
-      estMins = 14;
+      estMins = 11;
       note = anyAmDone
-        ? 'Morning balance done · 4 myo-rep lifts only'
-        : '4 myo-rep upper-body lifts · shorter rests';
+        ? 'Morning balance done — 3 upper-body myo-rep lifts only.'
+        : 'Chest, side delts & biceps in myo-reps · 15s breaths.';
     } else {
       // WED, SUN, or dynamic recovery day: 2 highest-value holds not yet done in AM
       const order = effectiveKey === 'SUN'
@@ -1290,10 +1323,10 @@
       const remaining = order.filter(id => !doneInAm(id)).slice(0, 2);
       const chosen = remaining.length ? remaining : order.slice(0, 2);
       exercises = chosen.map((id, i) => pick(id, String.fromCharCode(65 + i))).filter(Boolean);
-      estMins = exercises.length * 2 + 1;
+      estMins = exercises.length * 2;
       note = anyAmDone && remaining.length
-        ? 'Remaining key holds · skips morning holds done'
-        : 'Key decompression & calf holds';
+        ? 'Remaining key holds — skips morning holds already done.'
+        : 'Spine decompression & Achilles calf care.';
     }
 
     const kit = [...new Set(exercises.map(e => e.kit).filter(Boolean))];
@@ -1312,7 +1345,7 @@
   const isDoneToday = (ex, logs) => logs[ex.id]?.lastDate === getDateKey() && !isPartialToday(ex, logs);
   const isPartialToday = (ex, logs) => {
     const l = logs[ex.id];
-    return !!l && l.lastDate === getDateKey() && l.setsDone != null && l.setsDone < setCount(ex);
+    return !!l && l.lastDate === getDateKey() && l.setsDone != null && l.setsDone < (l.setsTotal || setCount(ex));
   };
   const setsDoneToday = (ex, logs) => (isPartialToday(ex, logs) ? logs[ex.id].setsDone : 0);
   const fmtTime = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -1445,7 +1478,7 @@
 
   function repCaption(ex, set) {
     if (ex.mode === 'pyramid') return set < 3 ? `Target ${set + 1}` : 'As many as you can';
-    if (ex.mode === 'rp') return set === 0 ? `Target ${isLegEx(ex) ? 20 : 12}+` : 'To failure';
+    if (ex.mode === 'rp') return set === 0 ? `Target ${ex.rpLow || (isLegEx(ex) ? 20 : 12)}+` : 'To failure';
     if (ex.mode === 'hit') return 'Reps';
     const m = /×\s*([\d–-]+)/.exec(cueParts(ex)[0] || '');
     return m ? `Target ${m[1]}` : 'Reps';
@@ -1453,10 +1486,16 @@
 
   function defaultReps(ex, set, log) {
     if (ex.mode === 'pyramid' && set < 3) return set + 1;
-    const last = Array.isArray(log.lastReps) ? log.lastReps[set] : 0;
+    // Only reuse lastReps when recorded in the same mode (prevents Express mini-sets
+    // from leaking into straight sets next week, or vice versa)
+    const sameMode = !log.lastMode || log.lastMode === ex.mode;
+    const last = sameMode && Array.isArray(log.lastReps) ? log.lastReps[set] : 0;
     if (last > 0) return last;
     if (ex.mode === 'pyramid') return 4;
-    if (ex.mode === 'rp') return set === 0 ? (isLegEx(ex) ? 20 : 12) : 4;
+    if (ex.mode === 'rp') {
+      const low = ex.rpLow || (isLegEx(ex) ? 20 : 12);
+      return set === 0 ? low : (low <= 7 ? 2 : 4);
+    }
     if (ex.mode === 'hit') return 6;
     const m = /×\s*(\d+)/.exec(cueParts(ex)[0] || '');
     return m ? parseInt(m[1], 10) : 8;
@@ -1811,14 +1850,10 @@
     }
 
     html += `
-      <div class="seg session-seg" role="tablist" aria-label="Session">
+      <div class="seg" role="tablist" aria-label="Session">
         <button role="tab" aria-selected="${activeBlock === 'am'}" onclick="setBlockTab('am')">Morning<small class="num">${segSub('am')}</small></button>
         <button role="tab" aria-selected="${activeBlock === 'pm'}" onclick="setBlockTab('pm')">Evening<small class="num">${segSub('pm')}</small></button>
-        <button role="tab" aria-selected="${activeBlock === 'express'}" onclick="setBlockTab('express')">Express<small class="num">${segSub('express')}</small></button>
       </div>`;
-    if (activeBlock === 'express') {
-      html += `<p class="exp-meta num">~${block.estMins} min · ${escapeHtml(block.note)}</p>`;
-    }
 
     if (!exs.length) {
       html += `
@@ -1862,8 +1897,8 @@
           <label>Name<input type="text" id="custom-name" name="exercise-name" placeholder="e.g. DB Shrugs…" autocomplete="off"></label>
           <div class="form-row">
             <label>Session<select id="custom-block">
-              <option value="am" ${activeBlock === 'am' || (activeBlock === 'express' && !dayData.pm.exercises.length) ? 'selected' : ''}>Morning</option>
-              <option value="pm" ${activeBlock === 'pm' || (activeBlock === 'express' && dayData.pm.exercises.length) ? 'selected' : ''}>Evening</option>
+              <option value="am" ${activeBlock === 'am' ? 'selected' : ''}>Morning</option>
+              <option value="pm" ${activeBlock === 'pm' ? 'selected' : ''}>Evening</option>
             </select></label>
             <label>Type<select id="custom-mode">
               <option value="rp">Myo-reps</option>
@@ -1878,10 +1913,7 @@
       </details>`;
 
     if (exs.length) {
-      const isExp = activeBlock === 'express';
-      const label = doneN === exs.length
-        ? (isExp ? 'Review Express' : 'Review Session')
-        : (doneN ? (isExp ? 'Continue Express' : 'Continue Session') : (isExp ? 'Start Express Session' : 'Start Session'));
+      const label = doneN === exs.length ? 'Review Session' : (doneN ? 'Continue Session' : 'Start Session');
       html += `
         <div class="cta-wrap"><div>
           <button class="btn" onclick="startSession()">${label}</button>
@@ -1941,10 +1973,7 @@
   // --- GUIDED SESSION ---
   const exById = (id) => session.list.find(e => e.id === id);
 
-  function startSession(fromExId) {
-    initAudio();
-    const list = getBlockData(activeVirtualDay, activeBlock).exercises;
-    if (!list.length) return;
+  function buildSessionVals(list) {
     const logs = getLogs();
     const vals = {};
     list.forEach(ex => {
@@ -1960,6 +1989,14 @@
         touched: false
       };
     });
+    return vals;
+  }
+
+  function startSession(fromExId) {
+    initAudio();
+    const list = getBlockData(activeVirtualDay, activeBlock).exercises;
+    if (!list.length) return;
+    const vals = buildSessionVals(list);
 
     const archive = getArchive();
     const askReadiness = !(archive[getDateKey()] && archive[getDateKey()].readiness);
@@ -1971,6 +2008,96 @@
     planSteps();
     requestWakeLock();
     renderSession();
+  }
+
+  // Hidden Express preview: reachable only after tapping Start Session (Readiness or Step 1)
+  function openExpressPreview() {
+    if (!session || session.runOnly || session.worked) return;
+    session.returnPhase = session.phase;
+    session.phase = 'express_pick';
+    renderSession();
+  }
+
+  function closeExpressPreview() {
+    if (!session || session.phase !== 'express_pick') return;
+    session.phase = session.returnPhase || 'set';
+    delete session.returnPhase;
+    renderSession();
+  }
+
+  function startExpressFromSession() {
+    if (!session) return;
+    // Save readiness if the user answered all 3 questions before switching to Express
+    const r = session.ready || {};
+    if (session.returnPhase === 'ready' && READINESS_QUESTIONS.every(q => r[q.key])) {
+      const score = READINESS_QUESTIONS.reduce((n, q) => n + r[q.key], 0);
+      const todayKey = getDateKey();
+      const archive = getArchive();
+      if (!archive[todayKey]) {
+        const d = getEffectiveDayData(todayVirtualDay);
+        archive[todayKey] = { expected: d.am.exercises.length + d.pm.exercises.length, isRestDay: d.type === 'rest', walk: false, items: [] };
+      }
+      archive[todayKey].readiness = { ...r, score, light: false };
+      saveArchive(archive);
+    }
+    const exp = getExpressBlock(session.dayKey);
+    session.blockKey = 'express';
+    session.list = exp.exercises;
+    session.vals = buildSessionVals(exp.exercises);
+    session.fromExId = null;
+    session.doneSets = {};
+    session.phase = 'set';
+    delete session.returnPhase;
+    session.lastTick = Date.now();
+    planSteps();
+    renderSession();
+  }
+
+  function expressPickHtml() {
+    const dayData = getEffectiveDayData(session.dayKey);
+    const exp = getExpressBlock(session.dayKey);
+    const logs = getLogs();
+    const origBlock = session.blockKey === 'express' ? (dayData.pm.exercises.length ? 'pm' : 'am') : session.blockKey;
+    const fullMins = dayData[origBlock].estMins || (dayData.am.estMins + dayData.pm.estMins);
+    const doneN = exp.exercises.filter(ex => isDoneToday(ex, logs)).length;
+    const cta = doneN === exp.exercises.length ? 'Review Express' : (doneN ? 'Continue Express' : 'Start Express Session');
+    const isRest = dayData.type === 'rest';
+    return `
+      <div class="ss-top">
+        <button class="link" style="justify-self:start" onclick="closeExpressPreview()">‹ Full session</button>
+        <span>Express</span>
+        <button class="link" onclick="endSession()">✕ Close</button>
+      </div>
+      <div style="padding:18px 0 4px">
+        <div class="eyebrow">${escapeHtml(dayData.title)} · Short on time</div>
+        <div class="exp-hero">
+          <h2 class="ss-ex num">~${exp.estMins} min</h2>
+          ${fullMins > exp.estMins ? `<span class="exp-vs num">vs ${fullMins} min full</span>` : ''}
+        </div>
+        <div class="ss-cue">${escapeHtml(exp.note)}</div>
+      </div>
+      <div style="flex:1">
+        <div class="exp-card">
+          ${exp.exercises.map(ex => {
+            const log = logs[ex.id] || {};
+            const done = isDoneToday(ex, logs);
+            const w = ex.noWeight ? '' : todayWeight(ex, log);
+            const wt = w ? `${ex.optionalWeight ? '+' : ''}${escapeHtml(w)} kg · ` : '';
+            const modeHtml = ex.mode === 'stretch'
+              ? `${ex.holdSec || 60}s hold`
+              : `<span class="exp-pill">Myo-reps</span>${ex.rpLow ? `${ex.rpLow}+ · ` : ''}15s breaths${ex.warmup ? ' · 1 warm-up' : ''}`;
+            return `<div class="exp-item ${done ? 'done' : ''}">
+              <span class="ex-txt">
+                <span class="ex-name">${escapeHtml(ex.name)}</span>
+                <span class="ex-sub num">${wt}${modeHtml}</span>
+              </span>
+              <span class="chk">${CHECK_SVG}</span>
+            </div>`;
+          }).join('')}
+        </div>
+      </div>
+      <div class="exp-foot">${isRest ? 'Highest-value mobility holds not yet done today.' : 'Working weights, PRs and progression carry straight over.'}</div>
+      <button class="btn" onclick="startExpressFromSession()">${cta}</button>`;
   }
 
   // Lays out the steps (warm-ups follow the working weights, so this re-runs if a
@@ -2027,6 +2154,7 @@
     const answered = READINESS_QUESTIONS.every(q => r[q.key]);
     const score = answered ? READINESS_QUESTIONS.reduce((n, q) => n + r[q.key], 0) : 0;
     const low = answered && score <= LOW_READINESS;
+    const expMins = session.runOnly ? 0 : getExpressBlock(session.dayKey).estMins;
     return `
       <div class="ss-top"><button class="link" style="justify-self:start" onclick="endSession()">✕ Close</button><span>Before you start</span><button class="link" onclick="saveReadiness(false, true)">Skip</button></div>
       <div style="padding:20px 0 8px">
@@ -2047,7 +2175,8 @@
       ${low
         ? `<button class="btn sec" style="margin-bottom:10px" onclick="saveReadiness(false)">${session.runOnly ? 'Run as Planned' : 'Train as Planned'}</button>
            <button class="btn" onclick="saveReadiness(true)">${session.runOnly ? 'Keep It Easy' : 'Go Lighter Today'}</button>`
-        : `<button class="btn" ${answered ? '' : 'disabled'} onclick="saveReadiness(false)">${session.runOnly ? 'Log Run' : 'Start Session'}</button>`}`;
+        : `<button class="btn" ${answered ? '' : 'disabled'} onclick="saveReadiness(false)">${session.runOnly ? 'Log Run' : 'Start Session'}</button>`}
+      ${session.runOnly ? '' : `<button class="exp-link num" onclick="openExpressPreview()">Short on time? Express (~${expMins} min)</button>`}`;
   }
 
   function saveReadiness(light, skipped) {
@@ -2239,8 +2368,9 @@
     }
     el.hidden = false;
 
-    if (session.phase === 'done' || session.phase === 'ready') {
-      el.innerHTML = `<div class="ss-inner">${session.phase === 'done' ? summaryHtml() : readinessHtml()}</div>`;
+    if (session.phase === 'done' || session.phase === 'ready' || session.phase === 'express_pick') {
+      const inner = session.phase === 'done' ? summaryHtml() : (session.phase === 'express_pick' ? expressPickHtml() : readinessHtml());
+      el.innerHTML = `<div class="ss-inner">${inner}</div>`;
       el.scrollTop = 0;
       return;
     }
@@ -2248,11 +2378,14 @@
     const { step, ex } = currentStep();
     const labels = exLabels(session.list);
     const total = session.steps.length;
+    const rightTop = session.idx > 0
+      ? '<button class="link" onclick="prevStep()">‹ Back</button>'
+      : (!session.worked && session.blockKey !== 'express' ? '<button class="link" onclick="openExpressPreview()">Short on time?</button>' : '<span></span>');
     const top = `
       <div class="ss-top">
         <button class="link" style="justify-self:start" onclick="requestEndSession()">✕ End</button>
         <span class="num">${session.phase === 'rest' ? 'Resting' : `Set ${session.idx + 1} of ${total}`} · ${sessionMinutes()} min</span>
-        ${session.idx > 0 ? '<button class="link" onclick="prevStep()">‹ Back</button>' : '<span></span>'}
+        ${rightTop}
       </div>
       <div class="ss-prog" role="progressbar" aria-label="Session progress" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${session.idx}"><i style="transform:scaleX(${session.idx / total})"></i></div>`;
 
@@ -2780,8 +2913,9 @@
   function exHeader(ex, step, labels) {
     const fail = step.warmup === undefined && isFailureSet(ex, step.set);
     const sName = escapeHtml(setName(ex, step.set));
+    const expTag = session && session.blockKey === 'express' ? ' · Express' : '';
     return `
-      <div class="eyebrow">${labels[ex.id]} · ${fail ? `<span class="fail-txt">${sName}</span>` : sName}</div>
+      <div class="eyebrow">${labels[ex.id]} · ${fail ? `<span class="fail-txt">${sName}</span>` : sName}${expTag}</div>
       <h2 class="ss-ex">${escapeHtml(ex.name)}</h2>
       ${focusCardHtml(ex)}`;
   }
@@ -2985,6 +3119,10 @@
   // before ending. Finished or untouched sessions just close.
   async function requestEndSession() {
     if (!session) return;
+    if (session.phase === 'express_pick') {
+      closeExpressPreview();
+      return;
+    }
     if (session.phase === 'done' || session.phase === 'ready' || !session.worked) {
       endSession();
       return;
@@ -3114,7 +3252,7 @@
         kg, reps: ex.mode === 'stretch' ? [] : done,
         desc: `${describeSets(ex.mode, kg, parseFloat(vals.w2) || 0, done, ex.holdSec)} · ${setsDone} of ${total} sets`
       };
-      const entry = { lastDate: todayKey, setsDone, lastReps: allReps };
+      const entry = { lastDate: todayKey, setsDone, setsTotal: total, lastReps: allReps, lastMode: ex.mode };
       if (ex.mode === 'hit') { entry.lastWeightTop = vals.w1 || ''; entry.lastWeightBack = vals.w2 || ''; }
       else if (kg > 0) entry.lastWeight = String(kg);
       logs[exId] = { ...(logs[exId] || {}), ...entry };
@@ -3127,7 +3265,7 @@
       return item;
     }
 
-    const entry = { lastDate: todayKey };
+    const entry = { lastDate: todayKey, lastMode: ex.mode };
     const histItem = { id: exId, name: ex.name, mode: ex.mode, block: blockKey, kit: ex.kit || 'BW', pr: false, desc: '' };
 
     const isLeg = isLegEx(ex);
@@ -3188,10 +3326,10 @@
       histItem.desc = wVal > 0 ? `${wVal}kg × [${reps.join(', ')}]` : `BW × [${reps.join(', ')}]`;
 
       if (ex.mode === 'rp') {
-        const rpHigh = isLeg ? 25 : 15;
-        const rpLow = isLeg ? 20 : 12;
-        const sumHigh = isLeg ? 45 : 30;
-        const sumLow = isLeg ? 35 : 25;
+        const rpHigh = ex.rpHigh || (isLeg ? 25 : 15);
+        const rpLow = ex.rpLow || (isLeg ? 20 : 12);
+        const sumHigh = ex.sumHigh || (isLeg ? 45 : 30);
+        const sumLow = ex.sumLow || (isLeg ? 35 : 25);
 
         if (reps[0] >= rpHigh && sum >= sumHigh) {
           increaseAmt = isIso ? 1.25 : 2.5;
@@ -3268,6 +3406,7 @@
     delete prev.recommendNote;
     delete prev.stepBack;
     delete prev.setsDone; // finished now
+    delete prev.setsTotal;
     if (!entry.lastWeight) delete prev.lastWeight;
     logs[exId] = { ...prev, ...entry };
     saveLogs(logs);
