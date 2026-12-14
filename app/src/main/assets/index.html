@@ -151,6 +151,10 @@
     .seg button:hover { color: var(--ink); }
     .seg button[aria-selected="true"] { background: var(--s3); color: var(--ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 2px rgba(0, 0, 0, 0.4); }
     .seg small { color: var(--faint); font-weight: 500; margin-left: 6px; font-size: 12.5px; }
+    .seg.session-seg { grid-template-columns: repeat(3, 1fr); margin: 18px 0 22px; }
+    .seg.session-seg button { font-size: 13.5px; padding: 9px 2px; white-space: nowrap; }
+    .seg.session-seg small { margin-left: 4px; font-size: 11.5px; }
+    .exp-meta { font-size: 13px; color: var(--muted); margin: -12px 0 10px 4px; }
 
     .meta { font-size: 14px; color: var(--muted); margin: 0 0 2px 4px; }
 
@@ -648,6 +652,7 @@
       <li><b>Warm-ups</b>Barbell rows, hip thrusts, split squats and overhead press start with easy sets: about half the weight × 8, then three-quarters × 4. Tap the weight or use − and + to change it. Not logged</li>
       <li><b>Saturday run</b>5 km by default at an easy, chatty pace (about 6:30–7:00 /km). Log the distance and time on Today and the pace is worked out. Do the morning balance block before you run, and keep Wed/Sun Downward Dog calf flushes consistent as pace drops</li>
       <li><b>Readiness</b>Before the day’s first session: sleep, soreness and energy. At 5/9 or below the app offers lighter-week weights for that session</li>
+      <li><b>Express</b>Short on time: each day’s highest-value progression lifts with one warm-up set and 30–60s rests. Skips or swaps around morning exercises you already finished</li>
     </ul>
   </details>
 
@@ -1192,6 +1197,114 @@
     return runtimeSchedule[dayKey];
   }
 
+  // --- EXPRESS (COMPRESSED) WORKOUT BUILDER ---
+  // High-ROI short session per day that preserves progression on the exact same exercise IDs
+  // and adapts to morning exercises already logged today so nothing is repeated.
+  function getExpressBlock(dayKey, archiveOverride, dateKey) {
+    const dayData = getEffectiveDayData(dayKey);
+    const key = dateKey || getDateKey();
+    const effectiveKey = (!dateKey && isDynamicRestToday && dayKey === todayVirtualDay) ? 'WED' : dayKey;
+    const allDayEx = [...dayData.am.exercises, ...dayData.pm.exercises];
+    const byId = (id) => allDayEx.find(e => e.id === id);
+    const pick = (id, ss) => { const e = byId(id); return e ? { ...e, ss } : null; };
+
+    const arch = archiveOverride || getArchive();
+    const todayItems = (arch[key] && arch[key].items) || [];
+    // Only count work logged in the morning block so completing an Express exercise
+    // never makes it disappear from the Express list.
+    const doneInAm = (id) => {
+      const it = todayItems.find(x => x.id === id);
+      return !!(it && !it.partial && it.block === 'am');
+    };
+    const anyAmDone = dayData.am.exercises.some(e => doneInAm(e.id));
+
+    let exercises = [];
+    let estMins = 15;
+    let note = '';
+
+    if (effectiveKey === 'MON') {
+      const amPull = doneInAm('mon_am_pullup_pyr');
+      const amCore = doneInAm('mon_am_hangleg') || doneInAm('mon_am_hollow');
+      exercises = [
+        pick('mon_pm_ohbbrow', 'A'),
+        pick(amPull ? 'mon_pm_chinup' : 'mon_pm_widepull', 'B'),
+        !amCore ? pick('mon_pm_abroll', 'B') : null
+      ].filter(Boolean);
+      estMins = amCore ? 11 : 15;
+      note = (amPull || amCore)
+        ? 'Adapted for morning work done · shorter rests'
+        : 'Key back & core lifts · shorter rests';
+    } else if (effectiveKey === 'TUE') {
+      const amTri = doneInAm('tue_am_tripyr');
+      exercises = [
+        pick('tue_pm_slrdl', 'A'),
+        pick('tue_pm_goblet', 'B'),
+        pick('tue_pm_latraise', 'C'),
+        !amTri ? pick('tue_am_tripyr', 'D') : null
+      ].filter(Boolean);
+      estMins = amTri ? 15 : 18;
+      note = amTri
+        ? 'Skips morning triceps already done · shorter rests'
+        : 'Quads, hinge, delts & triceps · shorter rests';
+    } else if (effectiveKey === 'THUR') {
+      const amPush = doneInAm('thu_am_tempopush');
+      exercises = [
+        pick('thu_pm_ohp', 'A'),
+        pick(amPush ? 'thu_pm_floorpress' : 'thu_pm_decpush', 'B'),
+        pick('thu_pm_latraise', 'C'),
+        pick('thu_pm_ohtri', 'D')
+      ].filter(Boolean);
+      estMins = amPush ? 20 : 18;
+      note = amPush
+        ? 'Swaps pushups for floor press after morning work'
+        : 'Overhead, chest, delts & triceps · shorter rests';
+    } else if (effectiveKey === 'FRI') {
+      const amPull = doneInAm('fri_am_pullup_pyr');
+      exercises = [
+        pick('fri_pm_yatesrow', 'A'),
+        !amPull ? pick('fri_pm_widepull', 'B') : null,
+        pick('fri_pm_squat', 'B'),
+        pick('fri_pm_bbbridge', 'C'),
+        amPull ? pick('fri_pm_bbcurl', 'D') : null
+      ].filter(Boolean);
+      estMins = amPull ? 18 : 20;
+      note = amPull
+        ? 'Skips pull-ups after morning pyramid · adds curls'
+        : 'Rows, pull-up + squat superset & hip thrusts';
+    } else if (effectiveKey === 'SAT') {
+      exercises = [
+        pick('sat_pm_pushup', 'A'),
+        pick('sat_pm_leanlat', 'B'),
+        pick('sat_pm_ohtri', 'C'),
+        pick('sat_pm_dbcurl', 'D')
+      ].filter(Boolean);
+      estMins = 14;
+      note = anyAmDone
+        ? 'Morning balance done · 4 myo-rep lifts only'
+        : '4 myo-rep upper-body lifts · shorter rests';
+    } else {
+      // WED, SUN, or dynamic recovery day: 2 highest-value holds not yet done in AM
+      const order = effectiveKey === 'SUN'
+        ? ['sun_am_deadhang', 'sun_am_calfpump', 'sun_am_hipopen', 'sun_am_childpose']
+        : ['wed_am_deadhang', 'wed_am_calfpump', 'wed_am_doorway', 'wed_am_elephant'];
+      const remaining = order.filter(id => !doneInAm(id)).slice(0, 2);
+      const chosen = remaining.length ? remaining : order.slice(0, 2);
+      exercises = chosen.map((id, i) => pick(id, String.fromCharCode(65 + i))).filter(Boolean);
+      estMins = exercises.length * 2 + 1;
+      note = anyAmDone && remaining.length
+        ? 'Remaining key holds · skips morning holds done'
+        : 'Key decompression & calf holds';
+    }
+
+    const kit = [...new Set(exercises.map(e => e.kit).filter(Boolean))];
+    return { title: 'Express', estMins, kit, exercises, note };
+  }
+
+  function getBlockData(dayKey, blockKey, archiveOverride) {
+    if (blockKey === 'express') return getExpressBlock(dayKey, archiveOverride);
+    return getEffectiveDayData(dayKey)[blockKey];
+  }
+
   // --- EXERCISE HELPERS ---
   const isLegEx = (ex) => !!(ex.isLeg || ex.name.toLowerCase().match(/(squat|lunge|rdl|calf|bridge)/));
   // Logged today with every set done. A session ended part-way through an exercise
@@ -1396,18 +1509,25 @@
   }
 
   // Warm-ups for the flagged heavy lifts: about 50% × 8, then 75% × 4 of the working
-  // weight, rounded down to a real plate step; repeats and too-light sets are dropped
-  function warmupSets(ex, working) {
+  // weight, rounded down to a real plate step; repeats and too-light sets are dropped.
+  // Express sessions use one fast 65% × 6 ramp-up set to save time.
+  function warmupSets(ex, working, isExpress = false) {
     const w = parseFloat(working) || 0;
     const ladder = plateLadder(ex);
     if (!ex.warmup || !ladder || w <= ladder[0]) return [];
     const floorTo = (x) => [...ladder].reverse().find(v => v <= x + 0.001) || ladder[0];
-    const sets = [{ kg: floorTo(w * 0.5), reps: 8 }, { kg: floorTo(w * 0.75), reps: 4 }];
+    const sets = isExpress
+      ? [{ kg: floorTo(w * 0.65), reps: 6 }]
+      : [{ kg: floorTo(w * 0.5), reps: 8 }, { kg: floorTo(w * 0.75), reps: 4 }];
     return sets.filter((s, i) => s.kg < w && (i === 0 || s.kg !== sets[0].kg));
   }
 
   function straightRest(ex, blockKey) {
     const n = ex.name.toLowerCase();
+    if (blockKey === 'express') {
+      if (n.includes('squat') || n.includes('rdl') || /pull-?up|chin[- ]?up/.test(n) || n.includes('overhead') || n.includes('pike')) return 60;
+      return 45;
+    }
     if (n.includes('squat') || n.includes('rdl')) return 90;
     if (/pull-?up|chin[- ]?up/.test(n)) return 105;
     if (n.includes('overhead') || n.includes('pike')) return 90;
@@ -1420,14 +1540,14 @@
     if (nextEx.id === ex.id) {
       if (ex.mode === 'pyramid') return { secs: ({ 0: 20, 1: 30, 2: 45 })[set] || 30, label: 'Rest' };
       if (ex.mode === 'rp') return { secs: 15, label: 'Breathe' };
-      if (ex.mode === 'hit') return { secs: 180, label: 'Recover' };
+      if (ex.mode === 'hit') return { secs: blockKey === 'express' ? 120 : 180, label: 'Recover' };
       if (ex.mode === 'stretch') return { secs: 30, label: 'Rest' };
       return { secs: straightRest(ex, blockKey), label: 'Rest' };
     }
-    if (nextEx.ss === ex.ss && ex.ss !== 'Z') return { secs: 45, label: 'Superset switch' };
+    if (nextEx.ss === ex.ss && ex.ss !== 'Z') return { secs: blockKey === 'express' ? 30 : 45, label: 'Superset switch' };
     // Legs need longer to recover before the next exercise
-    if (isLegEx(ex)) return { secs: 150, label: 'Next exercise' };
-    return { secs: blockKey === 'am' ? 60 : 105, label: 'Next exercise' };
+    if (isLegEx(ex)) return { secs: blockKey === 'express' ? 90 : 150, label: 'Next exercise' };
+    return { secs: (blockKey === 'am' || blockKey === 'express') ? 60 : 105, label: 'Next exercise' };
   }
 
   // --- NAVIGATION ---
@@ -1659,15 +1779,16 @@
     updateBackupBadge();
     const dayKey = activeVirtualDay;
     const dayData = getEffectiveDayData(dayKey);
-    const block = dayData[activeBlock];
-    const exs = block.exercises;
     const logs = getLogs();
     const archive = getArchive();
+    const block = getBlockData(dayKey, activeBlock, archive);
+    const exs = block.exercises;
     const isToday = dayKey === todayVirtualDay;
     const walkDone = !!(archive[getDateKey()] && archive[getDateKey()].walk);
     const rec = recoveryState();
-    const countDone = (b) => dayData[b].exercises.filter(ex => isDoneToday(ex, logs)).length;
-    const segSub = (b) => dayData[b].exercises.length ? `${countDone(b)}/${dayData[b].exercises.length}` : 'Rest';
+    const blockExs = (b) => getBlockData(dayKey, b, archive).exercises;
+    const countDone = (b) => blockExs(b).filter(ex => isDoneToday(ex, logs)).length;
+    const segSub = (b) => blockExs(b).length ? `${countDone(b)}/${blockExs(b).length}` : 'Rest';
     const doneN = countDone(activeBlock);
     const nextEx = exs.find(ex => !isDoneToday(ex, logs));
 
@@ -1690,10 +1811,14 @@
     }
 
     html += `
-      <div class="seg" role="tablist" aria-label="Session">
+      <div class="seg session-seg" role="tablist" aria-label="Session">
         <button role="tab" aria-selected="${activeBlock === 'am'}" onclick="setBlockTab('am')">Morning<small class="num">${segSub('am')}</small></button>
         <button role="tab" aria-selected="${activeBlock === 'pm'}" onclick="setBlockTab('pm')">Evening<small class="num">${segSub('pm')}</small></button>
+        <button role="tab" aria-selected="${activeBlock === 'express'}" onclick="setBlockTab('express')">Express<small class="num">${segSub('express')}</small></button>
       </div>`;
+    if (activeBlock === 'express') {
+      html += `<p class="exp-meta num">~${block.estMins} min · ${escapeHtml(block.note)}</p>`;
+    }
 
     if (!exs.length) {
       html += `
@@ -1737,8 +1862,8 @@
           <label>Name<input type="text" id="custom-name" name="exercise-name" placeholder="e.g. DB Shrugs…" autocomplete="off"></label>
           <div class="form-row">
             <label>Session<select id="custom-block">
-              <option value="am" ${activeBlock === 'am' ? 'selected' : ''}>Morning</option>
-              <option value="pm" ${activeBlock === 'pm' ? 'selected' : ''}>Evening</option>
+              <option value="am" ${activeBlock === 'am' || (activeBlock === 'express' && !dayData.pm.exercises.length) ? 'selected' : ''}>Morning</option>
+              <option value="pm" ${activeBlock === 'pm' || (activeBlock === 'express' && dayData.pm.exercises.length) ? 'selected' : ''}>Evening</option>
             </select></label>
             <label>Type<select id="custom-mode">
               <option value="rp">Myo-reps</option>
@@ -1753,7 +1878,10 @@
       </details>`;
 
     if (exs.length) {
-      const label = doneN === exs.length ? 'Review Session' : (doneN ? 'Continue Session' : 'Start Session');
+      const isExp = activeBlock === 'express';
+      const label = doneN === exs.length
+        ? (isExp ? 'Review Express' : 'Review Session')
+        : (doneN ? (isExp ? 'Continue Express' : 'Continue Session') : (isExp ? 'Start Express Session' : 'Start Session'));
       html += `
         <div class="cta-wrap"><div>
           <button class="btn" onclick="startSession()">${label}</button>
@@ -1815,8 +1943,7 @@
 
   function startSession(fromExId) {
     initAudio();
-    const dayData = getEffectiveDayData(activeVirtualDay);
-    const list = dayData[activeBlock].exercises;
+    const list = getBlockData(activeVirtualDay, activeBlock).exercises;
     if (!list.length) return;
     const logs = getLogs();
     const vals = {};
@@ -1855,7 +1982,7 @@
     session.doneSets = session.doneSets || {};
     list.forEach(ex => {
       // Already warm if part of it is done
-      if (!isDoneToday(ex, logs) && !isPartialToday(ex, logs)) warm[ex.id] = warmupSets(ex, ex.mode === 'hit' ? vals[ex.id].w1 : vals[ex.id].weight);
+      if (!isDoneToday(ex, logs) && !isPartialToday(ex, logs)) warm[ex.id] = warmupSets(ex, ex.mode === 'hit' ? vals[ex.id].w1 : vals[ex.id].weight, session.blockKey === 'express');
       if (isPartialToday(ex, logs)) session.doneSets[ex.id] = logs[ex.id].setsDone;
     });
     const steps = buildSteps(list, warm);
@@ -2753,7 +2880,7 @@
         </div>
       </div>
       <div class="ss-next"><span></span><button class="link" style="padding:6px 0" onclick="completeStep(true)">Skip warm-up</button></div>
-      <button class="btn" onclick="completeStep(false)">${next ? 'Done · Rest 0:45' : 'Done'}</button>`;
+      <button class="btn" onclick="completeStep(false)">${next ? `Done · Rest ${session.blockKey === 'express' ? '0:30' : '0:45'}` : 'Done'}</button>`;
   }
 
   function restHtml(ex, step, labels) {
@@ -2833,7 +2960,7 @@
     }
 
     let rest = null;
-    if (!skip) rest = isWarm ? { secs: 45, label: 'Warm-up rest' } : restBetween(ex, step.set, exById(next.exId), session.blockKey);
+    if (!skip) rest = isWarm ? { secs: session.blockKey === 'express' ? 30 : 45, label: 'Warm-up rest' } : restBetween(ex, step.set, exById(next.exId), session.blockKey);
     session.idx++;
     session.phase = rest ? 'rest' : 'set';
     if (rest) {
@@ -2889,11 +3016,12 @@
     const newPRs = results.filter(ex => records.includes(ex.name)).length;
     const archive = getArchive();
     const walkDone = !!(archive[getDateKey()] && archive[getDateKey()].walk);
-    const planned = getEffectiveDayData(session.dayKey)[session.blockKey].estMins;
+    const planned = getBlockData(session.dayKey, session.blockKey).estMins;
     const mins = Math.max(1, Math.round(session.activeMs / 60000));
+    const blockTitle = { am: 'Morning', pm: 'Evening', express: 'Express' }[session.blockKey] || 'Evening';
     return `
       <div style="padding:48px 0 16px">
-        <div class="eyebrow">${session.blockKey === 'am' ? 'Morning' : 'Evening'} session</div>
+        <div class="eyebrow">${blockTitle} session</div>
         <h2 class="ss-ex">Session complete</h2>
         <div class="ss-cue num">${mins} min (planned ${planned}) · ${results.length} exercise${results.length === 1 ? '' : 's'} logged</div>
         ${newPRs ? `<div class="ss-cue" style="color:var(--gold);font-weight:700">${newPRs} new personal record${newPRs === 1 ? '' : 's'}</div>` : ''}
@@ -2960,12 +3088,20 @@
 
   function commitExercise(dayKey, blockKey, exId, vals, setsDone) {
     const dayData = getEffectiveDayData(dayKey);
-    const ex = dayData[blockKey].exercises.find(e => e.id === exId);
+    const ex = (session && session.blockKey === blockKey && session.list.find(e => e.id === exId))
+      || getBlockData(dayKey, blockKey).exercises.find(e => e.id === exId);
     if (!ex) return null;
 
     const logs = getLogs();
     const archive = getArchive();
     const todayKey = getDateKey();
+    const expectedForToday = () => {
+      if (blockKey !== 'express') return dayData.am.exercises.length + dayData.pm.exercises.length;
+      const ids = new Set(((archive[todayKey] && archive[todayKey].items) || []).map(x => x.id));
+      getExpressBlock(dayKey, archive).exercises.forEach(e => ids.add(e.id));
+      ids.add(exId);
+      return ids.size;
+    };
 
     // Ended part-way: keep the sets done, leave progression alone until it's finished
     const total = setCount(ex);
@@ -2983,7 +3119,9 @@
       else if (kg > 0) entry.lastWeight = String(kg);
       logs[exId] = { ...(logs[exId] || {}), ...entry };
       saveLogs(logs);
-      const rec = archive[todayKey] || (archive[todayKey] = { expected: dayData.am.exercises.length + dayData.pm.exercises.length, isRestDay: dayData.type === 'rest', walk: false, items: [] });
+      const expTotal = expectedForToday();
+      const rec = archive[todayKey] || (archive[todayKey] = { expected: expTotal, isRestDay: dayData.type === 'rest', walk: false, items: [] });
+      if (blockKey === 'express') { rec.express = true; rec.expected = expTotal; }
       rec.items = rec.items.filter(x => x.id !== exId).concat(item);
       saveArchive(archive);
       return item;
@@ -3138,12 +3276,15 @@
     histItem.kg = ex.mode === 'hit' ? (parseFloat(vals.w1) || 0) : (parseFloat(vals.weight) || 0);
     histItem.reps = ex.mode === 'stretch' ? [] : reps;
 
-    const expectedTotal = dayData.am.exercises.length + dayData.pm.exercises.length;
+    const expectedTotal = expectedForToday();
     if (!archive[todayKey]) {
       archive[todayKey] = { expected: expectedTotal, isRestDay: dayData.type === 'rest', walk: false, items: [] };
-    } else {
+    } else if (blockKey === 'express') {
+      archive[todayKey].expected = expectedTotal;
+    } else if (!archive[todayKey].express) {
       archive[todayKey].expected = Math.max(archive[todayKey].expected || 0, expectedTotal);
     }
+    if (blockKey === 'express') archive[todayKey].express = true;
     archive[todayKey].items = archive[todayKey].items.filter(x => x.id !== exId);
     archive[todayKey].items.push(histItem);
     saveArchive(archive);
@@ -3310,14 +3451,16 @@
     const records = personalRecords().prDays[dateKey] || [];
     let html = '';
     if (dataObj.minutes) {
-      html += `<div class="log-item"><span>Session time</span><span class="num">${['am', 'pm'].filter(b => dataObj.minutes[b]).map(b => `${b === 'am' ? 'AM' : 'PM'} ${dataObj.minutes[b]} min`).join(' · ')}</span></div>`;
+      const mLbl = { am: 'AM', pm: 'PM', express: 'Express' };
+      html += `<div class="log-item"><span>Session time</span><span class="num">${['am', 'pm', 'express'].filter(b => dataObj.minutes[b]).map(b => `${mLbl[b]} ${dataObj.minutes[b]} min`).join(' · ')}</span></div>`;
     }
     if (dataObj.readiness) html += `<div class="log-item"><span>Readiness</span><span class="num">${readinessText(dataObj.readiness)}</span></div>`;
     if (dataObj.walk) html += '<div class="log-item"><span>5 km walk</span><span>Done</span></div>';
     if (dataObj.run) html += `<div class="log-item"><span>Run</span><span class="num">${runText(dataObj.run)}</span></div>`;
     (dataObj.items || []).forEach((item, i) => {
       const name = currentName(item);
-      const tag = item.block ? `<span class="tagb">${item.block === 'am' ? 'AM' : 'PM'}</span>` : '';
+      const bTag = { am: 'AM', pm: 'PM', express: 'EXP' }[item.block];
+      const tag = bTag ? `<span class="tagb">${bTag}</span>` : '';
       const mark = records.includes(name) ? '<span class="pr-tag">PR</span>' : (item.pr ? ' <span class="d-up" aria-label="target hit">↑</span>' : '');
       const editable = item.mode !== 'stretch';
       html += `<div class="log-item" id="log-row-${i}"><span>${tag}${escapeHtml(name)}${mark}</span><span class="num" style="display:flex;align-items:center;gap:4px"><span>${formatDescHtml(item)}</span>${editable ? `<button class="x-btn" style="margin:-12px -10px -12px 0" onclick="editLogItem('${dateKey}', ${i})" aria-label="Edit ${escapeHtml(name)}">${PEN_SVG}</button>` : ''}</span></div>`;
@@ -4191,11 +4334,11 @@ If the app shows pounds, convert them to kg.`;
       if (rec && rec.walk) st.walks++;
       st.hits += items.filter(it => it.pr).length;
       if (rec && rec.minutes) {
-        ['am', 'pm'].forEach(b => {
+        ['am', 'pm', 'express'].forEach(b => {
           if (!rec.minutes[b]) return;
           st.sessions++;
           st.minutes += rec.minutes[b];
-          st.plannedMinutes += plan[b].estMins || 0;
+          st.plannedMinutes += (b === 'express' ? getExpressBlock(days[d.getDay()], { [k]: rec }, k).estMins : plan[b].estMins) || 0;
         });
       }
       if (rec && rec.readiness) st.readiness.push(rec.readiness);
@@ -4868,7 +5011,7 @@ DATA:
 
     session.hcLogged = true;
     const dayData = getEffectiveDayData(session.dayKey);
-    const blockLabel = session.blockKey === 'am' ? 'AM' : 'PM';
+    const blockLabel = { am: 'AM', pm: 'PM', express: 'Express' }[session.blockKey] || 'PM';
     const title = `Iron Protocol · ${dayData.title} (${blockLabel})`;
     const isMobility = done.every(it => it.mode === 'stretch');
     const notes = done.map(it => `${it.name}: ${it.desc}`).join('\n');

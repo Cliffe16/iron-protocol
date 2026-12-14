@@ -2,6 +2,13 @@
 
 Changes to the Iron Protocol Android app, newest first.
 
+## 2026-12-14
+
+From the "Iron protocol updates" list.
+
+- **Express (compressed) workouts:** added an **Express** tab alongside Morning and Evening on Today for every day of the week (11–20 min on lifting days, ~5 min on recovery days). Express keeps each day's highest-ROI progression lifts on their existing exercise IDs (so working weights, PRs, stalls, focus animations and lift charts stay intact), trims warm-ups to one 65% × 6 ramp-up set, compresses rests to 30–60s (90s after legs), and counts as a complete day in History and Monthly Reports.
+- **Morning-aware adaptation:** Express checks morning exercises already completed today and avoids repeating them — swapping overhand Pull-Ups for Chin-Ups and dropping Ab Rollouts on Monday after morning pull-up/core work, dropping Tuesday's tricep pyramid if done in the morning, swapping Decline Pushups for DB Floor Press on Thursday after morning Tempo Pushups, replacing Friday Pull-Ups with Barbell Bicep Curls after the morning Pull-Up Pyramid, and picking remaining undone holds on Wednesday/Sunday recovery days.
+
 ## 2026-12-12
 
 From the "Iron protocol updates" list.
