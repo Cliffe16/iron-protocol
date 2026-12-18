@@ -2,6 +2,18 @@
 
 Changes to the Iron Protocol Android app, newest first.
 
+## 2026-12-18
+
+From the "Iron protocol updates" list.
+
+- **Express exercise selection & biomechanics order:** removed high-concentration / low-ROI exercises under fast fatigue (Single-Leg RDLs, Ab Rollouts, Barbell Hip Thrusts, and Overhead DB Tricep Extensions) and reordered each day so the hardest / most stabilizer-sensitive lifts run fresh:
+  - **Mon:** `Pullup → (O) Barbell Rows → Hanging Leg Raises` (~11 min), or `Chin Ups → (O) Barbell Rows` (~8 min) after AM pull-up/core work.
+  - **Tue:** `Bulgarian Split Squats → Squats` (~11 min — harder unilateral quad/glute lift fresh, bilateral squats finisher).
+  - **Thu:** `Barbell OHP → Decline Pushups` (or `DB Floor Press` after AM Tempo Pushups) `→ DB Lateral Raises → Bodyweight Tricep Extensions` (~14 min).
+  - **Fri:** `Pullup → Squats → (U) Barbell Rows` (~12 min), or `Squats → (U) Barbell Rows → Barbell Bicep Curls` (~11 min) after the AM Pull-Up Pyramid.
+  - **Sat:** `Tempo Pushups → Lean-Away 1-Arm DB Lateral Raise → Supinated Alternating DB Curls → Bodyweight Tricep Extensions` (~13 min).
+- **Express preview:** added a `Pyramid` (`1-2-3-max`) badge for `Bodyweight Tricep Extensions` in the Express preview card.
+
 ## 2026-12-14
 
 From the "Iron protocol updates" list.

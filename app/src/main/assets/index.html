@@ -1221,6 +1221,7 @@
     if (ex.mode !== 'straight') return { ...ex, ss };
     const n = ex.name.toLowerCase();
     const isLowRepPull = /pull-?up|chin[- ]?up/.test(n);
+    const isHangLeg = n.includes('hanging leg');
     const leg = isLegEx(ex);
     let rpLow = 12, rpHigh = 15, sumLow = 25, sumHigh = 30;
     if (isLowRepPull) {
@@ -1229,6 +1230,11 @@
       rpHigh = chin ? 8 : 7;
       sumLow = chin ? 12 : 10;
       sumHigh = chin ? 16 : 14;
+    } else if (isHangLeg) {
+      rpLow = 10;
+      rpHigh = 12;
+      sumLow = 20;
+      sumHigh = 26;
     } else if (leg) {
       rpLow = 15;
       rpHigh = 20;
@@ -1245,6 +1251,11 @@
     const allDayEx = [...dayData.am.exercises, ...dayData.pm.exercises];
     const byId = (id) => allDayEx.find(e => e.id === id);
     const pick = (id, ss) => asExpressMyo(byId(id), ss);
+    // Low-concentration floor tricep finisher (reuses Bodyweight Tricep Extensions ID & animation)
+    const pickBwTri = (ss) => {
+      const e = rawSchedule.TUE.am.exercises.find(x => x.id === 'tue_am_tripyr');
+      return e ? { ...e, ss } : null;
+    };
 
     const arch = archiveOverride || getArchive();
     const todayItems = (arch[key] && arch[key].items) || [];
@@ -1263,58 +1274,67 @@
     if (effectiveKey === 'MON') {
       const amPull = doneInAm('mon_am_pullup_pyr');
       const amCore = doneInAm('mon_am_hangleg') || doneInAm('mon_am_hollow');
+      // Pullup/Chin Ups first while grip & lats are fresh; Hanging Leg Raises replaces Ab Rollouts
       exercises = [
-        pick('mon_pm_ohbbrow', 'A'),
-        pick(amPull ? 'mon_pm_chinup' : 'mon_pm_widepull', 'B'),
-        !amCore ? pick('mon_pm_abroll', 'C') : null
+        pick(amPull ? 'mon_pm_chinup' : 'mon_pm_widepull', 'A'),
+        pick('mon_pm_ohbbrow', 'B'),
+        !amCore ? pick('mon_am_hangleg', 'C') : null
       ].filter(Boolean);
       estMins = amCore ? 8 : 11;
       note = (amPull || amCore)
-        ? 'Morning work counted — swaps pull-ups and drops repeated core.'
-        : 'Back & core converted to myo-reps · 15s breaths.';
+        ? 'Morning work counted — Chin Ups first, skips repeated core.'
+        : 'Vertical pull fresh, heavy rows, then Hanging Leg Raises.';
     } else if (effectiveKey === 'TUE') {
+      // Harder unilateral BSS first while fresh, bilateral Squats finisher; no balance-heavy SL RDL or Hip Thrusts
       exercises = [
-        pick('tue_pm_goblet', 'A'),
-        pick('tue_pm_slrdl', 'B'),
-        pick('tue_pm_bss', 'C')
+        pick('tue_pm_bss', 'A'),
+        pick('tue_pm_goblet', 'B')
       ].filter(Boolean);
-      estMins = 15;
+      estMins = 11;
       note = anyAmDone
-        ? 'Pure legs in myo-reps — skips morning prep & accessories.'
-        : '3 pure leg compounds in myo-reps · zero filler.';
+        ? 'Split squats fresh into bilateral squats — skips morning prep.'
+        : 'Split squats first while fresh, then bilateral squats finisher.';
     } else if (effectiveKey === 'THUR') {
       const amPush = doneInAm('thu_am_tempopush');
       exercises = [
         pick('thu_pm_ohp', 'A'),
         pick(amPush ? 'thu_pm_floorpress' : 'thu_pm_decpush', 'B'),
-        pick('thu_pm_latraise', 'C')
+        pick('thu_pm_latraise', 'C'),
+        pickBwTri('D')
       ].filter(Boolean);
-      estMins = 12;
+      estMins = 14;
       note = amPush
-        ? 'Swaps pushups for floor press after morning Tempo Pushups.'
-        : 'Overhead, upper chest & side delts in myo-reps.';
+        ? 'Swaps pushups for floor press after AM work · floor triceps finisher.'
+        : 'OHP fresh, chest, side delts & floor triceps.';
     } else if (effectiveKey === 'FRI') {
       const amPull = doneInAm('fri_am_pullup_pyr');
-      exercises = [
-        pick('fri_pm_yatesrow', 'A'),
-        !amPull ? pick('fri_pm_widepull', 'B') : null,
-        pick('fri_pm_squat', amPull ? 'B' : 'C'),
-        amPull ? pick('fri_pm_bbbridge', 'C') : null
-      ].filter(Boolean);
-      estMins = amPull ? 13 : 12;
+      // Keep spine fresh for Squats and separate grip-heavy pulls; no Hip Thrusts
+      exercises = amPull
+        ? [
+            pick('fri_pm_squat', 'A'),
+            pick('fri_pm_yatesrow', 'B'),
+            pick('fri_pm_bbcurl', 'C')
+          ].filter(Boolean)
+        : [
+            pick('fri_pm_widepull', 'A'),
+            pick('fri_pm_squat', 'B'),
+            pick('fri_pm_yatesrow', 'C')
+          ].filter(Boolean);
+      estMins = amPull ? 11 : 12;
       note = amPull
-        ? 'Morning pull-ups done — all-barbell rows, squats & hip thrusts.'
-        : 'Rows, pull-ups & squats in myo-reps · 15s breaths.';
+        ? 'Morning pull-ups done — squats fresh, rows & barbell curls.'
+        : 'Pull-ups fresh, squats in the middle, barbell rows last.';
     } else if (effectiveKey === 'SAT') {
       exercises = [
         pick('sat_pm_pushup', 'A'),
         pick('sat_pm_leanlat', 'B'),
-        pick('sat_pm_dbcurl', 'C')
+        pick('sat_pm_dbcurl', 'C'),
+        pickBwTri('D')
       ].filter(Boolean);
-      estMins = 11;
+      estMins = 13;
       note = anyAmDone
-        ? 'Morning balance done — 3 upper-body myo-rep lifts only.'
-        : 'Chest, side delts & biceps in myo-reps · 15s breaths.';
+        ? 'Morning balance done — chest, delts, biceps & floor triceps.'
+        : 'Chest, side delts, biceps & floor triceps · zero filler.';
     } else {
       // WED, SUN, or dynamic recovery day: 2 highest-value holds not yet done in AM
       const order = effectiveKey === 'SUN'
@@ -2085,7 +2105,9 @@
             const wt = w ? `${ex.optionalWeight ? '+' : ''}${escapeHtml(w)} kg · ` : '';
             const modeHtml = ex.mode === 'stretch'
               ? `${ex.holdSec || 60}s hold`
-              : `<span class="exp-pill">Myo-reps</span>${ex.rpLow ? `${ex.rpLow}+ · ` : ''}15s breaths${ex.warmup ? ' · 1 warm-up' : ''}`;
+              : ex.mode === 'pyramid'
+                ? `<span class="exp-pill">Pyramid</span>1-2-3-max`
+                : `<span class="exp-pill">Myo-reps</span>${ex.rpLow ? `${ex.rpLow}+ · ` : ''}15s breaths${ex.warmup ? ' · 1 warm-up' : ''}`;
             return `<div class="exp-item ${done ? 'done' : ''}">
               <span class="ex-txt">
                 <span class="ex-name">${escapeHtml(ex.name)}</span>
