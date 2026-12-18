@@ -13,6 +13,7 @@ From the "Iron protocol updates" list.
   - **Fri:** `Pullup → Squats → (U) Barbell Rows` (~12 min), or `Squats → (U) Barbell Rows → Barbell Bicep Curls` (~11 min) after the AM Pull-Up Pyramid.
   - **Sat:** `Tempo Pushups → Lean-Away 1-Arm DB Lateral Raise → Supinated Alternating DB Curls → Bodyweight Tricep Extensions` (~13 min).
 - **Express preview:** added a `Pyramid` (`1-2-3-max`) badge for `Bodyweight Tricep Extensions` in the Express preview card.
+- **Persistent AI review history & continuity:** generating a new AI review now appends to a saved history per month (backward-compatible with earlier single-review entries and backups) instead of overwriting, adds a collapsible **Previous reviews** drawer inside Report, and feeds both the previous month's report summary and prior saved reviews (up to 4 earlier months + up to 2 earlier reviews from the same month) into Gemini so each review builds on past coaching advice.
 
 ## 2026-12-14
 

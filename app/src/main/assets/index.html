@@ -144,6 +144,16 @@
     .review ul { margin: 4px 0 0; padding-left: 18px; }
     .review li { font-size: 14.5px; margin-bottom: 7px; }
     .review p { font-size: 14.5px; margin: 0 0 8px; }
+    .rev-hist { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+    .rev-hist summary {
+      list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between;
+      font-size: 13.5px; font-weight: 600; color: var(--muted); padding: 4px 0;
+    }
+    .rev-hist summary::-webkit-details-marker { display: none; }
+    .rev-hist summary::after { content: '›'; font-size: 18px; line-height: 1; color: var(--faint); transition: transform 0.15s; }
+    .rev-hist[open] summary::after { transform: rotate(90deg); }
+    .rev-old { margin-top: 10px; padding: 12px; border-radius: 12px; background: var(--s2); }
+    .rev-old-meta { font-size: 12px; font-weight: 600; color: var(--faint); margin-bottom: 6px; }
     .notice.calm b { color: var(--accent); }
 
     .seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--s1); border-radius: 12px; padding: 3px; margin: 18px 0 22px; }
@@ -4477,7 +4487,7 @@ If the app shows pounds, convert them to kg.`;
       month, firstKey, lastKey,
       label: first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }),
       planned: 0, trained: 0, complete: 0, walks: 0, elapsed: 0, hits: 0, deloadFrom: null,
-      sessions: 0, minutes: 0, plannedMinutes: 0, readiness: [], days: [],
+      sessions: 0, expressSessions: 0, minutes: 0, plannedMinutes: 0, readiness: [], days: [],
       daysInMonth: last.getDate()
     };
 
@@ -4498,6 +4508,7 @@ If the app shows pounds, convert them to kg.`;
         ['am', 'pm', 'express'].forEach(b => {
           if (!rec.minutes[b]) return;
           st.sessions++;
+          if (b === 'express') st.expressSessions++;
           st.minutes += rec.minutes[b];
           st.plannedMinutes += (b === 'express' ? getExpressBlock(days[d.getDay()], { [k]: rec }, k).estMins : plan[b].estMins) || 0;
         });
@@ -4645,15 +4656,27 @@ If the app shows pounds, convert them to kg.`;
       </div>` : '';
 
     const key = getGeminiKey();
-    const review = getReviews()[st.month];
+    const monthReviews = getMonthReviews(st.month);
+    const review = monthReviews[monthReviews.length - 1] || null;
+    const savedPrior = priorReviewsList(st.month, review);
+    const histHtml = savedPrior.length ? `
+      <details class="rev-hist">
+        <summary>Previous reviews (${savedPrior.length})</summary>
+        ${savedPrior.map(item => `
+          <div class="rev-old">
+            <div class="rev-old-meta num">${escapeHtml(monthLabel(item.month))} · ${formatDisplayDate(item.at.slice(0, 10))}</div>
+            <div class="review">${formatReview(item.text)}</div>
+          </div>`).join('')}
+      </details>` : '';
     const reviewHtml = `
       <div class="card">
         <h2>AI review</h2>
         ${review
-          ? `<div class="review">${formatReview(review.text)}</div><p class="sub" style="margin:10px 0 0">Written ${formatDisplayDate(review.at.slice(0, 10))} by Gemini</p>`
-          : `<p class="sub">${key ? 'A short review of this month, by Gemini.' : 'Add a Gemini key in Settings for a monthly review.'}</p>`}
+          ? `<div class="review">${formatReview(review.text)}</div><p class="sub num" style="margin:10px 0 0">Written ${formatDisplayDate(review.at.slice(0, 10))} by Gemini${review.basedOn ? ` · built on ${review.basedOn} prior review${review.basedOn === 1 ? '' : 's'}` : ''}</p>`
+          : `<p class="sub">${key ? 'A short coaching review of this month, informed by your past reviews.' : 'Add a Gemini key in Settings for a monthly review.'}</p>`}
         <p class="read-status" id="review-status" aria-live="polite"></p>
-        ${key ? `<button class="btn sec" id="review-btn" onclick="runReview()">${review ? 'Refresh Review' : 'Get AI Review'}</button>` : ''}
+        ${key ? `<button class="btn sec" id="review-btn" onclick="runReview()">${review ? 'New AI Review' : 'Get AI Review'}</button>` : ''}
+        ${histHtml}
       </div>`;
 
     el.innerHTML = `${nav}
@@ -4688,8 +4711,91 @@ If the app shows pounds, convert them to kg.`;
   }
 
   // --- AI MONTHLY REVIEW (Gemini) ---
-  // Only numbers are sent, never photos or screenshots. Reviews are kept per month.
+  // Only numbers and prior saved review text are sent, never photos or screenshots.
+  // Each month keeps a chronological array of saved reviews (legacy single-object entries normalize cleanly).
   const getReviews = () => safeRead(KEYS.reviews, {}) || {};
+
+  function normalizeMonthReviews(entry) {
+    if (!entry) return [];
+    const arr = Array.isArray(entry) ? entry : [entry];
+    return arr
+      .filter(r => r && typeof r.text === 'string' && r.text.trim())
+      .map(r => ({ text: r.text.trim(), at: r.at || new Date().toISOString(), ...(r.basedOn ? { basedOn: r.basedOn } : {}) }))
+      .sort((a, b) => String(a.at).localeCompare(String(b.at)));
+  }
+
+  function getMonthReviews(month) {
+    return normalizeMonthReviews(getReviews()[month]);
+  }
+
+  function saveReview(month, text, basedOn = 0) {
+    const reviews = getReviews();
+    const list = normalizeMonthReviews(reviews[month]);
+    const entry = { text: String(text).trim(), at: new Date().toISOString() };
+    if (basedOn > 0) entry.basedOn = basedOn;
+    list.push(entry);
+    reviews[month] = list;
+    localStorage.setItem(KEYS.reviews, JSON.stringify(reviews));
+    return entry;
+  }
+
+  function monthLabel(month) {
+    const [y, m] = String(month).split('-').map(Number);
+    if (!y || !m) return String(month);
+    return new Date(y, m - 1, 1).toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+  }
+
+  function prevMonthKey(month) {
+    const [y, m] = String(month).split('-').map(Number);
+    return getDateKey(new Date(y, m - 2, 1)).slice(0, 7);
+  }
+
+  // All saved reviews older than the currently displayed latest review (newest first) for UI history
+  function priorReviewsList(month, latest) {
+    const all = getReviews();
+    const out = [];
+    Object.keys(all).filter(m => m <= month).sort().forEach(m => {
+      normalizeMonthReviews(all[m]).forEach(r => {
+        if (m === month && latest && r.at === latest.at && r.text === latest.text) return;
+        out.push({ month: m, text: r.text, at: r.at });
+      });
+    });
+    return out.sort((a, b) => b.month.localeCompare(a.month) || String(b.at).localeCompare(String(a.at)));
+  }
+
+  // Context fed to Gemini: latest review from up to 4 earlier months + up to 2 earlier reviews from this month
+  function priorReviewsForPrompt(month) {
+    const all = getReviews();
+    const priorMonths = Object.keys(all).filter(m => m < month).sort().slice(-4);
+    const ctx = [];
+    priorMonths.forEach(m => {
+      const list = normalizeMonthReviews(all[m]);
+      const last = list[list.length - 1];
+      if (last) ctx.push({ month: monthLabel(m), date: last.at.slice(0, 10), review: last.text });
+    });
+    const sameMonth = normalizeMonthReviews(all[month]).slice(-2);
+    sameMonth.forEach(r => {
+      ctx.push({ month: `${monthLabel(month)} (earlier)`, date: r.at.slice(0, 10), review: r.text });
+    });
+    return ctx;
+  }
+
+  function previousMonthSummary(month) {
+    const pst = monthStats(prevMonthKey(month));
+    if (!pst.elapsed || (!pst.trained && !pst.walks && !pst.runs.length && !pst.bwEnd && !pst.scanEnd && !pst.readiness.length)) return null;
+    return {
+      month: pst.label,
+      liftDays: `${pst.trained} of ${pst.planned} planned`,
+      fullDaysCompleted: pst.complete,
+      walks: `${pst.walks} of ${pst.elapsed} days`,
+      runsCount: pst.runs.length,
+      targetsHitForHeavierWeight: pst.hits,
+      personalRecordsCount: pst.records.length,
+      averageReadinessOutOf9: average(pst.readiness.map(x => x.score)),
+      endBodyweightKg: pst.bwEnd ? pst.bwEnd.kg : null,
+      endBodyFatPct: pst.scanEnd && pst.scanEnd.fat != null ? pst.scanEnd.fat : null
+    };
+  }
 
   // Bullet lines ("- " / "* ") become a list; **bold** markers are dropped
   function formatReview(text) {
@@ -4710,6 +4816,8 @@ If the app shows pounds, convert them to kg.`;
     const r = st.readiness;
     const answer = (key) => average(r.map(x => x[key]));
     const scanOut = (s) => (s ? Object.fromEntries(SCAN_FIELDS.filter(f => s[f.key] != null).map(f => [`${f.label}${f.unit ? ` (${f.unit})` : ''}`, s[f.key]]).concat([['date', s.date]])) : null);
+    const prevMonth = previousMonthSummary(st.month);
+    const prevReviews = priorReviewsForPrompt(st.month);
     return {
       month: st.label,
       daysSoFar: st.elapsed,
@@ -4718,6 +4826,7 @@ If the app shows pounds, convert them to kg.`;
       training: {
         liftDays: `${st.trained} of ${st.planned} planned`,
         fullDaysCompleted: st.complete,
+        expressSessionsUsed: st.expressSessions || 0,
         walks: `${st.walks} of ${st.elapsed} days (Saturdays are runs instead)`,
         runs: st.runs.length ? st.runs.map(r => `${r.date}: ${fmtNum(r.km)} km in ${fmtClock(r.secs)} (${fmtPace(runPaceSecs(r))})`) : 'none logged',
         targetsHitForHeavierWeight: st.hits,
@@ -4736,14 +4845,17 @@ If the app shows pounds, convert them to kg.`;
       } : 'not recorded',
       lifts: st.lifts.map(l => ({ name: l.name, from: l.from, to: l.to, unit: l.unit })),
       bodyweight: st.bwEnd ? { start: st.bwStart, end: st.bwEnd } : 'not recorded',
-      bodyScan: st.scanEnd ? { previous: scanOut(st.scanStart && st.scanStart.date !== st.scanEnd.date ? st.scanStart : null), latest: scanOut(st.scanEnd) } : 'not recorded'
+      bodyScan: st.scanEnd ? { previous: scanOut(st.scanStart && st.scanStart.date !== st.scanEnd.date ? st.scanStart : null), latest: scanOut(st.scanEnd) } : 'not recorded',
+      ...(prevMonth ? { previousMonth: prevMonth } : {}),
+      ...(prevReviews.length ? { previousReviews: prevReviews } : {})
     };
   }
 
-  const REVIEW_PROMPT = `You are a strength coach reviewing one month of data from a home-gym lifter (40 kg plate kit, five lifting days and two mobility days a week, morning and evening sessions, a daily 5 km walk). Their goal is steady lean muscle gain.
-Write the review in plain, encouraging language, under 120 words, as 4 or 5 bullet points that each start with "- ":
-1. what went well; 2. what held progress back; 3–4. specific changes for next month (training, food, sleep or recovery); 5. the single top priority.
-Base every point on the numbers below and say when something wasn't recorded. No medical advice.
+  const REVIEW_PROMPT = `You are a strength coach reviewing training data from a home-gym lifter (40 kg plate kit, five lifting days and two mobility days a week, morning and evening sessions plus optional Express myo-rep sessions, a daily 5 km walk). Their goal is steady lean muscle gain.
+When previousReviews or previousMonth are provided, compare against them first: note whether earlier coaching advice was followed, what improved since the last review, and what still lags—never repeat stale advice verbatim without building on it.
+Write the review in plain, encouraging language, under 140 words, as 4 or 5 bullet points that each start with "- ":
+1. what went well (and progress since the last review, if any); 2. what held progress back or remains unresolved; 3–4. specific changes for the weeks ahead (training, food, sleep or recovery); 5. the single top priority.
+Base every point on the numbers and prior reviews below and say when something wasn't recorded. No medical advice.
 DATA:
 `;
 
@@ -4756,15 +4868,15 @@ DATA:
     btn.disabled = true;
     say('Writing your review…');
     try {
+      const payload = reviewPayload(st);
+      const priorCount = Array.isArray(payload.previousReviews) ? payload.previousReviews.length : 0;
       const json = await geminiGenerate({
-        contents: [{ role: 'user', parts: [{ text: REVIEW_PROMPT + JSON.stringify(reviewPayload(st), null, 1) }] }]
+        contents: [{ role: 'user', parts: [{ text: REVIEW_PROMPT + JSON.stringify(payload, null, 1) }] }]
       }, getGeminiKey(), say);
       const cand = json.candidates && json.candidates[0];
       const text = cand && cand.content && Array.isArray(cand.content.parts) ? cand.content.parts.map(p => p.text || '').join('').trim() : '';
       if (!text) throw new Error('Gemini returned no review. Try again.');
-      const reviews = getReviews();
-      reviews[st.month] = { text, at: new Date().toISOString() };
-      localStorage.setItem(KEYS.reviews, JSON.stringify(reviews));
+      saveReview(st.month, text, priorCount);
       renderReport();
     } catch (err) {
       say(err.message || 'Could not get a review. Try again later.', 'err');

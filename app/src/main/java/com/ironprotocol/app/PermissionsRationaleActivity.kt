@@ -27,7 +27,7 @@ class PermissionsRationaleActivity : AppCompatActivity() {
                 "Read weight and body fat: weigh-ins from your scale app are added to your body scans.\n\n" +
                 "Iron Protocol never sends your Health Connect data anywhere. It stays on this phone.\n\n" +
                 "Two optional features use Google Gemini and only run when you tap them. Reading a scale screenshot sends that image to Google. " +
-                "The monthly AI review sends that month's numbers (sessions, lifts, runs, readiness and body measurements) to Google. " +
+                "The monthly AI review sends that month's numbers (sessions, lifts, runs, readiness and body measurements) and any earlier saved reviews to Google. " +
                 "Without a Gemini key, nothing is sent."
             textSize = 15f
             setTextColor(Color.parseColor("#a6a6ae"))
