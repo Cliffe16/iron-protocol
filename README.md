@@ -43,3 +43,8 @@ A personal Android training log for one home-gym lifter: guided lifting sessions
 - All logs, history, scans, and settings live locally on the device (`localStorage`).
 - Health Connect data stays on the phone.
 - Network calls only happen when you configure a Gemini API key and explicitly tap **Read screenshot** or **AI review** (sending only that screenshot or monthly stats summary to Google).
+
+## License
+
+This project is licensed under the [GNU General Public License v3.0](LICENSE).
+
