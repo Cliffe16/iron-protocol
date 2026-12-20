@@ -2,6 +2,14 @@
 
 Changes to the Iron Protocol Android app, newest first.
 
+## 2026-12-20
+
+From the "Iron protocol updates" list.
+
+- **Pushups replace DB Floor Press (Thursday PM):** swapped `thu_pm_floorpress` for `thu_pm_pushup` (`Pushups`, `3×8–12`, `optionalWeight: true`, 1s deep bottom pause on stands) using a new ID so lift history stays clean, removed unused `floor_press` SVG/animation, and flipped Thursday Express so it runs `Decline Pushups` after AM `Tempo Pushups` and flat `Pushups` when morning work wasn't done.
+- **Recovery-day Greasing the Groove (GtG):** added an optional tap-to-count check-in row on **Wednesday** (`Pull-up practice (GtG)`, 4–5 × 3 crisp reps, 2+ hr apart) and **Sunday** (`Pushup practice (GtG)`, 4–5 × 8–10 crisp reps, 2+ hr apart) with automatic lighter-week and low-readiness (`≤ 5/9`) skip hints, History day logging, Guide notes, and AI review visibility — without adding CNS lifting strain or marking Recovery days incomplete when skipped.
+- **Goal & nutrition alignment:** updated target weight from `68.6 kg` to `70 kg` (~12% body fat, 0.20–0.30 kg/week lean gain) and protein target from `100–125 g` to `115–135 g` across Guide and the AI review payload.
+
 ## 2026-12-18
 
 From the "Iron protocol updates" list.

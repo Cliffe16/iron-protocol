@@ -310,7 +310,6 @@
     @keyframes f-scappush { 0%, 14%, 100% { transform: translateY(4px); } 46%, 64% { transform: translateY(-4px); } }
     @keyframes f-tempo { 0%, 10%, 100% { transform: rotate(0deg); } 58%, 76% { transform: rotate(15deg); } }
     @keyframes f-ohp { 0%, 14%, 100% { transform: translateY(14px); } 44%, 58% { transform: translateY(0); } }
-    @keyframes f-floorpress { 0%, 18%, 100% { transform: translateY(11px); } 52%, 68% { transform: translateY(0); } }
     @keyframes f-lat-l { 0%, 14%, 100% { transform: rotate(0deg); } 46%, 60% { transform: rotate(74deg); } }
     @keyframes f-lat-r { 0%, 14%, 100% { transform: rotate(0deg); } 46%, 60% { transform: rotate(-74deg); } }
     @keyframes f-ohtri { 0%, 14%, 100% { transform: rotate(-110deg); } 48%, 62% { transform: rotate(0deg); } }
@@ -678,6 +677,7 @@
       <li><b>Saturday run</b>5 km by default at an easy, chatty pace (about 6:30–7:00 /km). Log the distance and time on Today and the pace is worked out. Do the morning balance block before you run, and keep Wed/Sun Downward Dog calf flushes consistent as pace drops</li>
       <li><b>Readiness</b>Before the day’s first session: sleep, soreness and energy. At 5/9 or below the app offers lighter-week weights for that session</li>
       <li><b>Express</b>Hidden until you tap Start Session (via “Short on time?”). Strips the day to its 2–3 core focus lifts, converts straight sets to myo-reps with 15s breaths and one warm-up set, and skips or swaps around morning work you already finished</li>
+      <li><b>Greasing the Groove (GtG)</b>Optional recovery-day skill practice: 4–5 crisp sets spaced 2+ hr apart at 40–50% of max, zero grind — Pull-Ups on Wed (3 reps) and Pushups on Sun (8–10 reps). Skip on lighter weeks, readiness ≤ 5/9, or if elbows feel tight</li>
     </ul>
   </details>
 
@@ -691,7 +691,7 @@
     <summary>Food and recovery</summary>
     <dl class="facts num">
       <div><dt>Calories</dt><dd>2,600–2,850</dd></div>
-      <div><dt>Protein</dt><dd>100–125 g</dd></div>
+      <div><dt>Protein</dt><dd>115–135 g</dd></div>
       <div><dt>Sleep</dt><dd>7–9 h</dd></div>
       <div><dt>Walk</dt><dd>5 km a day</dd></div>
     </dl>
@@ -1037,7 +1037,7 @@
           { id: "thu_pm_ohp", warmup: true, name: "Standing Barbell Overhead Press", ss: "A", startKg: 17, mode: "straight", kit: "BB", cue: "3×8–12 • barbell • brace abs & glutes, bar over mid-foot" },
           { id: "thu_pm_latraise", name: "DB Lateral Raises", ss: "B", startKg: 5, mode: "rp", kit: "DB", iso: true, cue: "12–15 RP • start 5 kg/hand • 30° scapular plane" },
           { id: "thu_pm_reardelt", name: "Bent-Over DB Rear Delt Flyes", ss: "B", startKg: 5, mode: "rp", kit: "DB", iso: true, cue: "12–15 RP • start 5 kg/hand • sweep wide, soft traps" },
-          { id: "thu_pm_floorpress", name: "DB Floor Press", ss: "C", startKg: 11, mode: "straight", kit: "DB", cue: "3×8–12 • start 11 kg/hand • elbows 45°, 1s tap on floor, drive up" },
+          { id: "thu_pm_pushup", name: "Pushups", ss: "C", mode: "straight", kit: "BW", optionalWeight: true, cue: "3×8–12 • 1s deep bottom pause • add weight once 3×12 is clean" },
           { id: "thu_pm_ohtri", name: "Overhead DB Tricep Extension", ss: "C", startKg: 8.5, mode: "rp", kit: "DB", iso: true, singleDB: true, cue: "12–15 RP • start 8.5–11 kg (1 DB, 2 hands) • full stretch" }
         ]
       }
@@ -1308,14 +1308,14 @@
       const amPush = doneInAm('thu_am_tempopush');
       exercises = [
         pick('thu_pm_ohp', 'A'),
-        pick(amPush ? 'thu_pm_floorpress' : 'thu_pm_decpush', 'B'),
+        pick(amPush ? 'thu_pm_decpush' : 'thu_pm_pushup', 'B'),
         pick('thu_pm_latraise', 'C'),
         pickBwTri('D')
       ].filter(Boolean);
       estMins = 14;
       note = amPush
-        ? 'Swaps pushups for floor press after AM work · floor triceps finisher.'
-        : 'OHP fresh, chest, side delts & floor triceps.';
+        ? 'Uses decline angle after AM tempo pushups · floor triceps finisher.'
+        : 'OHP fresh, pushups, side delts & floor triceps.';
     } else if (effectiveKey === 'FRI') {
       const amPull = doneInAm('fri_am_pullup_pyr');
       // Keep spine fresh for Squats and separate grip-heavy pulls; no Hip Thrusts
@@ -1696,6 +1696,61 @@
     if (session) renderSession();
   }
 
+  // --- GREASING THE GROOVE (optional submaximal practice on Wed & Sun recovery days) ---
+  const GTG_PLAN = {
+    WED: { kind: 'pullup', name: 'Pull-up practice (GtG)', reps: '3 crisp reps', target: 4, max: 5 },
+    SUN: { kind: 'pushup', name: 'Pushup practice (GtG)', reps: '8–10 crisp reps', target: 4, max: 5 }
+  };
+
+  function gtgPlanFor(dayKey) {
+    // Forced dynamic recovery days (high CNS strain) need full rest, not GtG
+    if (isDynamicRestToday && dayKey === todayVirtualDay) return null;
+    return GTG_PLAN[dayKey] || null;
+  }
+
+  function gtgSkipReason(archive) {
+    if (isDeloadWeek()) return 'Lighter week — skip GtG';
+    const r = archive[getDateKey()] && archive[getDateKey()].readiness;
+    if (r && r.score <= LOW_READINESS) return `Readiness ${r.score}/9 — skip GtG`;
+    return '';
+  }
+
+  function tapGtg(dayKey) {
+    const plan = gtgPlanFor(dayKey);
+    if (!plan) return;
+    initAudio();
+    const todayKey = getDateKey();
+    const archive = getArchive();
+    if (!archive[todayKey]) {
+      const todayData = getEffectiveDayData(todayVirtualDay);
+      const totalExpected = todayData.am.exercises.length + todayData.pm.exercises.length;
+      archive[todayKey] = { expected: totalExpected, isRestDay: todayData.type === 'rest', walk: false, items: [] };
+    }
+    const cur = (archive[todayKey].gtg && archive[todayKey].gtg.kind === plan.kind) ? (archive[todayKey].gtg.sets || 0) : 0;
+    const next = (cur + 1) % (plan.max + 1);
+    if (next === 0) delete archive[todayKey].gtg;
+    else archive[todayKey].gtg = { kind: plan.kind, sets: next };
+    saveArchive(archive);
+    renderToday();
+  }
+
+  function gtgRowHtml(dayKey, archive) {
+    const plan = gtgPlanFor(dayKey);
+    if (!plan) return '';
+    const skip = gtgSkipReason(archive);
+    const saved = archive[getDateKey()] && archive[getDateKey()].gtg;
+    const sets = (saved && saved.kind === plan.kind) ? (saved.sets || 0) : 0;
+    const done = sets >= plan.target;
+    const partial = sets > 0 && !done;
+    const sub = skip && !sets
+      ? skip
+      : `${sets} / ${plan.max} sets · ${plan.reps}, 2+ hr apart`;
+    return `<li><button class="ex-row ${done ? 'done' : ''} ${partial ? 'partial' : ''}" onclick="tapGtg('${dayKey}')" aria-label="${plan.name}, ${sets} of ${plan.max} sets">
+      <span class="ex-txt"><span class="ex-name">${plan.name}</span><span class="ex-sub num">${sub}</span></span>
+      <span class="chk">${CHECK_SVG}</span>
+    </button></li>`;
+  }
+
   // --- SATURDAY RUN (replaces that day's walk) ---
   const RUN_DAY = 'SAT';
   const RUN_DEFAULT_KM = 5;
@@ -1915,7 +1970,7 @@
       <ul class="ex-list" style="margin-top:14px">${isRunDay(dayKey) ? runRowHtml(todayRun) : `<li><button class="ex-row ${walkDone ? 'done' : ''}" aria-pressed="${walkDone}" onclick="toggleDailyWalk()">
         <span class="ex-txt"><span class="ex-name">5 km walk</span><span class="ex-sub num">${walkSub(archive[getDateKey()], walkDone)}</span></span>
         <span class="chk">${CHECK_SVG}</span>
-      </button></li>`}${weighInDue() ? `
+      </button></li>`}${gtgRowHtml(dayKey, archive)}${weighInDue() ? `
       <li><button class="ex-row" onclick="openWeighIn()">
         <span class="ex-txt"><span class="ex-name">${getReminders().weigh.freq === 'weekly' ? 'Weekly' : 'Monthly'} body scan</span><span class="ex-sub up">Due</span></span>
         <span class="chk"></span>
@@ -2715,17 +2770,6 @@
         <circle class="glow" cx="54" cy="34" r="6" style="animation:f-glow-bot 3.8s ease-in-out infinite"/>
       </g>
     </svg>`,
-    floor_press: () => `<svg viewBox="0 0 84 60">
-      <line class="ref" x1="8" y1="50" x2="76" y2="50"/>
-      <circle class="head" cx="20" cy="44" r="3.8"/>
-      <path class="body" d="M25 48 H50 L58 37 L64 50"/>
-      <ellipse class="glow" cx="37" cy="44" rx="7" ry="4" style="animation:f-glow-bot 3.2s ease-in-out infinite"/>
-      <g style="animation:f-floorpress 3.2s ease-in-out infinite">
-        <line class="limb" x1="37" y1="21" x2="37" y2="37"/>
-        <line class="focus" x1="31" y1="21" x2="43" y2="21"/>
-        <circle class="focus-fill" cx="37" cy="37" r="2.4"/>
-      </g>
-    </svg>`,
     ohp: () => `<svg viewBox="0 0 84 60">
       <line class="ref" x1="16" y1="54" x2="68" y2="54"/>
       <line class="dash" x1="42" y1="8" x2="42" y2="54"/>
@@ -2911,7 +2955,7 @@
     thu_pm_latraise:   { anim: 'lat_raise',      title: '30° forward · traps relaxed',       sub: 'Sweep out to shoulder height in scapular plane' },
     thu_pm_reardelt:   { anim: 'rear_delt',      title: 'Sweep wide · soft traps',           sub: 'Hinged flat back — push knuckles wide, no shrug' },
     sat_pm_reardelt:   { anim: 'rear_delt',      title: 'Sweep wide · soft traps',           sub: 'Strict rear delt arc — keep traps down' },
-    thu_pm_floorpress: { anim: 'floor_press',    title: 'Elbows 45° · 1s floor tap',         sub: 'Control down until triceps touch floor, drive straight up' },
+    thu_pm_pushup:     { anim: 'tempo_push',     title: '1s deep bottom pause',              sub: 'Elbows 45° — full chest stretch, add weight once 3×12 is clean' },
     thu_pm_ohtri:      { anim: 'oh_tri',         title: 'Full stretch behind head',          sub: '1 DB, 2 hands — keep elbows pointed high' },
     sat_pm_ohtri:      { anim: 'oh_tri',         title: 'Full stretch behind head',          sub: '1 DB — elbows steady, deep long-head stretch' },
     fri_am_wallslide:  { anim: 'wall_slide',     title: 'Wrists, elbows & ribs flush',       sub: 'Slide smoothly overhead without arching low back' },
@@ -3627,6 +3671,10 @@
     }
     if (dataObj.readiness) html += `<div class="log-item"><span>Readiness</span><span class="num">${readinessText(dataObj.readiness)}</span></div>`;
     if (dataObj.walk) html += '<div class="log-item"><span>5 km walk</span><span>Done</span></div>';
+    if (dataObj.gtg && dataObj.gtg.sets) {
+      const gName = dataObj.gtg.kind === 'pullup' ? 'Pull-up practice (GtG)' : 'Pushup practice (GtG)';
+      html += `<div class="log-item"><span>${gName}</span><span class="num">${dataObj.gtg.sets} set${dataObj.gtg.sets === 1 ? '' : 's'}</span></div>`;
+    }
     if (dataObj.run) html += `<div class="log-item"><span>Run</span><span class="num">${runText(dataObj.run)}</span></div>`;
     (dataObj.items || []).forEach((item, i) => {
       const name = currentName(item);
@@ -3856,7 +3904,7 @@
   }
 
   // --- BODYWEIGHT ---
-  const GOAL_KG = 68.6;
+  const GOAL_KG = 70;
 
   // Seeded with the two scale readings from the 23 Nov body scan until you log your own
   function getBodyweight() {
@@ -4487,7 +4535,7 @@ If the app shows pounds, convert them to kg.`;
       month, firstKey, lastKey,
       label: first.toLocaleDateString(undefined, { month: 'long', year: 'numeric' }),
       planned: 0, trained: 0, complete: 0, walks: 0, elapsed: 0, hits: 0, deloadFrom: null,
-      sessions: 0, expressSessions: 0, minutes: 0, plannedMinutes: 0, readiness: [], days: [],
+      sessions: 0, expressSessions: 0, gtgDays: [], minutes: 0, plannedMinutes: 0, readiness: [], days: [],
       daysInMonth: last.getDate()
     };
 
@@ -4503,6 +4551,7 @@ If the app shows pounds, convert them to kg.`;
       if (items.some(it => it.mode !== 'stretch')) st.trained++; // mobility holds are not lift days
       if (items.length && items.length >= (rec.expected || items.length)) st.complete++;
       if (rec && rec.walk) st.walks++;
+      if (rec && rec.gtg && rec.gtg.sets) st.gtgDays.push({ date: k, kind: rec.gtg.kind, sets: rec.gtg.sets });
       st.hits += items.filter(it => it.pr).length;
       if (rec && rec.minutes) {
         ['am', 'pm', 'express'].forEach(b => {
@@ -4821,12 +4870,13 @@ If the app shows pounds, convert them to kg.`;
     return {
       month: st.label,
       daysSoFar: st.elapsed,
-      goal: `steady lean muscle gain toward about ${GOAL_KG} kg bodyweight`,
-      dailyTargets: { calories: '2,600–2,850 kcal', protein: '100–125 g', sleep: '7–9 h', walk: '5 km' },
+      goal: `steady V-taper lean muscle gain toward about ${GOAL_KG} kg at ~12% body fat (0.20–0.30 kg/week)`,
+      dailyTargets: { calories: '2,600–2,850 kcal', protein: '115–135 g', sleep: '7–9 h', walk: '5 km' },
       training: {
         liftDays: `${st.trained} of ${st.planned} planned`,
         fullDaysCompleted: st.complete,
         expressSessionsUsed: st.expressSessions || 0,
+        gtgRecoveryPractice: st.gtgDays.length ? st.gtgDays.map(g => `${g.date}: ${g.kind} × ${g.sets} sets`) : 'none logged',
         walks: `${st.walks} of ${st.elapsed} days (Saturdays are runs instead)`,
         runs: st.runs.length ? st.runs.map(r => `${r.date}: ${fmtNum(r.km)} km in ${fmtClock(r.secs)} (${fmtPace(runPaceSecs(r))})`) : 'none logged',
         targetsHitForHeavierWeight: st.hits,
@@ -4969,7 +5019,7 @@ DATA:
     }
     document.getElementById('guide-body').innerHTML = facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
     document.getElementById('guide-body-note').textContent =
-      `${scan ? `From your ${formatDisplayDate(scan.date)} scan. ` : ''}Your scale puts a healthy weight near ${GOAL_KG} kg, so the aim is a steady lean gain.`;
+      `${scan ? `From your ${formatDisplayDate(scan.date)} scan. ` : ''}Target is ~${GOAL_KG} kg around 12% body fat (steady 0.20–0.30 kg/week lean gain).`;
 
     const week = trainingWeek();
     const deloadText = document.getElementById('deload-text');
