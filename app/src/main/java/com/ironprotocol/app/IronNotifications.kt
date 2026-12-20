@@ -31,11 +31,11 @@ object IronNotifications {
     private const val ID_REMINDER_BASE = 100
 
     private const val LIME = 0xFFC6F24E.toInt()
-    val KINDS = listOf("am", "pm", "weigh", "report")
+    val KINDS = listOf("am", "pm", "weigh", "report", "gtg")
 
-    // What each reminder opens: the session, the scan form or the report
-    private val ACTIONS = mapOf("am" to "start", "pm" to "start", "weigh" to "scan", "report" to "report")
-    private val ACTION_LABELS = mapOf("start" to "Start session", "scan" to "Log scan", "report" to "Open report")
+    // What each reminder opens: the session, the scan form, the report, or logging a GtG set
+    private val ACTIONS = mapOf("am" to "start", "pm" to "start", "weigh" to "scan", "report" to "report", "gtg" to "gtg")
+    private val ACTION_LABELS = mapOf("start" to "Start session", "scan" to "Log scan", "report" to "Open report", "gtg" to "Log set")
 
     private fun chime(ctx: Context): Uri = Uri.parse("android.resource://${ctx.packageName}/${R.raw.iron_chime}")
 
@@ -79,9 +79,11 @@ object IronNotifications {
         return PendingIntent.getActivity(ctx, code, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
-    private fun broadcast(ctx: Context, action: String, code: Int, kind: String? = null): PendingIntent {
+    private fun broadcast(ctx: Context, action: String, code: Int, kind: String? = null, slot: Int = 0, total: Int = 0): PendingIntent {
         val intent = Intent(ctx, AlarmReceiver::class.java).setAction(action)
         if (kind != null) intent.putExtra("kind", kind)
+        if (slot > 0) intent.putExtra("slot", slot)
+        if (total > 0) intent.putExtra("total", total)
         return PendingIntent.getBroadcast(ctx, code, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
@@ -161,13 +163,18 @@ object IronNotifications {
      * A reminder, titled with today's session from the page ("Evening · Back & Core").
      * [ping] counts re-pings of an ignored reminder (0 = first).
      */
-    fun reminder(ctx: Context, kind: String, ping: Int = 0) {
+    fun reminder(ctx: Context, kind: String, ping: Int = 0, slot: Int = 0, total: Int = 0) {
         val label = IronAlarms.todayLabel(ctx, kind)
         val (title, text) = when (kind) {
             "am" -> (if (label != null) "Morning · ${label.first}" else "Morning session") to (label?.second ?: "Your morning session is ready.")
             "pm" -> (if (label != null) "Evening · ${label.first}" else "Evening session") to (label?.second ?: "Time for tonight’s session.")
             "weigh" -> "Weigh-in" to "Step on the scale before eating."
             "report" -> "Monthly report" to "Last month’s report is ready."
+            "gtg" -> {
+                val baseTitle = label?.first ?: "GtG practice"
+                val setTitle = if (slot > 0 && total > 0) "$baseTitle · Set $slot of $total" else baseTitle
+                setTitle to (label?.second ?: "Time for a crisp practice set.")
+            }
             else -> return
         }
         val action = ACTIONS.getValue(kind)
@@ -184,7 +191,7 @@ object IronNotifications {
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .setContentIntent(openApp(ctx, action, kind))
                 .addAction(0, ACTION_LABELS.getValue(action), openApp(ctx, action, kind))
-                .addAction(0, "Snooze 10 min", broadcast(ctx, IronAlarms.ACTION_SNOOZE, 40 + KINDS.indexOf(kind), kind))
+                .addAction(0, "Snooze 10 min", broadcast(ctx, IronAlarms.ACTION_SNOOZE, 40 + KINDS.indexOf(kind), kind, slot, total))
                 .setAutoCancel(true)
                 .build()
         )

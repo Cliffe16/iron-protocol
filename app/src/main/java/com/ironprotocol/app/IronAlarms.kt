@@ -40,10 +40,20 @@ object IronAlarms {
     fun canExact(ctx: Context) =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms(ctx).canScheduleExactAlarms()
 
-    private fun pending(ctx: Context, action: String, requestCode: Int, kind: String? = null, ping: Int = 0): PendingIntent {
+    private fun pending(
+        ctx: Context,
+        action: String,
+        requestCode: Int,
+        kind: String? = null,
+        ping: Int = 0,
+        slot: Int = 0,
+        total: Int = 0
+    ): PendingIntent {
         val intent = Intent(ctx, AlarmReceiver::class.java).setAction(action)
         if (kind != null) intent.putExtra("kind", kind)
         intent.putExtra("ping", ping)
+        if (slot > 0) intent.putExtra("slot", slot)
+        if (total > 0) intent.putExtra("total", total)
         return PendingIntent.getBroadcast(ctx, requestCode, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
     }
 
@@ -118,16 +128,22 @@ object IronAlarms {
                 cancelRepings(ctx, kind)
                 return@forEachIndexed
             }
-            val next = nextTime(kind, cfg) ?: return@forEachIndexed
+            if (kind == "gtg" && cfg.optString("skipDate") == ZonedDateTime.now().toLocalDate().toString()) {
+                cancelRepings(ctx, kind)
+                IronNotifications.cancelReminder(ctx, kind)
+            }
+            val (next, slot, total) = nextAlarm(kind, cfg) ?: return@forEachIndexed
+            val armed = pending(ctx, ACTION_REMINDER, RC_REMINDER_BASE + i, kind, slot = slot, total = total)
             // A few minutes late is fine for a reminder, so no exact alarm needed
-            alarms(ctx).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi)
+            alarms(ctx).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, armed)
         }
     }
 
-    /** Next ping of an ignored reminder, 10 minutes on; up to [REPINGS] of them. */
-    fun scheduleReping(ctx: Context, kind: String, ping: Int) {
-        if (ping > REPINGS) return
-        val pi = pending(ctx, ACTION_REPING, RC_REPING_BASE + KINDS.indexOf(kind), kind, ping)
+    /** Next ping of an ignored reminder, 10 minutes on; GtG nudges once so 5 daily sets stay polite. */
+    fun scheduleReping(ctx: Context, kind: String, ping: Int, slot: Int = 0, total: Int = 0) {
+        val maxPings = if (kind == "gtg") 1 else REPINGS
+        if (ping > maxPings) return
+        val pi = pending(ctx, ACTION_REPING, RC_REPING_BASE + KINDS.indexOf(kind), kind, ping, slot, total)
         alarms(ctx).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + REPING_MS, pi)
     }
 
@@ -136,34 +152,63 @@ object IronAlarms {
     }
 
     /** Snooze: the reminder goes away and comes back in 10 minutes (then re-pings as usual). */
-    fun snooze(ctx: Context, kind: String) {
+    fun snooze(ctx: Context, kind: String, slot: Int = 0, total: Int = 0) {
         cancelRepings(ctx, kind)
         IronNotifications.cancelReminder(ctx, kind)
-        val pi = pending(ctx, ACTION_SNOOZE_DUE, RC_SNOOZE_BASE + KINDS.indexOf(kind), kind)
+        val pi = pending(ctx, ACTION_SNOOZE_DUE, RC_SNOOZE_BASE + KINDS.indexOf(kind), kind, slot = slot, total = total)
         alarms(ctx).setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + SNOOZE_MS, pi)
     }
 
-    private fun nextTime(kind: String, cfg: JSONObject): Long? {
-        val parts = cfg.optString("time", "07:00").split(":")
-        val hour = parts.getOrNull(0)?.toIntOrNull()?.coerceIn(0, 23) ?: 7
+    private fun parseTime(raw: String, fallbackHour: Int = 7): Pair<Int, Int> {
+        val parts = raw.split(":")
+        val hour = parts.getOrNull(0)?.toIntOrNull()?.coerceIn(0, 23) ?: fallbackHour
         val minute = parts.getOrNull(1)?.toIntOrNull()?.coerceIn(0, 59) ?: 0
+        return hour to minute
+    }
+
+    /** Returns (trigger epoch ms, slot 1..N or 0, total slots or 0). */
+    private fun nextAlarm(kind: String, cfg: JSONObject): Triple<Long, Int, Int>? {
         val now = ZonedDateTime.now()
+        // JavaScript weekdays sent by the page: 0 = Sunday ... 6 = Saturday
+        val days = cfg.optJSONArray("days")
+            ?.let { a -> (0 until a.length()).map { a.getInt(it) }.toSet() }
+            ?: emptySet()
+
+        if (kind == "gtg") {
+            if (days.isEmpty()) return null
+            val timesArr = cfg.optJSONArray("times") ?: return null
+            val slots = (0 until timesArr.length())
+                .map { parseTime(timesArr.optString(it, "09:00"), 9) }
+                .distinct()
+                .sortedWith(compareBy({ it.first }, { it.second }))
+            if (slots.isEmpty()) return null
+            val skipDate = cfg.optString("skipDate", "")
+            for (dayOffset in 0 until 62) {
+                val day = now.plusDays(dayOffset.toLong())
+                if (day.dayOfWeek.value % 7 !in days) continue
+                if (skipDate.isNotEmpty() && day.toLocalDate().toString() == skipDate) continue
+                for (idx in slots.indices) {
+                    val (h, m) = slots[idx]
+                    val t = day.withHour(h).withMinute(m).withSecond(0).withNano(0)
+                    if (t.isAfter(now)) return Triple(t.toInstant().toEpochMilli(), idx + 1, slots.size)
+                }
+            }
+            return null
+        }
+
+        val (hour, minute) = parseTime(cfg.optString("time", "07:00"))
         var t = now.withHour(hour).withMinute(minute).withSecond(0).withNano(0)
         if (!t.isAfter(now)) t = t.plusDays(1)
 
-        // The page sends evening days as JavaScript weekdays: 0 = Sunday ... 6 = Saturday
-        val eveningDays = cfg.optJSONArray("days")
-            ?.let { a -> (0 until a.length()).map { a.getInt(it) }.toSet() }
-            ?: emptySet()
         val weekly = cfg.optString("freq") == "weekly"
         fun fits(z: ZonedDateTime): Boolean = when (kind) {
-            "pm" -> z.dayOfWeek.value % 7 in eveningDays
+            "pm" -> z.dayOfWeek.value % 7 in days
             "weigh" -> if (weekly) z.dayOfWeek == DayOfWeek.MONDAY else z.dayOfMonth == 1
             "report" -> z.dayOfMonth == 1
             else -> true
         }
         repeat(62) {
-            if (fits(t)) return t.toInstant().toEpochMilli()
+            if (fits(t)) return Triple(t.toInstant().toEpochMilli(), 0, 0)
             t = t.plusDays(1)
         }
         return null

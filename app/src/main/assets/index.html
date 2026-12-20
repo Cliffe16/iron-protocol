@@ -1731,6 +1731,7 @@
     if (next === 0) delete archive[todayKey].gtg;
     else archive[todayKey].gtg = { kind: plan.kind, sets: next };
     saveArchive(archive);
+    syncNativeReminders();
     renderToday();
   }
 
@@ -2279,6 +2280,7 @@
       }
       archive[todayKey].readiness = r;
       saveArchive(archive);
+      syncNativeReminders();
     }
     if (session.runOnly) {
       session = null;
@@ -4938,6 +4940,7 @@ DATA:
   const REMINDER_DEFAULTS = {
     am: { on: true, time: '07:00' },
     pm: { on: true, time: '18:00' },
+    gtg: { on: true, time: '09:00' },
     weigh: { on: true, time: '07:30', freq: 'monthly' },
     report: { on: true, time: '19:00' }
   };
@@ -4945,9 +4948,23 @@ DATA:
   const REMINDER_LABELS = {
     am: ['Morning session', 'Every day'],
     pm: ['Evening session', 'Lifting days'],
+    gtg: ['GtG practice', 'Wed & Sun · 5 sets, 2h apart'],
     weigh: ['Weigh-in', '1st of the month'],
     report: ['Monthly report', '1st of the month']
   };
+
+  // Builds up to 5 GtG session slots spaced 2 hours apart from startTime (stopping at 22:30)
+  function gtgTimesFrom(startTime) {
+    const parts = String(startTime || '09:00').split(':').map(Number);
+    const startMin = (isNaN(parts[0]) ? 9 : parts[0]) * 60 + (isNaN(parts[1]) ? 0 : parts[1]);
+    const out = [];
+    for (let i = 0; i < 5; i++) {
+      const m = startMin + i * 120;
+      if (m > 22 * 60 + 30) break;
+      out.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
+    }
+    return out.length ? out : ['09:00'];
+  }
 
   function renderReminderTimes() {
     const r = getReminders();
@@ -5212,17 +5229,30 @@ DATA:
     const r = getReminders();
     const on = notificationsOn();
     const offset = parseInt(localStorage.getItem(KEYS.offset) || '0', 10) || 0;
-    const planFor = (d) => rawSchedule[days[((d - offset) % 7 + 7) % 7]];
+    const dayKeyFor = (d) => days[((d - offset) % 7 + 7) % 7];
+    const planFor = (d) => rawSchedule[dayKeyFor(d)];
     const pmDays = [0, 1, 2, 3, 4, 5, 6].filter(d => planFor(d).pm.exercises.length);
+    const gtgDays = [0, 1, 2, 3, 4, 5, 6].filter(d => !!GTG_PLAN[dayKeyFor(d)]);
     // Per weekday (0 = Sunday): [day name, "4 exercises · about 60 min"] for the notification title
     const labels = (block) => [0, 1, 2, 3, 4, 5, 6].map(d => {
       const p = planFor(d);
       const n = p[block].exercises.length;
       return n ? [p.title, `${n} exercise${n === 1 ? "" : "s"} · about ${p[block].estMins} min`] : ["", ""];
     });
+    const gtgLabels = [0, 1, 2, 3, 4, 5, 6].map(d => {
+      const k = dayKeyFor(d);
+      if (k === 'WED') return ['Pull-up GtG', '3 crisp reps · dead hang, zero grind'];
+      if (k === 'SUN') return ['Pushup GtG', '8–10 crisp reps · full range, zero grind'];
+      return ['', ''];
+    });
+    const arch = getArchive();
+    const todayRec = arch[getDateKey()] || {};
+    const gtgDoneAll = !!(todayRec.gtg && todayRec.gtg.sets >= 5);
+    const gtgSkipDate = (gtgSkipReason(arch) || isDynamicRestToday || gtgDoneAll) ? getDateKey() : '';
     window.IronHealth.setReminders(JSON.stringify({
       am: { ...r.am, on: on && r.am.on, labels: labels("am") },
       pm: { ...r.pm, on: on && r.pm.on, days: pmDays, labels: labels("pm") },
+      gtg: { ...r.gtg, on: on && r.gtg.on, days: gtgDays, times: gtgTimesFrom(r.gtg.time), labels: gtgLabels, skipDate: gtgSkipDate },
       weigh: { ...r.weigh, on: on && r.weigh.on },
       report: { ...r.report, on: on && r.report.on }
     }));
@@ -5273,6 +5303,10 @@ DATA:
       if (getEffectiveDayData(activeVirtualDay)[activeBlock].exercises.length) startSession();
     } else if (payload.action === "scan") {
       openWeighIn();
+    } else if (payload.action === "gtg") {
+      activeVirtualDay = todayVirtualDay;
+      switchView("today");
+      if (gtgPlanFor(todayVirtualDay)) tapGtg(todayVirtualDay);
     } else if (payload.action === "report") {
       reportMonth = defaultReportMonth();
       histTab = "report";

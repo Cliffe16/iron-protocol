@@ -8,6 +8,8 @@ import android.content.Intent
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val kind = intent.getStringExtra("kind")
+        val slot = intent.getIntExtra("slot", 0)
+        val total = intent.getIntExtra("total", 0)
         when (intent.action) {
             IronAlarms.ACTION_REST -> {
                 val (title, text) = IronAlarms.takeRest(context)
@@ -18,23 +20,23 @@ class AlarmReceiver : BroadcastReceiver() {
             IronAlarms.ACTION_REST_ADD -> IronAlarms.addRest(context, 15)
             IronAlarms.ACTION_REMINDER -> {
                 if (kind == null) return
-                IronNotifications.reminder(context, kind)
-                IronAlarms.scheduleReping(context, kind, 1)
+                IronNotifications.reminder(context, kind, 0, slot, total)
+                IronAlarms.scheduleReping(context, kind, 1, slot, total)
                 IronAlarms.rescheduleReminders(context)
             }
-            IronAlarms.ACTION_SNOOZE -> if (kind != null) IronAlarms.snooze(context, kind)
+            IronAlarms.ACTION_SNOOZE -> if (kind != null) IronAlarms.snooze(context, kind, slot, total)
             IronAlarms.ACTION_SNOOZE_DUE -> {
                 if (kind == null) return
-                IronNotifications.reminder(context, kind)
-                IronAlarms.scheduleReping(context, kind, 1)
+                IronNotifications.reminder(context, kind, 0, slot, total)
+                IronAlarms.scheduleReping(context, kind, 1, slot, total)
             }
             IronAlarms.ACTION_REPING -> {
                 if (kind == null) return
-                // Opened or swiped away since: stop. Otherwise ping again, up to 3 times.
+                // Opened or swiped away since: stop. Otherwise ping again, up to 3 times (1 for GtG).
                 if (!IronNotifications.isShowing(context, kind)) return
                 val ping = intent.getIntExtra("ping", 1)
-                IronNotifications.reminder(context, kind, ping)
-                IronAlarms.scheduleReping(context, kind, ping + 1)
+                IronNotifications.reminder(context, kind, ping, slot, total)
+                IronAlarms.scheduleReping(context, kind, ping + 1, slot, total)
             }
         }
     }
